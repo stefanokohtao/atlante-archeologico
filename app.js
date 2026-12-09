@@ -198,8 +198,15 @@
     aggiorna();
     caricaZona();
     /* Se l'indirizzo ricorda un sito (per esempio dopo aver ricaricato la pagina), riapro la sua scheda. */
-    var ricordato = decodeURIComponent(location.hash.slice(1));
-    if (perId[ricordato]) apriSito(perId[ricordato], true);
+    /* I dati possono arrivare dopo la mappa: riprovo per qualche secondo finché il sito è in elenco. */
+    var ricordato = '';
+    try { ricordato = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    if (ricordato) {
+      var giri = 0, attesa = setInterval(function () {
+        if (perId[ricordato]) { clearInterval(attesa); if ($('scheda').hidden) apriSito(perId[ricordato], true); }
+        else if (++giri > 60) clearInterval(attesa);
+      }, 250);
+    }
   }
 
   /* Piccola anteprima che compare passando sopra un sito: foto, nome, luogo e data. */
@@ -664,7 +671,8 @@
         A.sicuro(tr('Sito ufficiale')) + ' <span aria-hidden="true">↗</span></a>' : '') +
       (paginaUnesco(s) ? ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + paginaUnesco(s) + '" title="' +
         A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: 'whc.unesco.org' })) + '">' +
-        A.sicuro(tr('Pagina UNESCO')) + ' <span aria-hidden="true">↗</span></a>' : '') + '</p>' +
+        A.sicuro(tr('Pagina UNESCO')) + ' <span aria-hidden="true">↗</span></a>' : '') +
+      ' <button type="button" id="condividi" class="bottone-piccolo">' + A.sicuro(tr('Condividi')) + '</button></p>' +
       '<p class="nota stato-confronto" role="status"></p>';
     var straniera = lingua !== 'it';
     var barra = '<div class="avviso-lingua' + (straniera ? '' : ' quieta') + '"><div class="lingue" role="group" aria-label="' + A.sicuro(tr('Lingua in cui leggere la scheda')) + '">' +
@@ -739,6 +747,15 @@
       riga.appendChild(b);
     }
     statoConfronto();
+    /* Condividi: sul telefono apre il pannello di condivisione, altrove copia l'indirizzo di questa scheda. */
+    $('condividi').addEventListener('click', function () {
+      var b = this, indirizzo = location.origin + location.pathname + '#' + encodeURIComponent(s.id);
+      function detto(testo) { b.textContent = tr(testo); setTimeout(function () { if (b.isConnected) b.textContent = tr('Condividi'); }, 2200); }
+      if (navigator.share) { navigator.share({ title: nomeDi(s) + ' · ' + tr('Atlante Archeologico'), url: indirizzo }).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(indirizzo).then(function () { detto('Link copiato'); }, function () { detto('Non riesco a copiare il link'); });
+      } else detto('Non riesco a copiare il link');
+    });
     if (d.foto) mettiFoto({ thumbnail: { source: d.foto } }, nomeDi(s));
     else riassunto(lingua, d.wiki || s.nome).then(function (r) { mettiFoto(r, nomeDi(s)); });
     altreFoto(lingua, d.wiki || s.nome, s.id, nomeDi(s));
