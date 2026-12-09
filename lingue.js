@@ -132,6 +132,7 @@ var Lingue = (function () {
     ['Bordo dorato: Patrimonio UNESCO. Punti più grandi: i siti più conosciuti.', 'Golden edge: UNESCO World Heritage. Larger dots: the best-known sites.', 'Borde dorado: Patrimonio de la UNESCO. Puntos más grandes: los sitios más conocidos.', 'Bord doré : patrimoine de l\'UNESCO. Points plus grands : les sites les plus connus.'],
     ['Fra i più conosciuti al mondo', 'Among the best known in the world', 'Entre los más conocidos del mundo', 'Parmi les plus connus au monde'],
     ['Ha una pagina di Wikipedia in {n} lingue', 'It has a Wikipedia page in {n} languages', 'Tiene página de Wikipedia en {n} idiomas', 'Possède une page Wikipédia en {n} langues'],
+    ['Pagina UNESCO', 'UNESCO page', 'Página UNESCO', 'Page UNESCO'],
     ['Sito ufficiale', 'Official website', 'Sitio oficial', 'Site officiel'],
     ['Si apre in una nuova scheda: {indirizzo}', 'Opens in a new tab: {indirizzo}', 'Se abre en una pestaña nueva: {indirizzo}', 'S\'ouvre dans un nouvel onglet : {indirizzo}'],
     ['Foto precedente', 'Previous photo', 'Foto anterior', 'Photo précédente'],

@@ -429,3 +429,5 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
 #galleria button:hover img, #galleria a:hover img, #galleria .cartolina:hover img { transform: scale(1.07); }
 @media (max-width: 760px) { .foto img { max-height: 230px; min-height: 150px; } }
 @media (prefers-reduced-motion: reduce) { .foto img, .altre-foto button, #galleria img { transition: none; } }
+
+#elenco i.oro { box-shadow: 0 0 0 2.5px #ffc93c; }

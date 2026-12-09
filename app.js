@@ -28,6 +28,11 @@
     if (typeof s.anno !== 'number') return '';
     return s.annoStimato ? tr(A.epocaDi(s.anno).nome).toLowerCase() + ' (' + tr('stima') + ')' : L.data(A.formattaAnno(s.anno));
   }
+  var LINK_UNESCO = {};        // numero del sito nella Lista del Patrimonio mondiale, per la pagina ufficiale UNESCO
+  function paginaUnesco(s) {
+    var n = LINK_UNESCO[s.id];
+    return /^\d+$/.test(n || '') ? 'https://whc.unesco.org/' + ({ es: 'es', fr: 'fr' }[L.attuale()] || 'en') + '/list/' + n : '';
+  }
   var LINK = {};               // sito ufficiale di ogni sito, quando gli archivi lo registrano
   function sitoUfficiale(s) { var u = LINK[s.id] || ''; return /^https?:\/\/[^\s"<>]+$/.test(u) ? u : ''; }
   var FILE_CURATI = ['dati/siti_1.json', 'dati/siti_2.json', 'dati/siti_3.json'];
@@ -392,7 +397,7 @@
       var li = document.createElement('li');
       var b = document.createElement('button');
       b.type = 'button';
-      b.innerHTML = '<i style="background:' + A.epocaDi(s.anno).colore + '"></i>' +
+      b.innerHTML = '<i' + (s.unesco ? ' class="oro" title="' + A.sicuro(tr('Patrimonio UNESCO')) + '"' : '') + ' style="background:' + A.epocaDi(s.anno).colore + '"></i>' +
         '<span><strong>' + A.sicuro(nomeDi(s)) + '</strong><small>' +
         (altroNome(s) ? '<em>' + A.sicuro(altroNome(s)) + '</em> · ' : '') +
         A.sicuro([L.nome(s.paese), quandoDi(s) || L.nome(s.tipo)]
@@ -656,7 +661,10 @@
       A.sicuro(tr(nelConfronto ? 'Togli dal confronto' : 'Aggiungi al confronto')) + '</button>' +
       (sitoUfficiale(s) ? ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(sitoUfficiale(s)) + '" title="' +
         A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: sitoUfficiale(s).replace(/^https?:\/\/(www\.)?/, '').split('/')[0] })) + '">' +
-        A.sicuro(tr('Sito ufficiale')) + ' <span aria-hidden="true">↗</span></a>' : '') + '</p>' +
+        A.sicuro(tr('Sito ufficiale')) + ' <span aria-hidden="true">↗</span></a>' : '') +
+      (paginaUnesco(s) ? ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + paginaUnesco(s) + '" title="' +
+        A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: 'whc.unesco.org' })) + '">' +
+        A.sicuro(tr('Pagina UNESCO')) + ' <span aria-hidden="true">↗</span></a>' : '') + '</p>' +
       '<p class="nota stato-confronto" role="status"></p>';
     var straniera = lingua !== 'it';
     var barra = '<div class="avviso-lingua' + (straniera ? '' : ' quieta') + '"><div class="lingue" role="group" aria-label="' + A.sicuro(tr('Lingua in cui leggere la scheda')) + '">' +
@@ -1378,6 +1386,8 @@
     }).then(function () {
       /* Siti ufficiali (da Wikidata): se il file manca, le schede restano senza quel collegamento. */
       return leggi('dati/link.json').then(function (d) { LINK = d || {}; }).catch(function () {});
+    }).then(function () {
+      return leggi('dati/link_unesco.json').then(function (d) { LINK_UNESCO = d || {}; }).catch(function () {});
     });
   }).then(function () {
     siti.forEach(function (s) {
