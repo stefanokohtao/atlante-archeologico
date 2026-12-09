@@ -128,6 +128,10 @@ var Lingue = (function () {
     ['Leggi tutto su Wikipedia', 'Read the full article on Wikipedia', 'Leer el artículo completo en Wikipedia', 'Lire l\'article complet sur Wikipédia'],
     ['Altre fotografie di {nome}', 'More photographs of {nome}', 'Más fotografías de {nome}', 'Autres photographies de {nome}'],
     ['Fotografia {i} di {n}', 'Photograph {i} of {n}', 'Fotografía {i} de {n}', 'Photographie {i} sur {n}'],
+    ['Sito ufficiale', 'Official website', 'Sitio oficial', 'Site officiel'],
+    ['Si apre in una nuova scheda: {indirizzo}', 'Opens in a new tab: {indirizzo}', 'Se abre en una pestaña nueva: {indirizzo}', 'S\'ouvre dans un nouvel onglet : {indirizzo}'],
+    ['Foto precedente', 'Previous photo', 'Foto anterior', 'Photo précédente'],
+    ['Foto successiva', 'Next photo', 'Foto siguiente', 'Photo suivante'],
     ['Autore e licenza', 'Author and licence', 'Autor y licencia', 'Auteur et licence'],
     ['Fotografia di {nome}', 'Photograph of {nome}', 'Fotografía de {nome}', 'Photographie de {nome}'],
 

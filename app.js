@@ -28,6 +28,8 @@
     if (typeof s.anno !== 'number') return '';
     return s.annoStimato ? tr(A.epocaDi(s.anno).nome).toLowerCase() + ' (' + tr('stima') + ')' : L.data(A.formattaAnno(s.anno));
   }
+  var LINK = {};               // sito ufficiale di ogni sito, quando gli archivi lo registrano
+  function sitoUfficiale(s) { var u = LINK[s.id] || ''; return /^https?:\/\/[^\s"<>]+$/.test(u) ? u : ''; }
   var FILE_CURATI = ['dati/siti_1.json', 'dati/siti_2.json', 'dati/siti_3.json'];
   var ZOOM_ZONA = 8;           // da questo ingrandimento si cercano anche i siti minori della zona
   var MAX_ELENCO = 150;
@@ -641,7 +643,10 @@
       riga(tr('Anno della scoperta'), s.annoScoperta ? String(s.annoScoperta) : '') + '</dl>' +
       '<p class="azioni"><button type="button" id="dall-alto" class="bottone-piccolo pieno">' + A.sicuro(tr('Vola sul sito in 3D')) + '</button> ' +
       '<button type="button" id="al-confronto" class="bottone-piccolo">' +
-      A.sicuro(tr(nelConfronto ? 'Togli dal confronto' : 'Aggiungi al confronto')) + '</button></p>' +
+      A.sicuro(tr(nelConfronto ? 'Togli dal confronto' : 'Aggiungi al confronto')) + '</button>' +
+      (sitoUfficiale(s) ? ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(sitoUfficiale(s)) + '" title="' +
+        A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: sitoUfficiale(s).replace(/^https?:\/\/(www\.)?/, '').split('/')[0] })) + '">' +
+        A.sicuro(tr('Sito ufficiale')) + ' <span aria-hidden="true">↗</span></a>' : '') + '</p>' +
       '<p class="nota stato-confronto" role="status"></p>';
     var straniera = lingua !== 'it';
     var barra = '<div class="avviso-lingua' + (straniera ? '' : ' quieta') + '"><div class="lingue" role="group" aria-label="' + A.sicuro(tr('Lingua in cui leggere la scheda')) + '">' +
@@ -832,10 +837,14 @@
       striscia.setAttribute('role', 'group');
       striscia.setAttribute('aria-label', tr('Altre fotografie di {nome}', { nome: nome }));
       nota.className = 'foto-nota';
+      var corrente = 0;
       function scegli(i) {
+        i = (i + foto.length) % foto.length; corrente = i;
         var f = foto[i], img = box.querySelector('img');
         if (img) img.src = f.grande;
         [].forEach.call(striscia.children, function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+        var scelto = striscia.children[i];
+        if (scelto && striscia.scrollTo) striscia.scrollTo({ left: scelto.offsetLeft - striscia.clientWidth / 2 + scelto.clientWidth / 2, behavior: 'smooth' });
         nota.textContent = '';
         if (f.nota) nota.appendChild(document.createTextNode(f.nota + ' '));
         if (f.titolo) {
@@ -859,6 +868,25 @@
       box.parentNode.insertBefore(striscia, box.nextSibling);
       box.parentNode.insertBefore(nota, striscia.nextSibling);
       box.classList.add('con-altre');
+      [['prima', -1, 'Foto precedente', '‹'], ['dopo', 1, 'Foto successiva', '›']].forEach(function (x) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'freccia-foto ' + x[0]; b.textContent = x[3];
+        b.setAttribute('aria-label', tr(x[2]));
+        b.addEventListener('click', function () { scegli(corrente + x[1]); });
+        box.appendChild(b);
+      });
+      striscia.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault(); scegli(corrente + (e.key === 'ArrowLeft' ? -1 : 1));
+        if (striscia.children[corrente]) striscia.children[corrente].focus();
+      });
+      var x0 = null;
+      box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) scegli(corrente + (dx < 0 ? 1 : -1));
+      }, { passive: true });
       scegli(0);
     });
   }
@@ -1332,6 +1360,9 @@
     }).catch(function () {}).then(function () {
       /* Nomi di paesi, tipi e civiltà nelle altre lingue: se il file manca restano in italiano. */
       return leggi('dati/nomi_tr.json').then(L.carica).catch(function () {});
+    }).then(function () {
+      /* Siti ufficiali (da Wikidata): se il file manca, le schede restano senza quel collegamento. */
+      return leggi('dati/link.json').then(function (d) { LINK = d || {}; }).catch(function () {});
     });
   }).then(function () {
     siti.forEach(function (s) {
