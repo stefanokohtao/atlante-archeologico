@@ -6,7 +6,7 @@
 <title>Atlante Archeologico</title>
 <meta name="description" content="Mappa interattiva dei siti archeologici del mondo, dalla preistoria a oggi, in 3D o piana.">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=53">
+<link rel="stylesheet" href="stile.css?v=56">
 </head>
 <body>
 <div id="app">
@@ -47,6 +47,10 @@
     </section>
 
     <section aria-label="Quali siti mostrare" class="mondo">
+      <label class="interruttore in-vista">
+        <input id="solo-unesco" type="checkbox">
+        <span>Solo i siti Patrimonio UNESCO</span>
+      </label>
       <details id="opzioni">
       <summary>Altre scelte: quali siti mostrare</summary>
       <label class="interruttore">
@@ -66,6 +70,7 @@
         <span>Avvicinando, mostra anche i siti minori della zona</span>
       </label>
       <p class="nota">Punti grandi con alone: schede scritte per l'Atlante. Punti piccoli: schede tratte da Wikipedia. Punti grigi: siti minori. Da lontano la mappa mostra i siti più noti: avvicinando compaiono tutti.</p>
+      <p class="nota legenda-oro"><span class="pallino-oro" aria-hidden="true"></span>Bordo dorato: Patrimonio UNESCO. Punti più grandi: i siti più conosciuti.</p>
       </details>
       <p id="mondo-stato" class="nota" role="status"></p>
     </section>
@@ -112,8 +117,8 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="lingue.js?v=53"></script>
-<script src="logica.js?v=53"></script>
-<script src="app.js?v=53"></script>
+<script src="lingue.js?v=56"></script>
+<script src="logica.js?v=56"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>

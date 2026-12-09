@@ -35,7 +35,8 @@
   var MAX_ELENCO = 150;
   var ZOOM_TUTTI = 3.2;        // da questo ingrandimento si vedono tutti i punti, anche i meno noti
   var MAX_DA_LONTANO = 7000;   // quanti punti "dal mondo" si disegnano al massimo guardando da lontano
-  var sogliaFama = 0;
+  var sogliaFama = 0, sogliaNoti = 0;   // sogliaNoti: da quante lingue di Wikipedia in su un sito è «fra i più noti»
+  var ORO = '#ffc93c', QUANTI_NOTI = 200;
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
   var perId = {};
   var visibili = [];
@@ -93,7 +94,7 @@
   function punto(s) {
     return {
       type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
-      properties: { id: s.id, nome: s.nome, colore: A.epocaDi(s.anno).colore }
+      properties: { id: s.id, nome: s.nome, colore: A.epocaDi(s.anno).colore, unesco: s.unesco ? 1 : 0, noto: !s.curato && sogliaNoti && s.fama >= sogliaNoti ? 1 : 0 }
     };
   }
 
@@ -119,10 +120,13 @@
     });
     /* I siti meno noti compaiono solo avvicinando: da lontano sarebbero migliaia di punti uno sull'altro
        e rallenterebbero la mappa, soprattutto sui telefoni. */
+    var GRANDE = ['case', ['==', ['get', 'noto'], 1], 1.55, ['==', ['get', 'unesco'], 1], 1.3, 1];
+    var BORDO = ['case', ['==', ['get', 'unesco'], 1], 2, 1];
     var pittura = {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 2.2, 4, 3.6, 8, 6, 12, 8],
-      'circle-color': ['get', 'colore'], 'circle-stroke-color': '#fff',
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1.2]
+      /* i siti più noti sono un po' più grandi; quelli Patrimonio UNESCO hanno il bordo dorato */
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', GRANDE, 2.2], 4, ['*', GRANDE, 3.6], 8, ['*', GRANDE, 6], 12, ['*', GRANDE, 8]],
+      'circle-color': ['get', 'colore'], 'circle-stroke-color': ['case', ['==', ['get', 'unesco'], 1], ORO, '#fff'],
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, ['*', BORDO, 0.4], 6, ['*', BORDO, 1.2]]
     };
     mappa.addLayer({ id: 'mondo2', type: 'circle', source: 'mondo2', minzoom: ZOOM_TUTTI, paint: pittura });
     mappa.addLayer({ id: 'mondo', type: 'circle', source: 'mondo', paint: pittura });
@@ -130,7 +134,8 @@
       id: 'curati', type: 'circle', source: 'curati',
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4.5, 4, 6.5, 8, 9, 12, 11],
-        'circle-color': ['get', 'colore'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2
+        'circle-color': ['get', 'colore'], 'circle-stroke-color': ['case', ['==', ['get', 'unesco'], 1], ORO, '#fff'],
+        'circle-stroke-width': ['case', ['==', ['get', 'unesco'], 1], 2.6, 2]
       }
     });
     mappa.addLayer({
@@ -337,6 +342,7 @@
 
   function aggiorna() {
     var base = $('solo-curati').checked ? siti.filter(function (s) { return s.curato; }) : siti;
+    if ($('solo-unesco').checked) base = base.filter(function (s) { return s.unesco; });
     if ($('solo-italiano').checked) base = base.filter(function (s) { return s.curato || s.lingua === 'it'; });
     visibili = A.filtra(base, filtri);
     if (pronta) {
@@ -355,7 +361,7 @@
         features: pochi ? [] : dalMondo.filter(function (s) { return s.fama < sogliaFama; }).map(punto)
       });
     }
-    $('azzera').hidden = !(filtri.testo || filtri.paese || filtri.finoA < 9999 || $('solo-curati').checked ||
+    $('azzera').hidden = !(filtri.testo || filtri.paese || filtri.finoA < 9999 || $('solo-curati').checked || $('solo-unesco').checked ||
       $('solo-italiano').checked || $('solo-vista').checked ||
       A.EPOCHE.some(function (e) { return filtri.epoche[e.id] === false; }));
     disegnaElenco();
@@ -637,7 +643,11 @@
       '<p class="etichetta" style="color:' + e.colore + '">' + A.sicuro(tr(e.nome)) + ' · ' + A.sicuro(L.nome(s.tipo)) + '</p>' +
       '<h2>' + A.sicuro(nomeDi(s)) + '</h2>' +
       rigaAltroNome(s) +
-      '<p class="dove">' + A.sicuro(L.nome(s.paese)) + (s.unesco ? ' · ' + A.sicuro(tr('Patrimonio UNESCO')) : '') + '</p>' +
+      '<p class="dove">' + A.sicuro(L.nome(s.paese)) + '</p>' +
+      (s.unesco || (!s.curato && sogliaNoti && s.fama >= sogliaNoti) ? '<p class="medaglie">' +
+        (s.unesco ? '<span class="medaglia oro">' + A.sicuro(tr('Patrimonio UNESCO')) + '</span>' : '') +
+        (!s.curato && sogliaNoti && s.fama >= sogliaNoti ? '<span class="medaglia" title="' + A.sicuro(tr('Ha una pagina di Wikipedia in {n} lingue', { n: s.fama })) + '">★ ' +
+          A.sicuro(tr('Fra i più conosciuti al mondo')) + '</span>' : '') + '</p>' : '') +
       '<dl>' + riga(tr('Datazione'), datazione) + riga(tr('Civiltà'), L.nome(d.civilta)) +
       riga(tr('Scoperto da'), d.scopritori) +
       riga(tr('Anno della scoperta'), s.annoScoperta ? String(s.annoScoperta) : '') + '</dl>' +
@@ -841,7 +851,11 @@
       function scegli(i) {
         i = (i + foto.length) % foto.length; corrente = i;
         var f = foto[i], img = box.querySelector('img');
-        if (img) img.src = f.grande;
+        if (img && img.src !== f.grande) {
+          img.style.opacity = 0.25;
+          img.onload = img.onerror = function () { img.style.opacity = 1; };
+          img.src = f.grande;
+        }
         [].forEach.call(striscia.children, function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
         var scelto = striscia.children[i];
         if (scelto && striscia.scrollTo) striscia.scrollTo({ left: scelto.offsetLeft - striscia.clientWidth / 2 + scelto.clientWidth / 2, behavior: 'smooth' });
@@ -1221,7 +1235,7 @@
     filtri.testo = ''; filtri.paese = ''; filtri.finoA = 9999;
     $('cerca').value = ''; $('paese').value = '';
     $('tempo').value = A.TAPPE.length - 1; $('tempo-valore').textContent = tr('oggi');
-    $('solo-curati').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
+    $('solo-curati').checked = $('solo-unesco').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
     A.EPOCHE.forEach(function (e) { filtri.epoche[e.id] = true; });
     disegnaEpoche();
     aggiorna();
@@ -1234,6 +1248,7 @@
     aggiorna();
   });
   $('solo-curati').addEventListener('change', aggiorna);
+  $('solo-unesco').addEventListener('change', aggiorna);
   $('solo-italiano').addEventListener('change', aggiorna);
   $('mondo').addEventListener('change', caricaZona);
   $('vista-globo').addEventListener('click', function () { impostaVista(true); });
@@ -1373,6 +1388,7 @@
     var fame = siti.filter(function (s) { return !s.curato; }).map(function (s) { return s.fama; })
       .sort(function (a, b) { return b - a; });
     sogliaFama = fame.length > MAX_DA_LONTANO ? fame[MAX_DA_LONTANO] + 1 : 0;
+    sogliaNoti = fame.length > QUANTI_NOTI ? Math.max(2, fame[QUANTI_NOTI - 1]) : 0;
     paesiConSiti = A.elencoPaesi(siti).filter(function (p) { return p.n >= 2; });
     applicaLingua();
   }).catch(function () {
