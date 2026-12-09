@@ -40,6 +40,7 @@
   var MAX_ELENCO = 150;
   var ZOOM_TUTTI = 3.2;        // da questo ingrandimento si vedono tutti i punti, anche i meno noti
   var MAX_DA_LONTANO = 7000;   // quanti punti "dal mondo" si disegnano al massimo guardando da lontano
+  var centroVicino = null;   // luogo scelto con «Vai» o «Siti vicino a me»: l'elenco va dal più vicino
   var sogliaFama = 0, sogliaNoti = 0;   // sogliaNoti: da quante lingue di Wikipedia in su un sito è «fra i più noti»
   var ORO = '#ffc93c', QUANTI_NOTI = 200;
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
@@ -52,6 +53,73 @@
   var pronta = false;
 
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Nomi, confini, fiumi e monti sopra il satellite ----------
+     Disegnati dai dati di OpenStreetMap (OpenFreeMap): nomi nella lingua dell'app quando esistono. */
+  function nomeLuogo() {
+    return ['coalesce', ['get', 'name:' + L.attuale()], ['get', 'name:latin'], ['get', 'name']];
+  }
+  function stratiNomi() {
+    var ALONE = 'rgba(8, 14, 24, .85)';
+    function z(a) { return ['interpolate', ['linear'], ['zoom']].concat(a); }
+    function classe(elenco) { return ['in', ['get', 'class'], ['literal', elenco]]; }
+    function confine(livelli) {
+      return ['all', ['in', ['get', 'admin_level'], ['literal', livelli]], ['!=', ['get', 'maritime'], 1]];
+    }
+    function scritta(id, strato, minzoom, filtro, layout, paint, maxzoom) {
+      var l = { id: id, type: 'symbol', source: 'nomi', 'source-layer': strato, minzoom: minzoom, filter: filtro,
+        layout: Object.assign({ 'text-field': nomeLuogo(), 'text-font': ['Noto Sans Regular'], 'text-size': 12,
+          'text-max-width': 8, 'text-padding': 3 }, layout),
+        paint: Object.assign({ 'text-color': '#ffffff', 'text-halo-color': ALONE, 'text-halo-width': 1.4 }, paint) };
+      if (maxzoom) l.maxzoom = maxzoom;
+      return l;
+    }
+    function linea(id, strato, minzoom, filtro, paint) {
+      return { id: id, type: 'line', source: 'nomi', 'source-layer': strato, minzoom: minzoom, filter: filtro,
+        layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: paint };
+    }
+    var PUNTO = ['==', ['geometry-type'], 'Point'];
+    return [
+      linea('ov-fiumi', 'waterway', 6, classe(['river', 'canal']),
+        { 'line-color': '#8fd0ff', 'line-opacity': 0.5, 'line-width': z([6, 0.5, 10, 1.4, 14, 3]) }),
+      linea('ov-torrenti', 'waterway', 11, classe(['stream']),
+        { 'line-color': '#8fd0ff', 'line-opacity': 0.4, 'line-width': z([11, 0.4, 15, 1.4]) }),
+      linea('ov-strade-minori', 'transportation', 12, classe(['secondary', 'tertiary', 'minor']),
+        { 'line-color': '#ffffff', 'line-opacity': 0.22, 'line-width': z([12, 0.4, 16, 2]) }),
+      linea('ov-strade', 'transportation', 8, classe(['motorway', 'trunk', 'primary']),
+        { 'line-color': '#fff3d6', 'line-opacity': 0.4, 'line-width': z([8, 0.4, 12, 1.3, 16, 3]) }),
+      linea('ov-confini-comuni', 'boundary', 10, confine([6, 7, 8]),
+        { 'line-color': '#ffffff', 'line-opacity': 0.5, 'line-width': 0.8, 'line-dasharray': [2, 2] }),
+      linea('ov-confini-regioni', 'boundary', 3, confine([3, 4]),
+        { 'line-color': '#ffe9a8', 'line-opacity': 0.75, 'line-width': z([3, 0.5, 8, 1.5, 12, 2]), 'line-dasharray': [4, 2] }),
+      linea('ov-confini-stati', 'boundary', 0, confine([2]),
+        { 'line-color': '#ffffff', 'line-opacity': 0.9, 'line-width': z([1, 0.6, 6, 1.7, 10, 2.6]) }),
+      scritta('ov-nomi-fiumi', 'waterway', 8, classe(['river', 'canal', 'stream']),
+        { 'symbol-placement': 'line', 'text-font': ['Noto Sans Italic'], 'text-size': z([8, 10.5, 14, 13]), 'symbol-spacing': 350 },
+        { 'text-color': '#c6e6ff' }),
+      scritta('ov-nomi-acque', 'water_name', 3, PUNTO,
+        { 'text-font': ['Noto Sans Italic'], 'text-size': z([3, 10.5, 10, 13]) }, { 'text-color': '#c6e6ff' }),
+      scritta('ov-monti', 'mountain_peak', 7, ['has', 'name'],
+        { 'text-field': ['case', ['has', 'ele'], ['concat', nomeLuogo(), '\n', ['to-string', ['get', 'ele']], ' m'], nomeLuogo()],
+          'text-size': 10.5, 'symbol-sort-key': ['get', 'rank'] },
+        { 'text-color': '#f6e4c0' }),
+      scritta('ov-frazioni', 'place', 11.5, classe(['hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling']),
+        { 'text-size': 11, 'symbol-sort-key': ['get', 'rank'] }, { 'text-color': '#e9eef5' }),
+      scritta('ov-paesi', 'place', 9, classe(['village']),
+        { 'text-size': z([9, 10.5, 14, 13.5]), 'symbol-sort-key': ['get', 'rank'] }, {}),
+      scritta('ov-cittadine', 'place', 6.5, classe(['town']),
+        { 'text-size': z([6.5, 10.5, 12, 15]), 'symbol-sort-key': ['get', 'rank'] }, {}),
+      scritta('ov-citta', 'place', 3.5, classe(['city']),
+        { 'text-font': ['Noto Sans Bold'], 'text-size': z([3.5, 10.5, 8, 15, 13, 20]), 'symbol-sort-key': ['get', 'rank'] }, {}),
+      scritta('ov-regioni', 'place', 4.5, classe(['state', 'province']),
+        { 'text-size': z([4.5, 10, 8, 13]), 'text-transform': 'uppercase', 'text-letter-spacing': 0.12,
+          'symbol-sort-key': ['get', 'rank'] }, { 'text-color': '#ffe9a8' }, 9),
+      scritta('ov-stati', 'place', 1.4, classe(['country']),
+        { 'text-font': ['Noto Sans Bold'], 'text-size': z([1.4, 10, 5, 17]), 'symbol-sort-key': ['get', 'rank'] }, {}, 7.5)
+    ];
+  }
+  var STRATI_NOMI = stratiNomi().map(function (l) { return l.id; });
+  var nomiAccesi = true, sfondoSatellite = true;
 
   /* ---------- Mappa ---------- */
   var mappa;
@@ -71,16 +139,27 @@
             type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19,
             attribution: 'Carta: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
           },
+          vicino: {
+            type: 'raster', tileSize: 256, maxzoom: 18,
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            attribution: 'Immagini ravvicinate: Esri, Maxar, Earthstar Geographics'
+          },
+          nomi: {
+            type: 'vector', url: 'https://tiles.openfreemap.org/planet',
+            attribution: 'Nomi, confini, fiumi e ricerca dei luoghi: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (OpenFreeMap, Nominatim)'
+          },
           rilievo: {
             type: 'raster-dem', tileSize: 256, maxzoom: 12, encoding: 'terrarium',
             tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
             attribution: 'Rilievi: Mapzen / AWS Terrain Tiles · siti: Wikidata e OpenStreetMap · testi e foto: Wikipedia (CC BY-SA)'
           }
         },
+        glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
         layers: [
           { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': 0.12, 'raster-contrast': 0.08 } },
+          { id: 'sat-vicino', type: 'raster', source: 'vicino', minzoom: 12.5 },
           { id: 'osm', type: 'raster', source: 'osm', layout: { visibility: 'none' } }
-        ],
+        ].concat(stratiNomi()),
         sky: {
           'sky-color': '#0b1a33', 'horizon-color': '#9cc4ff', 'fog-color': '#cfe3ff', 'sky-horizon-blend': 0.6,
           'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.4,
@@ -289,7 +368,34 @@
     quandoPronta(function () {
       if (!mappa.getLayer('sat')) return;
       mappa.setLayoutProperty('sat', 'visibility', satellite ? 'visible' : 'none');
+      mappa.setLayoutProperty('sat-vicino', 'visibility', satellite ? 'visible' : 'none');
       mappa.setLayoutProperty('osm', 'visibility', satellite ? 'none' : 'visible');
+    });
+    sfondoSatellite = satellite;
+    $('etichette').hidden = !satellite;   // la carta ha già i suoi nomi
+    impostaNomi(nomiAccesi);
+  }
+
+  /* Nomi di città e paesi, confini, fiumi e monti sopra il satellite: si accendono e si spengono con un bottone. */
+  function impostaNomi(accesi) {
+    nomiAccesi = accesi;
+    $('etichette').setAttribute('aria-pressed', String(accesi));
+    quandoPronta(function () {
+      STRATI_NOMI.forEach(function (id) {
+        if (mappa.getLayer(id)) mappa.setLayoutProperty(id, 'visibility', accesi && sfondoSatellite ? 'visible' : 'none');
+      });
+    });
+  }
+  /* I nomi seguono la lingua dell'app (dove la carta del mondo li ha in quella lingua). */
+  function linguaNomi() {
+    quandoPronta(function () {
+      STRATI_NOMI.forEach(function (id) {
+        var l = mappa.getLayer(id);
+        if (!l || l.type !== 'symbol') return;
+        mappa.setLayoutProperty(id, 'text-field', id === 'ov-monti'
+          ? ['case', ['has', 'ele'], ['concat', nomeLuogo(), '\n', ['to-string', ['get', 'ele']], ' m'], nomeLuogo()]
+          : nomeLuogo());
+      });
     });
   }
 
@@ -391,9 +497,15 @@
     $('conta-testo').textContent = tr(inVista ? 'siti in questa parte di mappa' : 'siti con scheda');
     var t = A.semplifica(filtri.testo).trim();
     function comincia(s) { return t && (A.semplifica(nomeDi(s)).indexOf(t) === 0 || A.semplifica(s.nome).indexOf(t) === 0) ? 1 : 0; }
+    var vicinoA = inVista ? centroVicino : null;
+    if (vicinoA) lista.forEach(function (s) { s.kmDa = A.distanzaKm(vicinoA, s); });
     var ordinati = lista.slice().sort(function (a, b) {
+      if (vicinoA && !t) return a.kmDa - b.kmDa;
       return (comincia(b) - comincia(a)) || (b.curato - a.curato) || (b.fama - a.fama) || (a.nome < b.nome ? -1 : 1);
     });
+    if (vicinoA) {
+      $('luogo-stato').textContent = tr('{n} siti con scheda attorno a {luogo}, dal più vicino.', { n: L.numero(lista.length), luogo: vicinoA.nome });
+    }
     var ul = $('elenco');
     ul.innerHTML = '';
     if (!ordinati.length) {
@@ -407,6 +519,7 @@
       b.innerHTML = '<i' + (s.unesco ? ' class="oro" title="' + A.sicuro(tr('Patrimonio UNESCO')) + '"' : '') + ' style="background:' + A.epocaDi(s.anno).colore + '"></i>' +
         '<span><strong>' + A.sicuro(nomeDi(s)) + '</strong><small>' +
         (altroNome(s) ? '<em>' + A.sicuro(altroNome(s)) + '</em> · ' : '') +
+        (vicinoA ? A.sicuro(tr('a {km} km', { km: s.kmDa < 1 ? tr('meno di 1') : L.numero(s.kmDa) })) + ' · ' : '') +
         A.sicuro([L.nome(s.paese), quandoDi(s) || L.nome(s.tipo)]
           .filter(Boolean).join(' · ')) + '</small></span>' +
         (!s.curato && s.lingua !== 'it' ? '<abbr title="' + A.sicuro(tr('Testo della scheda in {lingua}', { lingua: nomeLingua(s.lingua) })) + '">' +
@@ -1256,13 +1369,114 @@
       mappa.fitBounds([[r.ovest, r.sud], [r.est, r.nord]], { padding: 70, maxZoom: 7.5, duration: pocoMovimento ? 0 : 1800 });
     })();
   });
-  $('solo-vista').addEventListener('change', aggiorna);
+  $('solo-vista').addEventListener('change', function () {
+    if (!this.checked) { centroVicino = null; $('luogo-stato').textContent = ''; }
+    aggiorna();
+  });
+  $('etichette').addEventListener('click', function () { impostaNomi(!nomiAccesi); });
+
+  /* ---------- Vai a un luogo: città, paese, nazione, oppure «vicino a me» ----------
+     Il nome scritto viene cercato nell'archivio pubblico di OpenStreetMap (Nominatim), solo quando premi «Vai». */
+  var richiestaLuogo = 0, segnoQui = null;
+  function statoLuogo(testo) { $('luogo-stato').textContent = testo; }
+  function chiudiLuoghi() { $('luoghi').hidden = true; $('luoghi').innerHTML = ''; }
+  function quantiInVista() {
+    var lim = mappa.getBounds();
+    return visibili.filter(function (s) { return lim.contains([s.lon, s.lat]); }).length;
+  }
+  /* Porta la mappa sul luogo ed elenca i siti dal più vicino; se lì attorno non c'è niente, allarga un po'. */
+  function mostraZona(centro, limiti, zoom) {
+    centroVicino = centro;
+    $('solo-vista').checked = true;
+    chiudiLuoghi();
+    if (!mappa) { aggiorna(); return; }
+    quandoPronta(function () {
+      fermaGiro();
+      var durata = pocoMovimento ? 0 : 1800, allargato = 0;
+      function controlla() {
+        if (centroVicino !== centro) return;
+        if (quantiInVista() < 3 && allargato < 4 && mappa.getZoom() > 4) {
+          allargato++;
+          mappa.once('moveend', controlla);
+          mappa.easeTo({ zoom: mappa.getZoom() - 1.3, duration: pocoMovimento ? 0 : 600 });
+          return;
+        }
+        aggiorna();
+      }
+      mappa.once('moveend', controlla);
+      if (limiti) mappa.fitBounds(limiti, { padding: 40, maxZoom: 11.5, duration: durata });
+      else mappa.flyTo({ center: [centro.lon, centro.lat], zoom: zoom || 9.5, duration: durata });
+    });
+  }
+  function scegliLuogo(r) {
+    var b = r.boundingbox || [];
+    var limiti = b.length === 4 ? [[+b[2], +b[0]], [+b[3], +b[1]]] : null;
+    if (limiti && limiti[1][0] - limiti[0][0] > 180) limiti = null;   // paesi a cavallo del cambio di data
+    mostraZona({ lat: +r.lat, lon: +r.lon, nome: String(r.display_name || '').split(',')[0] }, limiti, 5);
+  }
+  $('vai-luogo').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = $('luogo').value.trim();
+    if (q.length < 2) return;
+    var io = ++richiestaLuogo;
+    chiudiLuoghi();
+    statoLuogo(tr('Cerco il luogo…'));
+    conScadenza('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=' +
+      encodeURIComponent(L.attuale()) + '&q=' + encodeURIComponent(q), {}, 12000).then(function (lista) {
+      if (io !== richiestaLuogo) return;
+      lista = (Array.isArray(lista) ? lista : []).filter(function (r) { return isFinite(+r.lat) && isFinite(+r.lon); });
+      if (!lista.length) { statoLuogo(tr('Non trovo questo luogo. Prova a scriverlo in un altro modo.')); return; }
+      /* Vado subito al primo luogo trovato; gli altri con lo stesso nome restano da scegliere qui sotto. */
+      var visti = {};
+      lista = lista.filter(function (r) { if (visti[r.display_name]) return false; visti[r.display_name] = 1; return true; });
+      scegliLuogo(lista[0]);
+      if (lista.length < 2) return;
+      var ul = $('luoghi'), capo = document.createElement('li');
+      capo.className = 'capo';
+      capo.textContent = tr('Non è quello giusto? Scegli qui:');
+      ul.appendChild(capo);
+      lista.slice(1).forEach(function (r) {
+        var li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = r.display_name;
+        b.addEventListener('click', function () { scegliLuogo(r); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      ul.hidden = false;
+    }).catch(function () {
+      if (io === richiestaLuogo) statoLuogo(tr('Il servizio che cerca i luoghi non risponde. Riprova fra poco.'));
+    });
+  });
+  $('vicino-a-me').addEventListener('click', function () {
+    if (!navigator.geolocation) { statoLuogo(tr('Non riesco a sapere dove sei: controlla di aver dato il permesso per la posizione.')); return; }
+    var io = ++richiestaLuogo;
+    chiudiLuoghi();
+    statoLuogo(tr('Cerco la tua posizione…'));
+    navigator.geolocation.getCurrentPosition(function (p) {
+      if (io !== richiestaLuogo) return;
+      var qui = { lat: p.coords.latitude, lon: p.coords.longitude, nome: tr('la tua posizione') };
+      if (mappa) {
+        if (!segnoQui) {
+          var el = document.createElement('div');
+          el.className = 'sei-qui';
+          el.title = tr('Sei qui');
+          segnoQui = new maplibregl.Marker({ element: el });
+        }
+        segnoQui.setLngLat([qui.lon, qui.lat]).addTo(mappa);
+      }
+      mostraZona(qui, null, 9.5);
+    }, function () {
+      if (io === richiestaLuogo) statoLuogo(tr('Non riesco a sapere dove sei: controlla di aver dato il permesso per la posizione.'));
+    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  });
   $('a-caso').addEventListener('click', function () {
     if (visibili.length) apriSito(visibili[Math.floor(Math.random() * visibili.length)], true);
   });
   $('azzera').addEventListener('click', function () {
     filtri.testo = ''; filtri.paese = ''; filtri.finoA = 9999;
     $('cerca').value = ''; $('paese').value = '';
+    $('luogo').value = ''; centroVicino = null; richiestaLuogo++; chiudiLuoghi(); statoLuogo('');
     $('tempo').value = A.TAPPE.length - 1; $('tempo-valore').textContent = tr('oggi');
     $('solo-curati').checked = $('solo-unesco').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
     A.EPOCHE.forEach(function (e) { filtri.epoche[e.id] = true; });
@@ -1306,7 +1520,7 @@
   /* ---------- Lingua dell'app ---------- */
   var paesiConSiti = [];
   var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, paese: 1, 'lingua-app': 1,
-    mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'mondo-stato': 1, 'mappa-errore': 1, 'galleria-chiudi': 1 };
+    mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'mondo-stato': 1, 'luogo-stato': 1, luoghi: 1, 'mappa-errore': 1, 'galleria-chiudi': 1 };
 
   /* Traduce le scritte fisse della pagina; l'italiano di partenza resta ricordato su ogni elemento. */
   function traduciPagina(el) {
@@ -1355,6 +1569,7 @@
     $('tempo-valore').textContent = L.data(A.formattaAnno(filtri.finoA));
     disegnaEpoche();
     riempiPaesi();
+    linguaNomi();
     /* la ricerca trova i siti sia con i nomi italiani sia con quelli della lingua scelta */
     siti.forEach(function (s) {
       s.cerca = A.chiaveRicerca(s) + (L.attuale() === 'it' ? '' :

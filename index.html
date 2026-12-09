@@ -6,7 +6,7 @@
 <title>Atlante Archeologico</title>
 <meta name="description" content="Mappa interattiva dei siti archeologici del mondo, dalla preistoria a oggi, in 3D o piana.">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=61">
+<link rel="stylesheet" href="stile.css?v=62">
 </head>
 <body>
 <div id="app">
@@ -22,6 +22,14 @@
       <span class="nascosto">Cerca un sito, un paese o una civiltà</span>
       <input id="cerca" type="search" placeholder="Cerca sito, paese, tipo…" autocomplete="off">
     </label>
+
+    <form id="vai-luogo" class="luogo" role="search" aria-label="Vai a una città, un paese o una nazione">
+      <input id="luogo" type="search" placeholder="Vai a città, paese, nazione…" autocomplete="off" aria-label="Vai a una città, un paese o una nazione">
+      <button id="luogo-vai" type="submit">Vai</button>
+    </form>
+    <ul id="luoghi" class="luoghi" hidden></ul>
+    <button id="vicino-a-me" type="button" class="bottone-largo chiaro" title="Porta la mappa dove ti trovi ed elenca i siti dal più vicino">Siti vicino a me</button>
+    <p id="luogo-stato" class="nota" role="status"></p>
 
     <label class="scelta">
       <span>Paese</span>
@@ -93,6 +101,7 @@
         <button id="sfondo-carta" type="button" aria-pressed="false">Carta</button>
       </div>
       <div class="gruppo">
+        <button id="etichette" type="button" aria-pressed="true" title="Mostra o nasconde nomi di città e paesi, confini, fiumi, laghi e monti sopra il satellite">Nomi e confini</button>
         <button id="rilievi" type="button" aria-pressed="false" title="Montagne e valli in rilievo: si notano inclinando la mappa">Rilievi 3D</button>
       </div>
     </div>
@@ -117,8 +126,8 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="lingue.js?v=61"></script>
-<script src="logica.js?v=61"></script>
-<script src="app.js?v=61"></script>
+<script src="lingue.js?v=62"></script>
+<script src="logica.js?v=62"></script>
+<script src="app.js?v=62"></script>
 </body>
 </html>
