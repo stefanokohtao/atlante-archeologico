@@ -11,6 +11,7 @@
   /* Traduzione (o trascrizione in lettere latine) da mostrare accanto al nome, solo quando esiste ed è diversa. */
   function altroNome(s) {
     var altro = L.nomeSito(s.id, s.nome);
+    altro = altro.charAt(0).toUpperCase() + altro.slice(1);   // negli archivi francesi i nomi iniziano spesso in minuscolo
     return A.semplifica(altro) !== A.semplifica(nomeDi(s)) ? altro : '';
   }
   function rigaAltroNome(s) {
