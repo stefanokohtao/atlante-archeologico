@@ -431,3 +431,7 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .foto img, .altre-foto button, #galleria img { transition: none; } }
 
 #elenco i.oro { box-shadow: 0 0 0 2.5px #ffc93c; }
+
+/* i bottoni della scheda: prima le azioni, poi i collegamenti, tutti della stessa altezza */
+.azioni { align-items: stretch; }
+.azioni .bottone-piccolo { display: inline-flex; align-items: center; gap: 4px; }

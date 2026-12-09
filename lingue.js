@@ -133,6 +133,7 @@ var Lingue = (function () {
     ['Fra i più conosciuti al mondo', 'Among the best known in the world', 'Entre los más conocidos del mundo', 'Parmi les plus connus au monde'],
     ['Ha una pagina di Wikipedia in {n} lingue', 'It has a Wikipedia page in {n} languages', 'Tiene página de Wikipedia en {n} idiomas', 'Possède une page Wikipédia en {n} langues'],
     ['Pagina UNESCO', 'UNESCO page', 'Página UNESCO', 'Page UNESCO'],
+    ['Come arrivare', 'Get directions', 'Cómo llegar', 'Itinéraire'],
     ['Condividi', 'Share', 'Compartir', 'Partager'],
     ['Link copiato', 'Link copied', 'Enlace copiado', 'Lien copié'],
     ['Non riesco a copiare il link', 'The link could not be copied', 'No se ha podido copiar el enlace', 'Impossible de copier le lien'],

@@ -672,6 +672,10 @@
       (paginaUnesco(s) ? ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + paginaUnesco(s) + '" title="' +
         A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: 'whc.unesco.org' })) + '">' +
         A.sicuro(tr('Pagina UNESCO')) + ' <span aria-hidden="true">↗</span></a>' : '') +
+      ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/directions?to=' +
+        encodeURIComponent(Number(s.lat).toFixed(5) + ',' + Number(s.lon).toFixed(5)) + '" title="' +
+        A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: 'openstreetmap.org' })) + '">' +
+        A.sicuro(tr('Come arrivare')) + ' <span aria-hidden="true">↗</span></a>' +
       ' <button type="button" id="condividi" class="bottone-piccolo">' + A.sicuro(tr('Condividi')) + '</button></p>' +
       '<p class="nota stato-confronto" role="status"></p>';
     var straniera = lingua !== 'it';
