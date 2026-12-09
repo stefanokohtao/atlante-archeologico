@@ -717,6 +717,7 @@
     statoConfronto();
     if (d.foto) mettiFoto({ thumbnail: { source: d.foto } }, nomeDi(s));
     else riassunto(lingua, d.wiki || s.nome).then(function (r) { mettiFoto(r, nomeDi(s)); });
+    altreFoto(lingua, d.wiki || s.nome, s.id, nomeDi(s));
   }
 
   function mostraScheda() {
@@ -746,6 +747,119 @@
     img.alt = tr('Fotografia di {nome}', { nome: nome });
     img.onload = function () { if ($('foto') === box && !box.firstChild) { box.appendChild(img); box.classList.add('piena'); } };
     img.src = d.thumbnail.source;
+  }
+
+  /* ---------- Altre fotografie della scheda ----------
+     Prese al momento dalla pagina di Wikipedia del sito e, se non bastano, dalla sua raccolta su Wikimedia Commons.
+     Ogni foto rimanda alla sua pagina su Commons, dove sono scritti autore e licenza. */
+  var MAX_FOTO = 8, memoriaFoto = {};
+  function chiaveFoto(u) { return decodeURIComponent(String(u).split('?')[0].split('/').pop()).replace(/^\d+px-/, '').replace(/_/g, ' ').toLowerCase(); }
+  function fotoAdatta(titolo) {
+    return /\.(jpe?g|png|webp)$/i.test(titolo) &&
+      !/(\bmap\b|mappa|karte|location|locator|\bflag\b|bandiera|\bicon|logo|stemma|coat of arms|blason|wappen|commons-|wiki|symbol|pictogram|\bplan\b|diagram)/i.test(titolo);
+  }
+  function elencoFoto(lingua, titolo, id) {
+    var chiave = lingua + '|' + titolo + '|' + id;
+    if (memoriaFoto[chiave]) return memoriaFoto[chiave];
+    var dalla = conScadenza('https://' + lingua + '.wikipedia.org/api/rest_v1/page/media-list/' + encodeURIComponent(String(titolo).replace(/ /g, '_')), {}, 12000)
+      .then(function (d) {
+        return (d.items || []).filter(function (x) {
+          return x.type === 'image' && x.showInGallery && x.srcset && x.srcset.length && fotoAdatta(x.title || '');
+        }).map(function (x) {
+          var grande = x.srcset[x.srcset.length - 1].src, piccola = x.srcset[0].src;
+          return { titolo: x.title, piccola: 'https:' + piccola, grande: 'https:' + grande, nota: (x.caption && x.caption.text || '').trim() };
+        });
+      }).catch(function () { return []; });
+    memoriaFoto[chiave] = dalla.then(function (foto) {
+      if (foto.length >= 5) return foto;
+      /* poche foto nella pagina: cerco la raccolta del sito su Wikimedia Commons (passando dal suo numero di Wikidata) */
+      var numero = /^Q\d+$/.test(id) ? Promise.resolve(id) :
+        conScadenza('https://' + lingua + '.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageprops&ppprop=wikibase_item&titles=' + encodeURIComponent(titolo), {}, 10000)
+          .then(function (d) {
+            var p = d.query && d.query.pages || {}, k = Object.keys(p)[0];
+            return k && p[k].pageprops && p[k].pageprops.wikibase_item || '';
+          });
+      return numero.then(function (q) {
+        if (!/^Q\d+$/.test(q)) throw new Error('senza numero');
+        return conScadenza('https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&property=P373&entity=' + q, {}, 10000);
+      })
+        .then(function (d) {
+          var c = d.claims && d.claims.P373 && d.claims.P373[0] && d.claims.P373[0].mainsnak.datavalue;
+          if (!c) return foto;
+          return conScadenza('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=categorymembers&gcmtype=file&gcmlimit=30' +
+            '&prop=imageinfo&iiprop=url&iiurlwidth=640&gcmtitle=' + encodeURIComponent('Category:' + c.value), {}, 12000)
+            .then(function (e) {
+              var pagine = e.query && e.query.pages || {};
+              Object.keys(pagine).forEach(function (k) {
+                var p = pagine[k], i = p.imageinfo && p.imageinfo[0];
+                if (i && i.thumburl && fotoAdatta(p.title)) foto.push({ titolo: p.title, piccola: i.thumburl, grande: i.thumburl, nota: '' });
+              });
+              return foto;
+            });
+        }).catch(function () { return foto; });
+    });
+    return memoriaFoto[chiave];
+  }
+  function altreFoto(lingua, titolo, id, nome) {
+    var box = $('foto');
+    if (!box) return;
+    /* aspetto (poco) che la foto principale sia arrivata, per non mostrarla due volte */
+    var pronta = new Promise(function (fatto) {
+      var giri = 0, t = setInterval(function () { if (box.querySelector('img') || ++giri > 12) { clearInterval(t); fatto(); } }, 250);
+    });
+    Promise.all([elencoFoto(lingua, titolo, id), pronta]).then(function (esito) {
+      var foto = esito[0];
+      if ($('foto') !== box) return;
+      var viste = {}, principale = box.querySelector('img');
+      if (principale) viste[chiaveFoto(principale.src)] = 1;
+      foto = foto.filter(function (f) {
+        var k = chiaveFoto(f.titolo.replace(/^[^:]+:/, ''));
+        if (viste[k] || !fotoSicura(f.piccola) || !fotoSicura(f.grande)) return false;
+        viste[k] = 1; return true;
+      }).slice(0, principale ? MAX_FOTO - 1 : MAX_FOTO);
+      if (!foto.length) return;
+      if (principale) foto.unshift({ grande: principale.src, piccola: principale.src, nota: '', titolo: '' });
+      else {
+        var prima = new Image();
+        prima.alt = tr('Fotografia di {nome}', { nome: nome });
+        prima.src = foto[0].grande;
+        box.textContent = ''; box.appendChild(prima); box.classList.add('piena');
+      }
+      if (foto.length < 2) return;
+      var striscia = document.createElement('div'), nota = document.createElement('p');
+      striscia.className = 'altre-foto';
+      striscia.setAttribute('role', 'group');
+      striscia.setAttribute('aria-label', tr('Altre fotografie di {nome}', { nome: nome }));
+      nota.className = 'foto-nota';
+      function scegli(i) {
+        var f = foto[i], img = box.querySelector('img');
+        if (img) img.src = f.grande;
+        [].forEach.call(striscia.children, function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+        nota.textContent = '';
+        if (f.nota) nota.appendChild(document.createTextNode(f.nota + ' '));
+        if (f.titolo) {
+          var a = document.createElement('a');
+          a.href = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(f.titolo.replace(/ /g, '_'));
+          a.target = '_blank'; a.rel = 'noopener';
+          a.textContent = tr('Autore e licenza');
+          nota.appendChild(a);
+        }
+      }
+      foto.forEach(function (f, i) {
+        var b = document.createElement('button'), m = new Image();
+        b.type = 'button';
+        b.setAttribute('aria-label', tr('Fotografia {i} di {n}', { i: i + 1, n: foto.length }));
+        m.alt = ''; m.loading = 'lazy'; m.src = f.piccola;
+        m.onerror = function () { b.hidden = true; };
+        b.appendChild(m);
+        b.addEventListener('click', function () { scegli(i); });
+        striscia.appendChild(b);
+      });
+      box.parentNode.insertBefore(striscia, box.nextSibling);
+      box.parentNode.insertBefore(nota, striscia.nextSibling);
+      box.classList.add('con-altre');
+      scegli(0);
+    });
   }
 
   var memoria = {};

@@ -126,6 +126,9 @@ var Lingue = (function () {
     ['Scheda scritta per l\'Atlante.', 'Page written for the Atlas.', 'Ficha escrita para el Atlas.', 'Fiche écrite pour l\'Atlas.'],
     ['Testo tratto da Wikipedia in {lingua} (licenza CC BY-SA), dati da Wikidata.', 'Text taken from Wikipedia in {lingua} (CC BY-SA licence), data from Wikidata.', 'Texto tomado de Wikipedia en {lingua} (licencia CC BY-SA), datos de Wikidata.', 'Texte tiré de Wikipédia en {lingua} (licence CC BY-SA), données de Wikidata.'],
     ['Leggi tutto su Wikipedia', 'Read the full article on Wikipedia', 'Leer el artículo completo en Wikipedia', 'Lire l\'article complet sur Wikipédia'],
+    ['Altre fotografie di {nome}', 'More photographs of {nome}', 'Más fotografías de {nome}', 'Autres photographies de {nome}'],
+    ['Fotografia {i} di {n}', 'Photograph {i} of {n}', 'Fotografía {i} de {n}', 'Photographie {i} sur {n}'],
+    ['Autore e licenza', 'Author and licence', 'Autor y licencia', 'Auteur et licence'],
     ['Fotografia di {nome}', 'Photograph of {nome}', 'Fotografía de {nome}', 'Photographie de {nome}'],
 
     ['Sito minore della zona', 'Minor site in this area', 'Sitio menor de la zona', 'Site mineur des environs'],
