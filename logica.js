@@ -59,7 +59,8 @@ var Atlante = (function () {
     return siti.filter(function (s) {
       if (filtri.paese && paesiDi(s).indexOf(filtri.paese) === -1) return false;
       if (filtri.epoche && filtri.epoche[epocaDi(s.anno).id] === false) return false;
-      if (filtri.categorie && filtri.categorie[s.categoria || 'a'] === false) return false;
+      /* chi cerca un nome lo trova in tutte le categorie, anche in quelle spente */
+      if (!parole.length && filtri.categorie && filtri.categorie[s.categoria || 'a'] === false) return false;
       if (typeof filtri.finoA === 'number' && filtri.finoA < 9999 &&
         (typeof s.anno !== 'number' || s.anno > filtri.finoA)) return false;
       if (parole.length) {

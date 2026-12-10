@@ -46,7 +46,7 @@
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
   var perId = {};
   var visibili = [];
-  var filtri = { testo: '', epoche: {}, categorie: { a: true, t: true, f: true, u: true }, finoA: 9999, paese: '' };
+  var filtri = { testo: '', epoche: {}, categorie: { a: true, t: false, f: false, u: false }, finoA: 9999, paese: '' };
   var nomiConScheda = {};
   var confronto = [];          // fino a 3 siti messi a confronto
   var fonteMondo = '';
@@ -509,7 +509,7 @@
     $('azzera').hidden = !(filtri.testo || filtri.paese || filtri.finoA < 9999 || $('solo-curati').checked || $('solo-unesco').checked ||
       $('solo-italiano').checked || $('solo-vista').checked ||
       A.EPOCHE.some(function (e) { return filtri.epoche[e.id] === false; }) ||
-      A.CATEGORIE.some(function (c) { return filtri.categorie[c.id] === false; }));
+      A.CATEGORIE.some(function (c) { return filtri.categorie[c.id] !== (c.id === 'a'); }));
     disegnaElenco();
     if (!$('numeri').hidden) disegnaNumeri();
   }
@@ -1508,7 +1508,7 @@
     $('tempo').value = A.TAPPE.length - 1; $('tempo-valore').textContent = tr('oggi');
     $('solo-curati').checked = $('solo-unesco').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
     A.EPOCHE.forEach(function (e) { filtri.epoche[e.id] = true; });
-    A.CATEGORIE.forEach(function (c) { filtri.categorie[c.id] = true; });
+    A.CATEGORIE.forEach(function (c) { filtri.categorie[c.id] = c.id === 'a'; });   // l'archeologia è la base: le altre categorie si accendono a richiesta
     disegnaCategorie();
     disegnaEpoche();
     aggiorna();
@@ -1636,7 +1636,7 @@
   var caricati = Promise.all(FILE_CURATI.map(leggi)).then(function (parti) {
     [].concat.apply([], parti).forEach(function (s) {
       s.curato = true;
-      s.categoria = A.categoriaDaTipo(s.tipo);
+      s.categoria = 'a';   // le schede scritte a mano sono tutte di archeologia
       s.fama = 1000;
       s.unesco = s.unesco === true;
       s.annoScoperta = typeof s.annoScoperta === 'number' ? s.annoScoperta : null;
