@@ -7,7 +7,7 @@
 <meta name="description" content="Mappa interattiva dei siti archeologici del mondo, dalla preistoria a oggi, in 3D o piana.">
 <link rel="icon" type="image/svg+xml" href="icona.svg">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=71">
+<link rel="stylesheet" href="stile.css?v=72">
 </head>
 <body>
 <div id="app">
@@ -56,6 +56,12 @@
       <p class="nota">L'atlante parte dall'archeologia: i templi e le fortezze dell'antichità sono già fra i siti archeologici. Tocca una categoria per aggiungere alla mappa i luoghi più recenti, fino al 1700.</p>
     </section>
 
+    <section aria-label="I miei luoghi">
+      <h2>I miei luoghi</h2>
+      <div id="miei" class="chips"></div>
+      <p id="miei-nota" class="nota">Apri la scheda di un sito e tocca «★ Preferito» o «✓ Ci sono stato»: restano salvati su questo apparecchio, senza iscrizione.</p>
+    </section>
+
     <section aria-label="Epoche">
       <h2>Epoche</h2>
       <div id="epoche" class="chips"></div>
@@ -66,6 +72,7 @@
       <p class="tempo-testo">Mostra ciò che esisteva già nel: <strong id="tempo-valore">oggi</strong></p>
       <input id="tempo" type="range" min="0" max="30" value="30" step="1" aria-label="Anno fino al quale mostrare i siti">
       <div class="tempo-estremi"><span>3 milioni di anni fa</span><span>oggi</span></div>
+      <button id="tempo-via" type="button" class="bottone-piccolo" aria-pressed="false" title="Fa avanzare il tempo da solo: i siti compaiono sulla mappa nell'ordine in cui sono nati">▶ Fai scorrere i secoli</button>
     </section>
 
     <section aria-label="Quali siti mostrare" class="mondo">
@@ -73,6 +80,14 @@
         <input id="solo-unesco" type="checkbox">
         <span>Solo i siti Patrimonio UNESCO</span>
       </label>
+      <label class="interruttore in-vista">
+        <input id="solo-studiosi" type="checkbox">
+        <span>Solo i siti presenti negli archivi degli studiosi</span>
+      </label>
+      <div id="senza-rete-box">
+        <button id="senza-rete" type="button" class="bottone-largo chiaro" title="Salva le schede del paese scelto, dei tuoi luoghi o della zona di mappa che vedi, per leggerle anche dove non c'è rete">Salva per l'uso senza rete</button>
+        <p id="rete-stato" class="nota" role="status"></p>
+      </div>
       <details id="opzioni">
       <summary>Altre scelte: quali siti mostrare</summary>
       <label class="interruttore">
@@ -117,6 +132,7 @@
       <div class="gruppo">
         <button id="etichette" type="button" aria-pressed="true" title="Mostra o nasconde nomi di città e paesi, confini, fiumi, laghi e monti sopra il satellite">Nomi e confini</button>
         <button id="rilievi" type="button" aria-pressed="false" title="Montagne e valli in rilievo: si notano inclinando la mappa">Rilievi 3D</button>
+        <button id="densita" type="button" aria-pressed="false" title="Colora la mappa dove i siti sono più fitti; avvicinando tornano i punti">Densità</button>
       </div>
       <div class="gruppo">
         <button id="musica" type="button" aria-pressed="false" title="Accende o spegne la musica di sottofondo: flauto, arpa, archi e lira antica">♪ Musica</button>
@@ -143,9 +159,9 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="musica.js?v=71"></script>
-<script src="lingue.js?v=71"></script>
-<script src="logica.js?v=71"></script>
-<script src="app.js?v=71"></script>
+<script src="musica.js?v=72"></script>
+<script src="lingue.js?v=72"></script>
+<script src="logica.js?v=72"></script>
+<script src="app.js?v=72"></script>
 </body>
 </html>

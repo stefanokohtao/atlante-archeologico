@@ -568,3 +568,22 @@ select { border-color: var(--bronzo) !important; }
 @media (prefers-reduced-motion: reduce) { .cercato .onda { animation: none; opacity: .6; transform: scale(2); } }
 
 #musica.prepara { opacity: .65; animation: none; cursor: progress; }
+
+/* v72: i miei luoghi, studiosi, densità, senza rete */
+#tempo-via { margin-top: 8px; }
+.chip.mio-p.attivo { border-color: #ff7ab6; }
+.chip.mio-v.attivo { border-color: #7ad1ff; }
+.bottone-piccolo.mio[aria-pressed="true"] { background: var(--accento); color: #fff; }
+#senza-rete-box { margin: 10px 0 4px; }
+#senza-rete[disabled] { opacity: .6; cursor: progress; }
+.studiosi { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--bronzo); border-radius: 10px; background: var(--carta-2); }
+.studiosi h3 { margin: 0 0 8px; }
+.studiosi p { margin: 6px 0; font-size: 13.5px; }
+.confronto-fonti { list-style: none; margin: 0 0 8px; padding: 0; font-size: 13.5px; }
+.confronto-fonti li { margin: 4px 0; padding-left: 0; }
+.confronto-fonti li.bene span { color: #2e7d32; font-weight: 700; }
+.confronto-fonti li.attento { font-weight: 600; }
+.confronto-fonti li.attento span { color: #c62828; }
+.studiosi a { color: var(--accento); }
+.studiosi .antichi a { font-weight: 600; }
+#scheda .studiosi p::first-letter { float: none; font-size: inherit; }

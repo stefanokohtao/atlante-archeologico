@@ -46,8 +46,9 @@
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
   var perId = {};
   var visibili = [];
+  var ESPERTI = { siti: {}, archivi: {} };   // archivi degli studiosi e registri ufficiali, sito per sito (dati/esperti.json)
   var BANDIERE = {};   // nome del paese -> sigla della bandiera (dati/bandiere.json)
-  var filtri = { testo: '', epoche: {}, categorie: { a: true, t: false, f: false, u: false }, finoA: 9999, paese: '', famiglia: '' };
+  var filtri = { testo: '', epoche: {}, categorie: { a: true, t: false, f: false, u: false }, finoA: 9999, paese: '', famiglia: '', miei: '' };
   var nomiConScheda = {};
   var confronto = [];          // fino a 3 siti messi a confronto
   var fonteMondo = '';
@@ -190,11 +191,25 @@
     mappa.addSource('zona', { type: 'geojson', data: vuoto() });
     mappa.addSource('scelto', { type: 'geojson', data: vuoto() });
     mappa.addSource('omonimi', { type: 'geojson', data: vuoto() });
+    mappa.addSource('densita', { type: 'geojson', data: vuoto() });
+    mappa.addSource('miei', { type: 'geojson', data: vuoto() });
     mappa.addLayer({
       id: 'zona', type: 'circle', source: 'zona', minzoom: ZOOM_ZONA - 0.5,
       paint: {
         'circle-radius': ['case', ['get', 'info'], 5.5, 4], 'circle-color': ['case', ['get', 'info'], '#3b4048', '#9299a3'],
         'circle-stroke-color': '#fff', 'circle-stroke-width': 1.2
+      }
+    });
+    /* mappa di densità: da lontano mostra dove i siti sono più fitti; avvicinando sfuma e tornano i punti */
+    mappa.addLayer({
+      id: 'densita', type: 'heatmap', source: 'densita', maxzoom: 7, layout: { visibility: 'none' },
+      paint: {
+        'heatmap-weight': 1,
+        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, 0.035, 2, 0.075, 4, 0.28, 6, 0.8],
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 4, 2, 8, 4, 15, 6, 26],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.12, 'rgba(255,224,130,.5)',
+          0.35, 'rgba(255,167,38,.72)', 0.65, 'rgba(230,74,25,.85)', 1, 'rgba(183,28,28,.92)'],
+        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.92, 7, 0]
       }
     });
     mappa.addLayer({
@@ -222,6 +237,14 @@
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4.5, 4, 6.5, 8, 9, 12, 11],
         'circle-color': ['get', 'colore'], 'circle-stroke-color': ['case', ['==', ['get', 'unesco'], 1], ORO, '#fff'],
         'circle-stroke-width': ['case', ['==', ['get', 'unesco'], 1], 2.6, 2]
+      }
+    });
+    /* i miei luoghi: anello rosa per i preferiti, azzurro per quelli dove sono stato */
+    mappa.addLayer({
+      id: 'miei', type: 'circle', source: 'miei',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 6, 6, 10, 12, 13], 'circle-color': 'rgba(0,0,0,0)',
+        'circle-stroke-color': ['case', ['==', ['get', 'visto'], 1], '#7ad1ff', '#ff7ab6'], 'circle-stroke-width': 2.4
       }
     });
     /* gli altri luoghi trovati dall'ultima ricerca per nome: anello dorato, per distinguerli dai siti vicini */
@@ -453,6 +476,116 @@
 
   /* ---------- Filtri ed elenco ---------- */
   /* Categorie dei luoghi: archeologia, templi, castelli e fortezze, altri luoghi UNESCO. Ognuna si accende e si spegne. */
+  /* ----- i miei luoghi: preferiti e visitati, salvati solo su questo apparecchio (nessun account) ----- */
+  var miei = {};
+  try { miei = JSON.parse(localStorage.getItem('atlante-miei') || '{}') || {}; } catch (e) { miei = {}; }
+  if (typeof miei !== 'object' || Array.isArray(miei)) miei = {};
+  function eMio(s, cosa) { return !!((miei[s.id] || 0) & (cosa === 'v' ? 2 : 1)); }
+  function segnaMio(s, cosa) {
+    var v = (miei[s.id] || 0) ^ (cosa === 'v' ? 2 : 1);
+    if (v) miei[s.id] = v; else delete miei[s.id];
+    try { localStorage.setItem('atlante-miei', JSON.stringify(miei)); } catch (e) {}
+    disegnaMiei(); disegnaPuntiMiei();
+    if (filtri.miei) aggiorna();
+  }
+  function disegnaMiei() {
+    var box = $('miei');
+    box.innerHTML = '';
+    [['p', '★', tr('Preferiti')], ['v', '✓', tr('Ci sono stato')]].forEach(function (x) {
+      var n = siti.filter(function (s) { return eMio(s, x[0]); }).length;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip mio-' + x[0] + (filtri.miei === x[0] ? ' attivo' : '');
+      b.setAttribute('aria-pressed', String(filtri.miei === x[0]));
+      b.innerHTML = '<span class="segno" aria-hidden="true">' + x[1] + '</span>' + A.sicuro(x[2]) + ' <small>' + L.numero(n) + '</small>';
+      b.addEventListener('click', function () {
+        filtri.miei = filtri.miei === x[0] ? '' : x[0];
+        disegnaMiei(); aggiorna();
+      });
+      box.appendChild(b);
+    });
+    $('miei-nota').hidden = Object.keys(miei).length > 0;
+  }
+  function disegnaPuntiMiei() {
+    quandoPronta(function () {
+      mappa.getSource('miei').setData({
+        type: 'FeatureCollection',
+        features: siti.filter(function (s) { return miei[s.id]; }).map(function (s) {
+          return { type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { visto: eMio(s, 'v') ? 1 : 0 } };
+        })
+      });
+    });
+  }
+
+  /* ----- mappa di densità ----- */
+  var densitaAccesa = false;
+  function aggiornaDensita() {
+    if (!pronta) return;
+    mappa.getSource('densita').setData(densitaAccesa ? {
+      type: 'FeatureCollection',
+      features: visibili.map(function (s) { return { type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: {} }; })
+    } : vuoto());
+  }
+  function impostaDensita(si) {
+    densitaAccesa = !!si;
+    $('densita').setAttribute('aria-pressed', String(densitaAccesa));
+    quandoPronta(function () {
+      mappa.setLayoutProperty('densita', 'visibility', densitaAccesa ? 'visible' : 'none');
+      /* con la densità accesa i punti compaiono solo avvicinando, altrimenti coprirebbero i colori */
+      ['alone', 'mondo', 'curati'].forEach(function (id) { mappa.setLayerZoomRange(id, densitaAccesa ? 5 : 0, 24); });
+      mappa.setLayerZoomRange('mondo2', densitaAccesa ? Math.max(5, ZOOM_TUTTI) : ZOOM_TUTTI, 24);
+      aggiornaDensita();
+    });
+  }
+
+  /* ----- cosa dicono gli studiosi: archivi scientifici e registri ufficiali, messi a confronto con i nostri dati ----- */
+  function annoBello(a) { return L.data(A.formattaAnno(a)); }
+  function sezioneStudiosi(s) {
+    if (s.curato) return '';
+    var x = (ESPERTI.siti || {})[s.id], arch = ESPERTI.archivi || {};
+    var h = '<section class="studiosi"><h3>' + A.sicuro(tr('Cosa dicono gli studiosi')) + '</h3>';
+    if (!x) {
+      return h + '<p class="nota">' + A.sicuro(tr('Questo sito non compare negli archivi degli studiosi che l\'Atlante consulta: le notizie di questa scheda vengono solo da Wikipedia e Wikidata.')) + '</p></section>';
+    }
+    var righe = [];
+    if (x.pl) {
+      var dal = x.pl[0], al = x.pl[1], km = x.pl[2];
+      if (dal != null && al != null) {
+        righe.push(['', al >= 2000 ?
+          tr('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è attestato dal {da} fino a oggi.', { da: annoBello(dal) }) :
+          tr('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è attestato dal {da} al {a}.', { da: annoBello(dal), a: annoBello(al) })]);
+      }
+      if (x.wd != null) {
+        righe.push(x.dd ?
+          ['attento', tr('Le fonti non concordano sulla datazione: Wikidata indica il {anno}, fuori dal periodo dato da Pleiades.', { anno: annoBello(x.wd) })] :
+          ['bene', tr('La datazione di Wikidata ({anno}) rientra nel periodo indicato da Pleiades.', { anno: annoBello(x.wd) })]);
+      }
+      if (km != null) {
+        righe.push(km > 5 ?
+          ['attento', tr('Attenzione: Pleiades colloca questo luogo a {km} km dal punto segnato qui (per isole, regioni e grandi città può essere normale).', { km: L.numero(Math.round(km)) })] :
+          ['bene', tr('La posizione sulla mappa concorda con quella di Pleiades.')]);
+      }
+    }
+    if (righe.length) {
+      h += '<ul class="confronto-fonti">' + righe.map(function (r) {
+        return '<li class="' + r[0] + '"><span aria-hidden="true">' + (r[0] === 'attento' ? '⚠' : r[0] === 'bene' ? '✓' : '•') + '</span> ' + A.sicuro(r[1]) + '</li>';
+      }).join('') + '</ul>';
+    }
+    var gruppi = { s: [], r: [], e: [] }, antichi = '';
+    Object.keys(x.l || {}).forEach(function (k) {
+      var a = arch[k];
+      if (!a || !/^https:\/\//.test(a[2]) || !/^[A-Za-z0-9][A-Za-z0-9._\/-]{0,60}$/.test(x.l[k])) return;
+      var u = a[2].replace('$1', encodeURIComponent(x.l[k]).replace(/%2F/g, '/'));
+      var link = '<a target="_blank" rel="noopener noreferrer" href="' + A.sicuro(u) + '">';
+      if (k === 'to') { antichi = '<p class="antichi">' + link + A.sicuro(tr('Leggi cosa ne scrissero gli autori antichi (ToposText)')) + ' <span aria-hidden="true">↗</span></a></p>'; return; }
+      if (gruppi[a[1]]) gruppi[a[1]].push(link + A.sicuro(a[0]) + ' <span aria-hidden="true">↗</span></a>');
+    });
+    [['s', tr('Archivi degli studiosi')], ['r', tr('Registri ufficiali')], ['e', tr('Enciclopedie')]].forEach(function (g) {
+      if (gruppi[g[0]].length) h += '<p class="archivi"><strong>' + A.sicuro(g[1]) + ':</strong> ' + gruppi[g[0]].join(' · ') + '</p>';
+    });
+    return h + antichi + '<p class="nota">' + A.sicuro(tr('Si aprono in una nuova scheda, nella lingua dell\'archivio. Dove le fonti non concordano, l\'Atlante lo segnala invece di scegliere.')) + '</p></section>';
+  }
+
   function disegnaCategorie() {
     var box = $('categorie'), quanti = {};
     siti.forEach(function (s) { quanti[s.categoria] = (quanti[s.categoria] || 0) + 1; });
@@ -501,7 +634,10 @@
     var base = $('solo-curati').checked ? siti.filter(function (s) { return s.curato; }) : siti;
     if ($('solo-unesco').checked) base = base.filter(function (s) { return s.unesco; });
     if ($('solo-italiano').checked) base = base.filter(function (s) { return s.curato || s.lingua === 'it'; });
+    if ($('solo-studiosi').checked) base = base.filter(function (s) { return ESPERTI.siti[s.id]; });
+    if (filtri.miei) base = base.filter(function (s) { return eMio(s, filtri.miei); });
     visibili = A.filtra(base, filtri);
+    if (densitaAccesa) aggiornaDensita();
     if (pronta) {
       mappa.getSource('curati').setData({
         type: 'FeatureCollection',
@@ -518,7 +654,7 @@
         features: pochi ? [] : dalMondo.filter(function (s) { return s.fama < sogliaFama; }).map(punto)
       });
     }
-    $('azzera').hidden = !(filtri.testo || filtri.paese || filtri.famiglia || filtri.finoA < 9999 || $('solo-curati').checked || $('solo-unesco').checked ||
+    $('azzera').hidden = !(filtri.testo || filtri.paese || filtri.famiglia || filtri.finoA < 9999 || filtri.miei || $('solo-studiosi').checked || $('solo-curati').checked || $('solo-unesco').checked ||
       $('solo-italiano').checked || $('solo-vista').checked ||
       A.EPOCHE.some(function (e) { return filtri.epoche[e.id] === false; }) ||
       A.CATEGORIE.some(function (c) { return filtri.categorie[c.id] !== (c.id === 'a'); }));
@@ -797,6 +933,13 @@
     });
   }
 
+  /* Indicazioni stradali fino al sito: sugli apparecchi Apple si apre Mappe, sugli altri Google Maps. */
+  function stradaPer(s) {
+    var dove = encodeURIComponent(Number(s.lat).toFixed(5) + ',' + Number(s.lon).toFixed(5));
+    return /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? 'https://maps.apple.com/?daddr=' + dove + '&dirflg=d' :
+      'https://www.google.com/maps/dir/?api=1&destination=' + dove;
+  }
+
   function disegnaScheda(s, d) {
     var e = A.epocaDi(s.anno);
     var lingua = /^[a-z][a-z-]{1,11}$/.test(d.wikiLingua || '') ? d.wikiLingua : 'it';
@@ -827,10 +970,11 @@
       (paginaUnesco(s) ? ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + paginaUnesco(s) + '" title="' +
         A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: 'whc.unesco.org' })) + '">' +
         A.sicuro(tr('Pagina UNESCO')) + ' <span aria-hidden="true">↗</span></a>' : '') +
-      ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/directions?to=' +
-        encodeURIComponent(Number(s.lat).toFixed(5) + ',' + Number(s.lon).toFixed(5)) + '" title="' +
-        A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: 'openstreetmap.org' })) + '">' +
-        A.sicuro(tr('Come arrivare')) + ' <span aria-hidden="true">↗</span></a>' +
+      ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(stradaPer(s)) + '" title="' +
+        A.sicuro(tr('Apre le indicazioni stradali nell\'app delle mappe: {indirizzo}', { indirizzo: stradaPer(s).split('/')[2] })) + '">' +
+        A.sicuro(tr('Portami lì')) + ' <span aria-hidden="true">↗</span></a>' +
+      ' <button type="button" id="preferito" class="bottone-piccolo mio" aria-pressed="' + eMio(s, 'p') + '">★ ' + A.sicuro(tr('Preferito')) + '</button>' +
+      ' <button type="button" id="visitato" class="bottone-piccolo mio" aria-pressed="' + eMio(s, 'v') + '">✓ ' + A.sicuro(tr('Ci sono stato')) + '</button>' +
       ' <button type="button" id="condividi" class="bottone-piccolo">' + A.sicuro(tr('Condividi')) + '</button></p>' +
       '<p class="nota stato-confronto" role="status"></p>';
     var straniera = lingua !== 'it';
@@ -853,6 +997,7 @@
         blocco(tr('La scoperta e gli scavi'), d.scoperta, straniera) + blocco(tr('Reperti e monumenti'), d.reperti, straniera) +
         (d.altro || []).map(function (a) { return blocco(A.sicuro(a[0]), a[1], straniera, straniera); }).join('');
     }
+    html += sezioneStudiosi(s);
     html += '<section class="vicini"><h3>' + A.sicuro(tr('Siti vicini')) + '</h3><ul>' + A.vicini(siti, s, 6).map(function (v) {
         return '<li><button type="button" data-vicino="' + A.sicuro(v.sito.id) + '"><i style="background:' +
           A.epocaDi(v.sito.anno).colore + '"></i><span>' + A.sicuro(nomeDi(v.sito)) + (altroNome(v.sito) ? ' <em>(' + A.sicuro(altroNome(v.sito)) + ')</em>' : '') + '</span><small>' +
@@ -864,6 +1009,12 @@
     $('scheda').setAttribute('data-sito', s.id);
     mostraScheda();
     $('dall-alto').addEventListener('click', function () { if (mappa) voloRavvicinato(s); });
+    [['preferito', 'p'], ['visitato', 'v']].forEach(function (x) {
+      $(x[0]).addEventListener('click', function () {
+        segnaMio(s, x[1]);
+        this.setAttribute('aria-pressed', String(eMio(s, x[1])));
+      });
+    });
     if ($('tr-stato')) {
       [].forEach.call($('scheda-corpo').querySelectorAll('[data-lingua]'), function (b) {
         b.addEventListener('click', function () {
@@ -1699,11 +1850,11 @@
     if (visibili.length) apriSito(visibili[Math.floor(Math.random() * visibili.length)], true);
   });
   $('azzera').addEventListener('click', function () {
-    filtri.testo = ''; filtri.paese = ''; filtri.famiglia = ''; filtri.finoA = 9999;
+    filtri.testo = ''; filtri.paese = ''; filtri.famiglia = ''; filtri.finoA = 9999; filtri.miei = ''; fermaTempo(); disegnaMiei();
     $('cerca').value = ''; chiudiSuggerimenti(); segnaCercato(null); $('paese').value = ''; $('tipo-luogo').value = '';
     $('luogo').value = ''; centroVicino = null; richiestaLuogo++; chiudiLuoghi(); statoLuogo('');
     $('tempo').value = A.TAPPE.length - 1; $('tempo-valore').textContent = tr('oggi');
-    $('solo-curati').checked = $('solo-unesco').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
+    $('solo-curati').checked = $('solo-unesco').checked = $('solo-studiosi').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
     A.EPOCHE.forEach(function (e) { filtri.epoche[e.id] = true; });
     A.CATEGORIE.forEach(function (c) { filtri.categorie[c.id] = c.id === 'a'; });   // l'archeologia è la base: le altre categorie si accendono a richiesta
     disegnaCategorie(); riempiTipi();
@@ -1717,8 +1868,29 @@
     $('tempo-valore').textContent = L.data(A.formattaAnno(filtri.finoA));
     aggiorna();
   });
+  var giroTempo = null;
+  function fermaTempo() {
+    if (giroTempo) { clearInterval(giroTempo); giroTempo = null; }
+    $('tempo-via').textContent = tr('▶ Fai scorrere i secoli');
+    $('tempo-via').setAttribute('aria-pressed', 'false');
+  }
+  $('tempo-via').addEventListener('click', function () {
+    if (giroTempo) { fermaTempo(); return; }
+    var c = $('tempo');
+    if (+c.value >= +c.max) c.value = 0; else c.value = +c.value + 1;
+    c.dispatchEvent(new Event('input'));
+    this.textContent = tr('■ Ferma');
+    this.setAttribute('aria-pressed', 'true');
+    giroTempo = setInterval(function () {
+      if (+c.value >= +c.max) { fermaTempo(); return; }
+      c.value = +c.value + 1;
+      c.dispatchEvent(new Event('input'));
+    }, 1300);
+  });
   $('solo-curati').addEventListener('change', aggiorna);
   $('solo-unesco').addEventListener('change', aggiorna);
+  $('solo-studiosi').addEventListener('change', aggiorna);
+  $('densita').addEventListener('click', function () { impostaDensita(!densitaAccesa); });
   $('solo-italiano').addEventListener('change', aggiorna);
   $('mondo').addEventListener('change', caricaZona);
   $('vista-globo').addEventListener('click', function () { impostaVista(true); });
@@ -1750,6 +1922,39 @@
     mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'mondo-stato': 1, 'luogo-stato': 1, luoghi: 1, 'mappa-errore': 1, 'galleria-chiudi': 1 };
 
   /* Traduce le scritte fisse della pagina; l'italiano di partenza resta ricordato su ogni elemento. */
+  /* ----- uso senza rete: un «service worker» tiene una copia dell'app e delle schede già lette o salvate ----- */
+  var puoSenzaRete = 'serviceWorker' in navigator && 'caches' in window && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+  function statoRete(testo) { $('rete-stato').textContent = testo; }
+  if (puoSenzaRete) navigator.serviceWorker.register('sw.js').catch(function () {});
+  else $('senza-rete-box').hidden = true;
+  $('senza-rete').addEventListener('click', function () {
+    var b = this, lista = visibili;
+    if (!filtri.paese && !filtri.miei && !filtri.testo) {
+      if (!mappa) { statoRete(tr('Scegli prima un paese, oppure avvicina la mappa alla zona che ti interessa.')); return; }
+      var lim = mappa.getBounds();
+      lista = visibili.filter(function (s) { return lim.contains([s.lon, s.lat]); });
+    }
+    var file = {};
+    lista.forEach(function (s) { if (!s.curato) file[s.file] = 1; });
+    var nomi = Object.keys(file);
+    if (!nomi.length) { statoRete(tr('Qui non ci sono schede da salvare.')); return; }
+    if (nomi.length > 80) { statoRete(tr('Sono troppi siti per salvarli tutti insieme: scegli un paese, oppure avvicina la mappa.')); return; }
+    b.disabled = true;
+    var fatti = 0, falliti = 0;
+    nomi.reduce(function (prima, n) {
+      return prima.then(function () {
+        statoRete(tr('Salvo le schede: {fatti} di {tutti}…', { fatti: fatti + 1, tutti: nomi.length }));
+        return fetch('dati/schede/' + (n < 10 ? '0' : '') + n + '.json', { cache: 'no-cache' })
+          .then(function (r) { if (!r.ok) falliti++; return r.ok ? r.arrayBuffer() : null; }, function () { falliti++; })
+          .then(function () { fatti++; });
+      });
+    }, navigator.serviceWorker.ready).then(function () {
+      b.disabled = false;
+      statoRete(falliti ? tr('Non sono riuscito a salvare tutto: controlla la rete e riprova.') :
+        tr('Fatto: {n} schede si possono leggere anche senza rete. Senza rete restano fuori le foto e lo sfondo della mappa.', { n: L.numero(lista.length) }));
+    });
+  });
+
   function traduciPagina(el) {
     if (el.id && NON_TRADURRE[el.id]) return;
     ['placeholder', 'title', 'aria-label'].forEach(function (a) {
@@ -1805,6 +2010,8 @@
 
   /* Ridisegna tutto ciò che contiene parole nella lingua scelta. */
   function applicaLingua() {
+    if (!giroTempo) $('tempo-via').textContent = tr('▶ Fai scorrere i secoli');
+    disegnaMiei(); disegnaPuntiMiei();
     document.documentElement.lang = L.attuale();
     document.title = tr('Atlante Archeologico');
     traduciPagina($('app'));
@@ -1878,6 +2085,8 @@
       return leggi('dati/link_unesco.json').then(function (d) { LINK_UNESCO = d || {}; }).catch(function () {});
     }).then(function () {
       return leggi('dati/bandiere.json').then(function (d) { BANDIERE = d || {}; }).catch(function () {});
+    }).then(function () {
+      return leggi('dati/esperti.json').then(function (d) { if (d && d.siti && d.archivi) ESPERTI = d; }).catch(function () {});
     });
   }).then(function () {
     siti.forEach(function (s) {
