@@ -6,7 +6,7 @@
 <title>Atlante Archeologico</title>
 <meta name="description" content="Mappa interattiva dei siti archeologici del mondo, dalla preistoria a oggi, in 3D o piana.">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=62">
+<link rel="stylesheet" href="stile.css?v=63">
 </head>
 <body>
 <div id="app">
@@ -14,7 +14,7 @@
     <header>
       <button id="chiudi-pannello" type="button" aria-label="Chiudi ricerca e filtri">×</button>
       <h1>Atlante Archeologico</h1>
-      <p class="sotto">I siti archeologici del mondo, dalla preistoria a oggi</p>
+      <p class="sotto">Siti archeologici, templi, castelli e luoghi UNESCO del mondo</p>
       <div id="lingua-app" class="lingue" role="group" aria-label="Lingua dell'app"></div>
     </header>
 
@@ -41,6 +41,11 @@
       <button id="a-caso" type="button" class="bottone-largo chiaro" title="Apre la scheda di un sito scelto a caso fra quelli che stai vedendo">Sito a caso</button>
     </div>
     <button id="azzera" type="button" class="bottone-testo" hidden>Togli tutti i filtri</button>
+
+    <section aria-label="Categorie">
+      <h2>Categorie</h2>
+      <div id="categorie" class="chips"></div>
+    </section>
 
     <section aria-label="Epoche">
       <h2>Epoche</h2>
@@ -126,8 +131,8 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="lingue.js?v=62"></script>
-<script src="logica.js?v=62"></script>
-<script src="app.js?v=62"></script>
+<script src="lingue.js?v=63"></script>
+<script src="logica.js?v=63"></script>
+<script src="app.js?v=63"></script>
 </body>
 </html>

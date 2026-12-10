@@ -46,7 +46,7 @@
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
   var perId = {};
   var visibili = [];
-  var filtri = { testo: '', epoche: {}, finoA: 9999, paese: '' };
+  var filtri = { testo: '', epoche: {}, categorie: { a: true, t: true, f: true, u: true }, finoA: 9999, paese: '' };
   var nomiConScheda = {};
   var confronto = [];          // fino a 3 siti messi a confronto
   var fonteMondo = '';
@@ -317,7 +317,12 @@
     return box;
   }
 
-  function fotoSicura(u) { return /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(u || '') ? u : ''; }
+  /* Solo fotografie vere di Wikimedia: niente bandiere, stemmi, loghi o cartine. */
+  function fotoSicura(u) {
+    u = u || '';
+    if (!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(u)) return '';
+    return /flag_of|bandera|bandiera|drapeau|coat_of_arms|stemma|escudo|blason|wappen|logo|locator|location_map|_map[_.]|\.svg/i.test(u) ? '' : u;
+  }
   function fotoDi(s) {
     if (s.curato) return Promise.resolve(fotoSicura(s.foto));
     return dettaglio(s).then(function (d) { return fotoSicura(d && d.foto); });
@@ -436,6 +441,28 @@
   }
 
   /* ---------- Filtri ed elenco ---------- */
+  /* Categorie dei luoghi: archeologia, templi, castelli e fortezze, altri luoghi UNESCO. Ognuna si accende e si spegne. */
+  function disegnaCategorie() {
+    var box = $('categorie'), quanti = {};
+    siti.forEach(function (s) { quanti[s.categoria] = (quanti[s.categoria] || 0) + 1; });
+    box.innerHTML = '';
+    A.CATEGORIE.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (filtri.categorie[c.id] ? ' attivo' : '');
+      b.setAttribute('aria-pressed', String(filtri.categorie[c.id]));
+      b.innerHTML = '<span class="segno" aria-hidden="true">' + c.segno + '</span>' + A.sicuro(tr(c.nome)) +
+        (quanti[c.id] ? ' <small>' + L.numero(quanti[c.id]) + '</small>' : '');
+      b.addEventListener('click', function () {
+        filtri.categorie[c.id] = !filtri.categorie[c.id];
+        b.classList.toggle('attivo', filtri.categorie[c.id]);
+        b.setAttribute('aria-pressed', String(filtri.categorie[c.id]));
+        aggiorna();
+      });
+      box.appendChild(b);
+    });
+  }
+
   function disegnaEpoche() {
     var box = $('epoche');
     box.innerHTML = '';
@@ -481,7 +508,8 @@
     }
     $('azzera').hidden = !(filtri.testo || filtri.paese || filtri.finoA < 9999 || $('solo-curati').checked || $('solo-unesco').checked ||
       $('solo-italiano').checked || $('solo-vista').checked ||
-      A.EPOCHE.some(function (e) { return filtri.epoche[e.id] === false; }));
+      A.EPOCHE.some(function (e) { return filtri.epoche[e.id] === false; }) ||
+      A.CATEGORIE.some(function (c) { return filtri.categorie[c.id] === false; }));
     disegnaElenco();
     if (!$('numeri').hidden) disegnaNumeri();
   }
@@ -1480,6 +1508,8 @@
     $('tempo').value = A.TAPPE.length - 1; $('tempo-valore').textContent = tr('oggi');
     $('solo-curati').checked = $('solo-unesco').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
     A.EPOCHE.forEach(function (e) { filtri.epoche[e.id] = true; });
+    A.CATEGORIE.forEach(function (c) { filtri.categorie[c.id] = true; });
+    disegnaCategorie();
     disegnaEpoche();
     aggiorna();
   });
@@ -1519,7 +1549,7 @@
 
   /* ---------- Lingua dell'app ---------- */
   var paesiConSiti = [];
-  var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, paese: 1, 'lingua-app': 1,
+  var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, categorie: 1, paese: 1, 'lingua-app': 1,
     mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'mondo-stato': 1, 'luogo-stato': 1, luoghi: 1, 'mappa-errore': 1, 'galleria-chiudi': 1 };
 
   /* Traduce le scritte fisse della pagina; l'italiano di partenza resta ricordato su ogni elemento. */
@@ -1567,6 +1597,7 @@
     });
     $('galleria-chiudi').textContent = tr($('galleria').classList.contains('chiusa') ? 'Mostra le foto' : 'Nascondi');
     $('tempo-valore').textContent = L.data(A.formattaAnno(filtri.finoA));
+    disegnaCategorie();
     disegnaEpoche();
     riempiPaesi();
     linguaNomi();
@@ -1605,6 +1636,7 @@
   var caricati = Promise.all(FILE_CURATI.map(leggi)).then(function (parti) {
     [].concat.apply([], parti).forEach(function (s) {
       s.curato = true;
+      s.categoria = A.categoriaDaTipo(s.tipo);
       s.fama = 1000;
       s.unesco = s.unesco === true;
       s.annoScoperta = typeof s.annoScoperta === 'number' ? s.annoScoperta : null;

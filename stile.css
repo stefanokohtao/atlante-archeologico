@@ -449,3 +449,7 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
 .sei-qui { width: 16px; height: 16px; border-radius: 50%; background: #2f7df6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47, 125, 246, .3), 0 2px 6px rgba(0, 0, 0, .5); }
 #etichette[hidden] { display: none; }
 .luoghi .capo { padding: 6px 10px; font-size: 12px; color: var(--tenue); background: var(--carta-2); }
+
+/* Categorie */
+#categorie .chip .segno { margin-right: 5px; }
+#categorie .chip small { margin-left: 5px; color: var(--tenue); font-weight: 500; }

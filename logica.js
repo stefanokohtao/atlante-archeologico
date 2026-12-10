@@ -59,6 +59,7 @@ var Atlante = (function () {
     return siti.filter(function (s) {
       if (filtri.paese && paesiDi(s).indexOf(filtri.paese) === -1) return false;
       if (filtri.epoche && filtri.epoche[epocaDi(s.anno).id] === false) return false;
+      if (filtri.categorie && filtri.categorie[s.categoria || 'a'] === false) return false;
       if (typeof filtri.finoA === 'number' && filtri.finoA < 9999 &&
         (typeof s.anno !== 'number' || s.anno > filtri.finoA)) return false;
       if (parole.length) {
@@ -159,12 +160,28 @@ var Atlante = (function () {
   }
 
   /* Trasforma una riga dell'indice "dal mondo" (nomi corti per risparmiare spazio) in un sito dell'app. */
+  /* Le quattro categorie dei luoghi. */
+  var CATEGORIE = [
+    { id: 'a', nome: 'Siti archeologici', segno: '⛏' },
+    { id: 't', nome: 'Templi e luoghi sacri', segno: '🛕' },
+    { id: 'f', nome: 'Castelli e fortezze', segno: '🏰' },
+    { id: 'u', nome: 'Altri luoghi UNESCO', segno: '★' }
+  ];
+  /* Categoria di una scheda scritta a mano, ricavata dal tipo. */
+  function categoriaDaTipo(tipo) {
+    var t = semplifica(tipo || '');
+    if (/tempi|santuari|chies|monaster|abbazi|moschea|pagoda|stupa|basilica|cattedral/.test(t)) return 't';
+    if (/castell|fortezz|forte\b|rocca|cittadella/.test(t)) return 'f';
+    return 'a';
+  }
+
   function daIndice(v) {
     return {
       id: v.id, nome: v.n, lat: v.la, lon: v.lo, paese: v.p || '', tipo: v.t || 'Sito archeologico',
       anno: typeof v.a === 'number' ? v.a : null, annoScoperta: typeof v.sd === 'number' ? v.sd : null,
       titolo: typeof v.w === 'string' ? v.w : '', scopritore: v.sc || '', unesco: v.u === 1, annoStimato: v.as === 1, fama: v.k || 0, file: v.f, curato: false, civilta: '',
-      lingua: typeof v.l === 'string' ? v.l : 'it'
+      lingua: typeof v.l === 'string' ? v.l : 'it',
+      categoria: v.c === 't' || v.c === 'f' || v.c === 'u' ? v.c : 'a'
     };
   }
 
@@ -295,7 +312,7 @@ var Atlante = (function () {
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
-    daIndice: daIndice, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
+    daIndice: daIndice, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();
 if (typeof module !== 'undefined') module.exports = Atlante;
