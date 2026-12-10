@@ -1774,10 +1774,13 @@
     disegnaEpoche();
     riempiPaesi();
     linguaNomi();
-    /* la ricerca trova i siti sia con i nomi italiani sia con quelli della lingua scelta */
+    /* la ricerca trova i siti con il nome italiano e con quelli inglese, castigliano e francese, in qualunque lingua sia l'app */
     siti.forEach(function (s) {
-      s.cerca = A.chiaveRicerca(s) + (L.attuale() === 'it' ? '' :
-        ' ' + A.semplifica([altroNome(s), L.nome(s.paese), L.nome(s.tipo)].join(' ')));
+      var ovunque = L.nomiSitoOvunque(s.id, s.nome);
+      s.altriNomi = ovunque;
+      s._nomi = undefined;
+      s.cerca = A.chiaveRicerca(s) + ' ' + A.semplifica(ovunque.join(' ')) + (L.attuale() === 'it' ? '' :
+        ' ' + A.semplifica([L.nome(s.paese), L.nome(s.tipo)].join(' ')));
     });
     aggiorna();
     caricaZona();

@@ -177,7 +177,7 @@ var Atlante = (function () {
     var trovati = [], esatti = 0;
     for (var i = 0; i < siti.length; i++) {
       var s = siti[i];
-      if (s._nomi === undefined) s._nomi = [semplifica(s.nome || ''), semplifica(s.titolo || ''), semplifica(s.altroNome || '')].filter(Boolean);
+      if (s._nomi === undefined) s._nomi = [s.nome, s.titolo].concat(s.altriNomi || []).map(function (x) { return semplifica(x || ''); }).filter(Boolean);
       var voto = 9;
       for (var j = 0; j < s._nomi.length; j++) {
         var n = s._nomi[j], v = 9, k = n.indexOf(q);

@@ -501,3 +501,53 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
 .bandiera { flex: none; width: 20px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); object-fit: cover; vertical-align: -2px; }
 .bandiera.vuota { box-shadow: none; display: inline-block; text-align: center; line-height: 15px; font-size: 15px; }
 #musica[hidden] { display: none; }
+
+
+/* ---------- Rifiniture grafiche (v68): bronzo, pergamena, capilettera ---------- */
+:root { --bronzo: #b98a3e; --bronzo-scuro: #7a5320; }
+#pannello h1 { display: flex; align-items: center; gap: 8px; font-size: 19px; }
+.stemma { flex: none; width: 26px; height: 26px; color: var(--accento); }
+.greca { opacity: .6; -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+.sotto { font-style: italic; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 13.5px; }
+#pannello { border-right: 1px solid var(--bronzo); box-shadow: inset -4px 0 0 -3px rgba(185, 138, 62, .35); scrollbar-width: thin; scrollbar-color: var(--bronzo) transparent; }
+#pannello *, #scheda { scrollbar-width: thin; scrollbar-color: rgba(154, 74, 31, .45) transparent; }
+.cerca input { border-color: var(--bronzo); box-shadow: inset 0 1px 3px rgba(60, 40, 10, .08); }
+.cerca input::placeholder { font-style: italic; }
+.chip { border-color: rgba(185, 138, 62, .55); transition: background .15s, box-shadow .15s, opacity .15s; }
+.chip.attivo { box-shadow: 0 1px 0 rgba(122, 83, 32, .35), inset 0 0 0 1px rgba(185, 138, 62, .35); }
+.bottone-largo:not(.chiaro), .bottone-piccolo.pieno, .luogo button {
+  background: linear-gradient(180deg, #ad5524, #8a3f17); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 2px rgba(60, 30, 10, .3);
+}
+.bottone-largo.chiaro { border-color: var(--bronzo-scuro); }
+select { border-color: var(--bronzo) !important; }
+
+/* comandi sulla mappa: targhette con filo di bronzo */
+#comandi .gruppo { border: 1px solid rgba(185, 138, 62, .8); box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+#comandi button { font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 11.5px; letter-spacing: .6px; }
+#comandi button[aria-pressed="true"] { background: linear-gradient(180deg, #ad5524, #8a3f17); }
+#apri-pannello, #galleria-chiudi { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: .5px; }
+#musica[aria-pressed="true"] { animation: respiro 3.2s ease-in-out infinite; }
+@keyframes respiro { 50% { box-shadow: 0 0 0 4px rgba(255, 214, 140, .35); } }
+
+/* scheda: cornice, fregio sotto la foto, capolettera */
+#scheda { border-left: 1px solid var(--bronzo); background-image: radial-gradient(ellipse at 100% 0%, rgba(154, 74, 31, .06), transparent 50%); }
+#scheda .foto.piena { border-bottom: 3px double var(--bronzo); }
+#scheda h2:not(.solo)::after { content: ""; display: block; width: 72px; height: 3px; margin: 8px 0 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accento), var(--bronzo), transparent); }
+#scheda dl { background: linear-gradient(180deg, rgba(236, 228, 211, .7), rgba(236, 228, 211, .35)); border-radius: 6px; padding: 10px 12px; }
+#scheda dt { font-family: "Cinzel", Georgia, serif; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--bronzo-scuro); align-self: center; }
+#scheda h3 + p::first-letter { font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 2.5em; line-height: .9; float: left;
+  padding: 4px 7px 0 0; color: var(--accento); }
+#scheda .vicini h3 + ul, #scheda .vicini h3 + p::first-letter { float: none; }
+.medaglia { border: 1px solid var(--bronzo); }
+.fonte { border-top: 1px solid var(--riga); padding-top: 10px; font-style: italic; }
+.vicini button:hover i { box-shadow: 0 0 0 3px rgba(185, 138, 62, .35); }
+
+/* cartoline in basso: cornice di bronzo e nome in maiuscoletto */
+#galleria-nastro button, #galleria-nastro a, #galleria .cartolina { outline: 1px solid rgba(185, 138, 62, .85); outline-offset: -1px; }
+#galleria-nastro span, #galleria .cartolina span { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: .4px; font-size: 11.5px; }
+
+/* elenco: il nome prende un filo di colore quando ci passi sopra */
+#elenco li button:hover, #elenco li button:focus-visible { box-shadow: inset 3px 0 0 var(--accento); }
+#numeri h2::after { content: ""; display: block; height: 10px; margin-top: 8px; background: var(--greca) repeat-x left center; background-size: 20px 10px; opacity: .45; }
+@media (prefers-reduced-motion: reduce) { #musica[aria-pressed="true"] { animation: none; } }

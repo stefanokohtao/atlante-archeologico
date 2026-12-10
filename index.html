@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atlante Archeologico</title>
 <meta name="description" content="Mappa interattiva dei siti archeologici del mondo, dalla preistoria a oggi, in 3D o piana.">
+<link rel="icon" type="image/svg+xml" href="icona.svg">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=67">
+<link rel="stylesheet" href="stile.css?v=68">
 </head>
 <body>
 <div id="app">
   <aside id="pannello" aria-label="Ricerca e filtri">
     <header>
       <button id="chiudi-pannello" type="button" aria-label="Chiudi ricerca e filtri">×</button>
-      <h1>Atlante Archeologico</h1>
+      <h1><svg class="stemma" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h40M15 12c0 6 3 8 7 8h20c4 0 7-2 7-8"/><path d="M23 20v28M32 20v28M41 20v28"/><path d="M19 48h26M14 55h36"/></g></svg>Atlante Archeologico</h1>
       <div class="greca" aria-hidden="true"></div>
       <p class="sotto">L'archeologia del mondo: siti, scavi e monumenti antichi</p>
       <div id="lingua-app" class="lingue" role="group" aria-label="Lingua dell'app"></div>
@@ -118,7 +119,7 @@
         <button id="rilievi" type="button" aria-pressed="false" title="Montagne e valli in rilievo: si notano inclinando la mappa">Rilievi 3D</button>
       </div>
       <div class="gruppo">
-        <button id="musica" type="button" aria-pressed="false" title="Accende o spegne una melodia di lira in sottofondo, composta al momento">♪ Musica</button>
+        <button id="musica" type="button" aria-pressed="false" title="Accende o spegne la musica d'atmosfera in sottofondo, composta al momento">♪ Musica</button>
       </div>
     </div>
     <div id="mappa" role="application" aria-label="Mappa del mondo con i siti archeologici"></div>
@@ -142,9 +143,9 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="musica.js?v=67"></script>
-<script src="lingue.js?v=67"></script>
-<script src="logica.js?v=67"></script>
-<script src="app.js?v=67"></script>
+<script src="musica.js?v=68"></script>
+<script src="lingue.js?v=68"></script>
+<script src="logica.js?v=68"></script>
+<script src="app.js?v=68"></script>
 </body>
 </html>

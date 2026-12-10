@@ -39,7 +39,7 @@ var Lingue = (function () {
     ['Più luoghi con questo nome: scegli quello giusto', 'Several places share this name: choose the right one', 'Varios lugares con este nombre: elige el correcto', 'Plusieurs lieux portent ce nom : choisissez le bon'],
     ['Siti intorno a {luogo}, dal più vicino.', 'Sites around {luogo}, nearest first.', 'Sitios alrededor de {luogo}, del más cercano.', 'Sites autour de {luogo}, du plus proche.'],
     ['♪ Musica', '♪ Music', '♪ Música', '♪ Musique'],
-    ['Accende o spegne una melodia di lira in sottofondo, composta al momento', 'Turns a background lyre melody, composed on the spot, on or off', 'Enciende o apaga una melodía de lira de fondo, compuesta al momento', 'Allume ou éteint une mélodie de lyre en fond, composée sur le moment'],
+    ['Accende o spegne la musica d\'atmosfera in sottofondo, composta al momento', 'Turns the background ambient music, composed on the spot, on or off', 'Enciende o apaga la música ambiental de fondo, compuesta al momento', 'Allume ou éteint la musique d\'ambiance en fond, composée sur le moment'],
     ['Tutti i paesi', 'All countries', 'Todos los países', 'Tous les pays'],
     ['Confronti e numeri', 'Compare and statistics', 'Comparar y estadísticas', 'Comparer et statistiques'],
     ['Sito a caso', 'Random site', 'Sitio al azar', 'Site au hasard'],
@@ -458,6 +458,17 @@ var Lingue = (function () {
     }).join('');
   }
 
+  /* Tutti i nomi di una scheda nelle altre lingue (inglese, castigliano, francese): servono alla ricerca,
+     che deve trovare «Knossos» o «Pompéi» qualunque sia la lingua dell'app. */
+  function nomiSitoOvunque(id, inItaliano) {
+    var chiave = String(inItaliano).toLowerCase(), fatti = [];
+    ['en', 'es', 'fr'].forEach(function (l) {
+      var n = nomiSiti[l][id] || N[l][chiave];
+      if (n && fatti.indexOf(n) === -1) fatti.push(n);
+    });
+    return fatti;
+  }
+
   /* Nome di una scheda dell'Atlante nella lingua attuale (titolo della pagina di Wikipedia in quella lingua). */
   function nomeSito(id, inItaliano) {
     if (attuale === 'it') return inItaliano;
@@ -545,7 +556,7 @@ var Lingue = (function () {
 
   return {
     CODICI: CODICI, NOMI_LINGUE: NOMI_LINGUE, imposta: imposta, attuale: function () { return attuale; },
-    t: t, nome: nome, nomeSito: nomeSito, linguaNomeSito: linguaNomeSito, data: data, numero: numero, carica: carica,
+    t: t, nome: nome, nomeSito: nomeSito, nomiSitoOvunque: nomiSitoOvunque, linguaNomeSito: linguaNomeSito, data: data, numero: numero, carica: carica,
     voci: function () { return VOCI; }
   };
 })();
