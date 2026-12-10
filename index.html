@@ -6,7 +6,7 @@
 <title>Atlante Archeologico</title>
 <meta name="description" content="Mappa interattiva dei siti archeologici del mondo, dalla preistoria a oggi, in 3D o piana.">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=66">
+<link rel="stylesheet" href="stile.css?v=67">
 </head>
 <body>
 <div id="app">
@@ -14,16 +14,18 @@
     <header>
       <button id="chiudi-pannello" type="button" aria-label="Chiudi ricerca e filtri">×</button>
       <h1>Atlante Archeologico</h1>
+      <div class="greca" aria-hidden="true"></div>
       <p class="sotto">L'archeologia del mondo: siti, scavi e monumenti antichi</p>
       <div id="lingua-app" class="lingue" role="group" aria-label="Lingua dell'app"></div>
     </header>
 
     <label class="cerca">
-      <span class="nascosto">Cerca un sito, un paese o una civiltà</span>
-      <input id="cerca" type="search" placeholder="Cerca sito, paese, tipo…" autocomplete="off">
+      <span class="nascosto">Cerca un sito o una città</span>
+      <input id="cerca" type="search" placeholder="Cerca un sito o una città…" autocomplete="off" role="combobox" aria-controls="suggerimenti" aria-expanded="false" enterkeyhint="search">
     </label>
+    <ul id="suggerimenti" class="suggerimenti" hidden></ul>
 
-    <form id="vai-luogo" class="luogo" role="search" aria-label="Vai a una città, un paese o una nazione">
+    <form id="vai-luogo" class="luogo" role="search" hidden aria-label="Vai a una città, un paese o una nazione">
       <input id="luogo" type="search" placeholder="Vai a città, paese, nazione…" autocomplete="off" aria-label="Vai a una città, un paese o una nazione">
       <button id="luogo-vai" type="submit">Vai</button>
     </form>
@@ -115,6 +117,9 @@
         <button id="etichette" type="button" aria-pressed="true" title="Mostra o nasconde nomi di città e paesi, confini, fiumi, laghi e monti sopra il satellite">Nomi e confini</button>
         <button id="rilievi" type="button" aria-pressed="false" title="Montagne e valli in rilievo: si notano inclinando la mappa">Rilievi 3D</button>
       </div>
+      <div class="gruppo">
+        <button id="musica" type="button" aria-pressed="false" title="Accende o spegne una melodia di lira in sottofondo, composta al momento">♪ Musica</button>
+      </div>
     </div>
     <div id="mappa" role="application" aria-label="Mappa del mondo con i siti archeologici"></div>
     <section id="galleria" hidden aria-label="Fotografie dei siti più noti">
@@ -137,8 +142,9 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="lingue.js?v=66"></script>
-<script src="logica.js?v=66"></script>
-<script src="app.js?v=66"></script>
+<script src="musica.js?v=67"></script>
+<script src="lingue.js?v=67"></script>
+<script src="logica.js?v=67"></script>
+<script src="app.js?v=67"></script>
 </body>
 </html>

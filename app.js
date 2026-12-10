@@ -46,6 +46,7 @@
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
   var perId = {};
   var visibili = [];
+  var BANDIERE = {};   // nome del paese -> sigla della bandiera (dati/bandiere.json)
   var filtri = { testo: '', epoche: {}, categorie: { a: true, t: false, f: false, u: false }, finoA: 9999, paese: '', famiglia: '' };
   var nomiConScheda = {};
   var confronto = [];          // fino a 3 siti messi a confronto
@@ -606,11 +607,11 @@
   }
 
   /* ---------- Schede ---------- */
-  function apriSito(s, vola) {
+  function apriSito(s, vola, vicino) {
     fermaGiro();
     if (vola && mappa) {
       mappa.flyTo({
-        center: [s.lon, s.lat], zoom: Math.max(mappa.getZoom(), 5.5), padding: margini(),
+        center: [s.lon, s.lat], zoom: Math.max(mappa.getZoom(), vicino || 5.5), padding: margini(),
         duration: pocoMovimento ? 0 : 2200
       });
     }
@@ -797,7 +798,7 @@
       '<p class="etichetta" style="color:' + e.colore + '">' + A.sicuro(tr(e.nome)) + ' · ' + A.sicuro(L.nome(s.tipo)) + '</p>' +
       '<h2>' + A.sicuro(nomeDi(s)) + '</h2>' +
       rigaAltroNome(s) +
-      '<p class="dove">' + A.sicuro(L.nome(s.paese)) + '</p>' +
+      '<p class="dove">' + (A.bandieraDi(s.paese, BANDIERE) ? bandierina(A.bandieraDi(s.paese, BANDIERE)) + ' ' : '') + A.sicuro(L.nome(s.paese)) + '</p>' +
       (s.unesco || (!s.curato && sogliaNoti && s.fama >= sogliaNoti) ? '<p class="medaglie">' +
         (s.unesco ? '<span class="medaglia oro">' + A.sicuro(tr('Patrimonio UNESCO')) + '</span>' : '') +
         (!s.curato && sogliaNoti && s.fama >= sogliaNoti ? '<span class="medaglia" title="' + A.sicuro(tr('Ha una pagina di Wikipedia in {n} lingue', { n: s.fama })) + '">★ ' +
@@ -1383,7 +1384,126 @@
   $('cerca').addEventListener('input', function () {
     filtri.testo = this.value;
     clearTimeout(attesaRicerca);
-    attesaRicerca = setTimeout(aggiorna, 180);
+    attesaRicerca = setTimeout(function () { aggiorna(); disegnaSuggerimenti(); }, 180);
+  });
+
+  /* ---------- Cerca per nome: un sito o una città, e la mappa ci va da sola ----------
+     Mentre scrivi compare una tendina con i luoghi che hanno quel nome, ognuno con bandiera e nazione.
+     Con Invio: se il nome è uno solo ci vai subito; se sono più d'uno scegli dalla tendina;
+     se non è un sito dell'atlante lo cerco fra città e paesi del mondo (OpenStreetMap). */
+  function bandierina(sigla) {
+    return sigla ? '<img class="bandiera" src="lib/bandiere/' + sigla + '.svg" alt="" width="20" height="15" loading="lazy">' : '<span class="bandiera vuota"></span>';
+  }
+  function chiudiSuggerimenti() { $('suggerimenti').hidden = true; $('suggerimenti').innerHTML = ''; $('cerca').setAttribute('aria-expanded', 'false'); }
+  function voceSuggerita(html, quando) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = html;
+    b.addEventListener('click', quando);
+    li.appendChild(b);
+    $('suggerimenti').appendChild(li);
+    return b;
+  }
+  function capoSuggerimenti(testo) {
+    var li = document.createElement('li');
+    li.className = 'capo';
+    li.textContent = testo;
+    $('suggerimenti').appendChild(li);
+  }
+  function scegliSito(s) {
+    chiudiSuggerimenti();
+    clearTimeout(attesaRicerca);
+    $('cerca').value = nomeDi(s);
+    filtri.testo = '';
+    if (filtri.categorie[s.categoria] === false) { filtri.categorie[s.categoria] = true; disegnaCategorie(); riempiTipi(); }
+    if (filtri.famiglia && filtri.famiglia !== s.famiglia) { filtri.famiglia = ''; $('tipo-luogo').value = ''; }
+    aggiorna();
+    apriSito(s, true, 9);
+  }
+  function disegnaSuggerimenti(titolo) {
+    var q = $('cerca').value.trim(), ul = $('suggerimenti');
+    ul.innerHTML = '';
+    if (q.length < 2) { chiudiSuggerimenti(); return null; }
+    var r = A.suggerisci(siti, q, 7);
+    if (titolo && r.siti.length) capoSuggerimenti(titolo);
+    r.siti.forEach(function (s) {
+      var altro = altroNome(s);
+      voceSuggerita(bandierina(A.bandieraDi(s.paese, BANDIERE)) + '<span class="chi"><strong>' + A.sicuro(nomeDi(s)) + '</strong>' +
+        (altro ? ' <em>(' + A.sicuro(altro) + ')</em>' : '') + '<small>' +
+        A.sicuro([L.nome(s.paese), L.nome(s.tipo)].filter(Boolean).join(' · ')) + '</small></span>', function () { scegliSito(s); });
+    });
+    voceSuggerita('<span class="bandiera vuota" aria-hidden="true">⌕</span><span class="chi">' +
+      A.sicuro(tr('Cerca «{nome}» fra città e paesi del mondo', { nome: q })) + '</span>', function () { cercaLuogo(q); }).className = 'altrove';
+    ul.hidden = false;
+    $('cerca').setAttribute('aria-expanded', 'true');
+    return r;
+  }
+  function luogoTrovato(r) {
+    chiudiSuggerimenti();
+    clearTimeout(attesaRicerca);
+    $('cerca').value = String(r.display_name || '').split(',')[0];
+    filtri.testo = '';
+    scegliLuogo(r);
+    statoLuogo(tr('Siti intorno a {luogo}, dal più vicino.', { luogo: String(r.display_name || '').split(',')[0] }));
+  }
+  function cercaLuogo(q) {
+    var io = ++richiestaLuogo;
+    chiudiSuggerimenti();
+    statoLuogo(tr('Cerco il luogo…'));
+    conScadenza('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=7&addressdetails=1&accept-language=' +
+      encodeURIComponent(L.attuale()) + '&q=' + encodeURIComponent(q), {}, 12000).then(function (lista) {
+      if (io !== richiestaLuogo) return;
+      var visti = {};
+      lista = (Array.isArray(lista) ? lista : []).filter(function (r) {
+        if (!isFinite(+r.lat) || !isFinite(+r.lon) || visti[r.display_name]) return false;
+        visti[r.display_name] = 1;
+        return true;
+      });
+      if (!lista.length) { statoLuogo(tr('Non trovo questo luogo. Prova a scriverlo in un altro modo.')); return; }
+      if (lista.length === 1) { luogoTrovato(lista[0]); return; }
+      statoLuogo('');
+      $('suggerimenti').innerHTML = '';
+      capoSuggerimenti(tr('Più luoghi con questo nome: scegli quello giusto'));
+      var primo = null;
+      lista.forEach(function (r) {
+        var ind = r.address || {}, parti = String(r.display_name || '').split(',').map(function (x) { return x.trim(); });
+        var sigla = /^[a-z]{2}$/.test(ind.country_code || '') ? ind.country_code : '';
+        var b = voceSuggerita(bandierina(sigla) + '<span class="chi"><strong>' + A.sicuro(parti[0]) + '</strong><small>' +
+          A.sicuro([ind.state || ind.region || ind.county || parti[1] || '', ind.country || ''].filter(function (x, i, v) { return x && v.indexOf(x) === i && x !== parti[0]; }).join(' · ')) +
+          '</small></span>', function () { luogoTrovato(r); });
+        primo = primo || b;
+      });
+      $('suggerimenti').hidden = false;
+      $('cerca').setAttribute('aria-expanded', 'true');
+      if (primo) primo.focus();
+    }).catch(function () {
+      if (io === richiestaLuogo) statoLuogo(tr('Il servizio che cerca i luoghi non risponde. Riprova fra poco.'));
+    });
+  }
+  $('cerca').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { chiudiSuggerimenti(); return; }
+    if (e.key === 'ArrowDown') { var b = $('suggerimenti').querySelector('button'); if (b) { e.preventDefault(); b.focus(); } return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    var q = this.value.trim();
+    if (q.length < 2) return;
+    clearTimeout(attesaRicerca);
+    var r = A.suggerisci(siti, q, 7);
+    if (!r.siti.length) { cercaLuogo(q); return; }
+    if (r.siti.length === 1 || r.esatti === 1) { scegliSito(r.siti[0]); return; }
+    disegnaSuggerimenti(tr('Più luoghi con questo nome: scegli quello giusto'));
+    var primo = $('suggerimenti').querySelector('button');
+    if (primo) primo.focus();
+  });
+  $('cerca').addEventListener('focus', function () { if (this.value.trim().length >= 2 && filtri.testo) disegnaSuggerimenti(); });
+  $('suggerimenti').addEventListener('keydown', function (e) {
+    var tasti = [].slice.call(this.querySelectorAll('button')), i = tasti.indexOf(document.activeElement);
+    if (e.key === 'Escape') { chiudiSuggerimenti(); $('cerca').focus(); }
+    else if (e.key === 'ArrowDown' && i > -1) { e.preventDefault(); (tasti[i + 1] || tasti[0]).focus(); }
+    else if (e.key === 'ArrowUp' && i > -1) { e.preventDefault(); if (i === 0) $('cerca').focus(); else tasti[i - 1].focus(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!$('suggerimenti').hidden && !e.target.closest('#suggerimenti') && e.target !== $('cerca')) chiudiSuggerimenti();
   });
   $('tipo-luogo').addEventListener('change', function () { filtri.famiglia = this.value; aggiorna(); });
 
@@ -1407,6 +1527,35 @@
     aggiorna();
   });
   $('etichette').addEventListener('click', function () { impostaNomi(!nomiAccesi); });
+
+  /* Musica di sottofondo: spenta finché non la accendi. La scelta resta per la prossima visita,
+     ma il browser lascia partire il suono solo dopo un tuo tocco. */
+  function impostaMusica(si) {
+    if (typeof Musica === 'undefined' || !Musica.disponibile()) { $('musica').hidden = true; return; }
+    if (si) si = Musica.accendi(); else Musica.spegni();
+    $('musica').setAttribute('aria-pressed', String(!!si));
+    try { localStorage.setItem('atlante-musica', si ? '1' : '0'); } catch (e) {}
+  }
+  $('musica').addEventListener('click', function () { impostaMusica(!Musica.accesa()); });
+  if (typeof Musica === 'undefined' || !Musica.disponibile()) $('musica').hidden = true;
+  else {
+    var volevaMusica = false;
+    try { volevaMusica = localStorage.getItem('atlante-musica') === '1'; } catch (e) {}
+    if (volevaMusica) {
+      var alPrimoTocco = function (e) {
+        document.removeEventListener('pointerdown', alPrimoTocco, true);
+        if (e.target !== $('musica') && !Musica.accesa()) impostaMusica(true);
+      };
+      document.addEventListener('pointerdown', alPrimoTocco, true);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && Musica.accesa()) { Musica.spegni(); $('musica').setAttribute('data-ripresa', '1'); }
+      else if (!document.hidden && $('musica').getAttribute('data-ripresa') === '1') {
+        $('musica').removeAttribute('data-ripresa');
+        if ($('musica').getAttribute('aria-pressed') === 'true') Musica.accendi();
+      }
+    });
+  }
 
   /* ---------- Vai a un luogo: città, paese, nazione, oppure «vicino a me» ----------
      Il nome scritto viene cercato nell'archivio pubblico di OpenStreetMap (Nominatim), solo quando premi «Vai». */
@@ -1508,7 +1657,7 @@
   });
   $('azzera').addEventListener('click', function () {
     filtri.testo = ''; filtri.paese = ''; filtri.famiglia = ''; filtri.finoA = 9999;
-    $('cerca').value = ''; $('paese').value = ''; $('tipo-luogo').value = '';
+    $('cerca').value = ''; chiudiSuggerimenti(); $('paese').value = ''; $('tipo-luogo').value = '';
     $('luogo').value = ''; centroVicino = null; richiestaLuogo++; chiudiLuoghi(); statoLuogo('');
     $('tempo').value = A.TAPPE.length - 1; $('tempo-valore').textContent = tr('oggi');
     $('solo-curati').checked = $('solo-unesco').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
@@ -1554,7 +1703,7 @@
 
   /* ---------- Lingua dell'app ---------- */
   var paesiConSiti = [];
-  var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, categorie: 1, paese: 1, 'tipo-luogo': 1, 'lingua-app': 1,
+  var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, categorie: 1, paese: 1, 'tipo-luogo': 1, suggerimenti: 1, 'lingua-app': 1,
     mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'mondo-stato': 1, 'luogo-stato': 1, luoghi: 1, 'mappa-errore': 1, 'galleria-chiudi': 1 };
 
   /* Traduce le scritte fisse della pagina; l'italiano di partenza resta ricordato su ogni elemento. */
@@ -1681,6 +1830,8 @@
       return leggi('dati/link.json').then(function (d) { LINK = d || {}; }).catch(function () {});
     }).then(function () {
       return leggi('dati/link_unesco.json').then(function (d) { LINK_UNESCO = d || {}; }).catch(function () {});
+    }).then(function () {
+      return leggi('dati/bandiere.json').then(function (d) { BANDIERE = d || {}; }).catch(function () {});
     });
   }).then(function () {
     siti.forEach(function (s) {

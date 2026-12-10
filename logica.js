@@ -169,6 +169,40 @@ var Atlante = (function () {
     { id: 'f', nome: 'Castelli e fortezze', segno: '🏰' },
     { id: 'u', nome: 'Altri luoghi UNESCO', segno: '★' }
   ];
+  /* Suggerimenti mentre scrivi un nome: prima i nomi uguali, poi quelli che iniziano così, poi quelli che lo contengono;
+     a parità, prima i più noti. Restituisce { siti: i primi «quanti», esatti: quanti hanno proprio quel nome }. */
+  function suggerisci(siti, testo, quanti) {
+    var q = semplifica(testo || '').trim();
+    if (q.length < 2) return { siti: [], esatti: 0 };
+    var trovati = [], esatti = 0;
+    for (var i = 0; i < siti.length; i++) {
+      var s = siti[i];
+      if (s._nomi === undefined) s._nomi = [semplifica(s.nome || ''), semplifica(s.titolo || ''), semplifica(s.altroNome || '')].filter(Boolean);
+      var voto = 9;
+      for (var j = 0; j < s._nomi.length; j++) {
+        var n = s._nomi[j], v = 9, k = n.indexOf(q);
+        if (k === -1) continue;
+        if (n === q || n.replace(/ *\(.*\)$/, '') === q) v = 0;
+        else if (k === 0) v = 1;
+        else if (n.charAt(k - 1) === ' ') v = 2;
+        else v = 3;
+        if (v < voto) voto = v;
+      }
+      if (voto === 9) continue;
+      if (voto === 0) esatti++;
+      trovati.push({ sito: s, voto: voto });
+    }
+    trovati.sort(function (a, b) { return a.voto - b.voto || (b.sito.fama || 0) - (a.sito.fama || 0); });
+    return { siti: trovati.slice(0, quanti || 7).map(function (x) { return x.sito; }), esatti: esatti };
+  }
+
+  /* Sigla della bandiera di un paese («Grecia (Creta)» e «Italia / Austria» valgono per il primo nome). */
+  function bandieraDi(paese, tabella) {
+    var primo = String(paese || '').split(/\s*[,\/]\s*/)[0].replace(/\s*\(.*$/, '').trim();
+    var sigla = primo && tabella ? tabella[primo] : '';
+    return /^[a-z]{2}$/.test(sigla || '') ? sigla : '';
+  }
+
   /* Coordinate scritte come sulle carte: 37,9715° N, 23,7267° E */
   function coordinate(lat, lon) {
     if (typeof lat !== 'number' || typeof lon !== 'number' || isNaN(lat) || isNaN(lon)) return '';
@@ -344,7 +378,7 @@ var Atlante = (function () {
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
-    daIndice: daIndice, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
+    daIndice: daIndice, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, suggerisci: suggerisci, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();
 if (typeof module !== 'undefined') module.exports = Atlante;
