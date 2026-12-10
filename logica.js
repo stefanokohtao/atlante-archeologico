@@ -59,6 +59,7 @@ var Atlante = (function () {
     return siti.filter(function (s) {
       if (filtri.paese && paesiDi(s).indexOf(filtri.paese) === -1) return false;
       if (filtri.epoche && filtri.epoche[epocaDi(s.anno).id] === false) return false;
+      if (filtri.famiglia && (s.famiglia || famigliaDi(s.tipo)) !== filtri.famiglia) return false;
       /* chi cerca un nome lo trova in tutte le categorie, anche in quelle spente */
       if (!parole.length && filtri.categorie && filtri.categorie[s.categoria || 'a'] === false) return false;
       if (typeof filtri.finoA === 'number' && filtri.finoA < 9999 &&
@@ -168,6 +169,35 @@ var Atlante = (function () {
     { id: 'f', nome: 'Castelli e fortezze', segno: '🏰' },
     { id: 'u', nome: 'Altri luoghi UNESCO', segno: '★' }
   ];
+  /* Coordinate scritte come sulle carte: 37,9715° N, 23,7267° E */
+  function coordinate(lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number' || isNaN(lat) || isNaN(lon)) return '';
+    function g(v) { return Math.abs(v).toFixed(4).replace('.', ','); }
+    return g(lat) + '° ' + (lat >= 0 ? 'N' : 'S') + ', ' + g(lon) + '° ' + (lon >= 0 ? 'E' : 'O');
+  }
+
+  /* Famiglie di luoghi: mettono ordine fra le centinaia di tipi diversi registrati negli archivi.
+     Conta l'ordine: vince la prima famiglia il cui modello compare nel tipo. */
+  var FAMIGLIE = [
+    { id: 'relitti', nome: 'Relitti e navi antiche', modello: /relitt|nave|naufrag/ },
+    { id: 'megaliti', nome: 'Megaliti e pietre erette', modello: /dolmen|menhir|megalit|cerchio di pietre|cromlech|allineamento|nuragh|stele|anta \(|tomba dei giganti|moai|henge|geoglif|runic/ },
+    { id: 'tombe', nome: 'Tombe e necropoli', modello: /tomb|necropol|tumul|kofun|kurgan|cimiter|sepol|cista|catacomb|mausole|piramid|cairn|ipoge|sarcofag|funerar/ },
+    { id: 'grotte', nome: 'Grotte e arte rupestre', modello: /grott|riparo|rupestr|incision|petroglif|pittur|caverna|fossil|resti umani|paleolit/ },
+    { id: 'sacri', nome: 'Templi, santuari e chiese', modello: /templ|tempi|santuar|mitreo|chies|cattedral|monaster|abbazi|basilic|candi|stupa|pagod|mosche|sinagog|priori|cappell|mandir|sacr|convent|battister|ziggurat|dzong|ninfeo|eremo/ },
+    { id: 'difese', nome: 'Castelli e fortificazioni', modello: /castel|castr|fort|burgstall|motta|mura|muraglia|torre|chateau|vallo|limes|cittadella|rocca|bastion|accampament|kremlin|cremlin|ridotta|casamatta/ },
+    { id: 'spettacoli', nome: 'Teatri, terme e opere pubbliche', modello: /teatr|anfiteatr|terme|acquedott|ponte|strada|\bcirco\b|stadio|\bforo\b|\bporto\b|\barco\b|cistern|\bfaro\b|ippodrom|odeon|diga|canale|spettacol|porta cittadina|mansio/ },
+    { id: 'case', nome: 'Ville, palazzi e case', modello: /villa\b|villa |domus|palazz|casa|fattoria|residenz|reggia/ },
+    { id: 'citta', nome: 'Città e villaggi antichi', modello: /citta|polis|oppidum|insediament|villagg|tell \(|dava|abitato|vicus|colonia|capitale|pueblo|castellier|sambaqui|palafitt|centro storico|capann|quartiere|localita scomparsa/ },
+    { id: 'lavoro', nome: 'Cave, miniere e officine', modello: /cava|minier|fornac|officin|industrial|salin|laboratori/ },
+    { id: 'musei', nome: 'Musei e parchi archeologici', modello: /museo|parco/ }
+  ];
+  var ALTRA_FAMIGLIA = { id: 'altro', nome: 'Altri siti archeologici' };
+  function famigliaDi(tipo) {
+    var t = semplifica(tipo || '');
+    for (var i = 0; i < FAMIGLIE.length; i++) if (FAMIGLIE[i].modello.test(t)) return FAMIGLIE[i].id;
+    return 'altro';
+  }
+
   /* Categoria di una scheda scritta a mano, ricavata dal tipo. */
   function categoriaDaTipo(tipo) {
     var t = semplifica(tipo || '');
@@ -182,7 +212,8 @@ var Atlante = (function () {
       anno: typeof v.a === 'number' ? v.a : null, annoScoperta: typeof v.sd === 'number' ? v.sd : null,
       titolo: typeof v.w === 'string' ? v.w : '', scopritore: v.sc || '', unesco: v.u === 1, annoStimato: v.as === 1, fama: v.k || 0, file: v.f, curato: false, civilta: '',
       lingua: typeof v.l === 'string' ? v.l : 'it',
-      categoria: v.c === 't' || v.c === 'f' || v.c === 'u' ? v.c : 'a'
+      categoria: v.c === 't' || v.c === 'f' || v.c === 'u' ? v.c : 'a',
+      famiglia: famigliaDi(v.t || '')
     };
   }
 
@@ -313,7 +344,7 @@ var Atlante = (function () {
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
-    daIndice: daIndice, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
+    daIndice: daIndice, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();
 if (typeof module !== 'undefined') module.exports = Atlante;

@@ -46,7 +46,7 @@
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
   var perId = {};
   var visibili = [];
-  var filtri = { testo: '', epoche: {}, categorie: { a: true, t: false, f: false, u: false }, finoA: 9999, paese: '' };
+  var filtri = { testo: '', epoche: {}, categorie: { a: true, t: false, f: false, u: false }, finoA: 9999, paese: '', famiglia: '' };
   var nomiConScheda = {};
   var confronto = [];          // fino a 3 siti messi a confronto
   var fonteMondo = '';
@@ -455,6 +455,7 @@
         (quanti[c.id] ? ' <small>' + L.numero(quanti[c.id]) + '</small>' : '');
       b.addEventListener('click', function () {
         filtri.categorie[c.id] = !filtri.categorie[c.id];
+        riempiTipi();
         b.classList.toggle('attivo', filtri.categorie[c.id]);
         b.setAttribute('aria-pressed', String(filtri.categorie[c.id]));
         aggiorna();
@@ -506,7 +507,7 @@
         features: pochi ? [] : dalMondo.filter(function (s) { return s.fama < sogliaFama; }).map(punto)
       });
     }
-    $('azzera').hidden = !(filtri.testo || filtri.paese || filtri.finoA < 9999 || $('solo-curati').checked || $('solo-unesco').checked ||
+    $('azzera').hidden = !(filtri.testo || filtri.paese || filtri.famiglia || filtri.finoA < 9999 || $('solo-curati').checked || $('solo-unesco').checked ||
       $('solo-italiano').checked || $('solo-vista').checked ||
       A.EPOCHE.some(function (e) { return filtri.epoche[e.id] === false; }) ||
       A.CATEGORIE.some(function (c) { return filtri.categorie[c.id] !== (c.id === 'a'); }));
@@ -801,9 +802,11 @@
         (s.unesco ? '<span class="medaglia oro">' + A.sicuro(tr('Patrimonio UNESCO')) + '</span>' : '') +
         (!s.curato && sogliaNoti && s.fama >= sogliaNoti ? '<span class="medaglia" title="' + A.sicuro(tr('Ha una pagina di Wikipedia in {n} lingue', { n: s.fama })) + '">★ ' +
           A.sicuro(tr('Fra i più conosciuti al mondo')) + '</span>' : '') + '</p>' : '') +
-      '<dl>' + riga(tr('Datazione'), datazione) + riga(tr('Civiltà'), L.nome(d.civilta)) +
+      '<dl>' + riga(tr('Tipo di luogo'), tr((A.FAMIGLIE.filter(function (f) { return f.id === s.famiglia; })[0] || {}).nome || '')) +
+      riga(tr('Datazione'), datazione) + riga(tr('Civiltà'), L.nome(d.civilta)) +
       riga(tr('Scoperto da'), d.scopritori) +
-      riga(tr('Anno della scoperta'), s.annoScoperta ? String(s.annoScoperta) : '') + '</dl>' +
+      riga(tr('Anno della scoperta'), s.annoScoperta ? String(s.annoScoperta) : '') +
+      riga(tr('Coordinate'), A.coordinate(s.lat, s.lon)) + '</dl>' +
       '<p class="azioni"><button type="button" id="dall-alto" class="bottone-piccolo pieno">' + A.sicuro(tr('Vola sul sito in 3D')) + '</button> ' +
       '<button type="button" id="al-confronto" class="bottone-piccolo">' +
       A.sicuro(tr(nelConfronto ? 'Togli dal confronto' : 'Aggiungi al confronto')) + '</button>' +
@@ -1382,6 +1385,8 @@
     clearTimeout(attesaRicerca);
     attesaRicerca = setTimeout(aggiorna, 180);
   });
+  $('tipo-luogo').addEventListener('change', function () { filtri.famiglia = this.value; aggiorna(); });
+
   $('paese').addEventListener('change', function () {
     filtri.paese = this.value;
     aggiorna();
@@ -1502,14 +1507,14 @@
     if (visibili.length) apriSito(visibili[Math.floor(Math.random() * visibili.length)], true);
   });
   $('azzera').addEventListener('click', function () {
-    filtri.testo = ''; filtri.paese = ''; filtri.finoA = 9999;
-    $('cerca').value = ''; $('paese').value = '';
+    filtri.testo = ''; filtri.paese = ''; filtri.famiglia = ''; filtri.finoA = 9999;
+    $('cerca').value = ''; $('paese').value = ''; $('tipo-luogo').value = '';
     $('luogo').value = ''; centroVicino = null; richiestaLuogo++; chiudiLuoghi(); statoLuogo('');
     $('tempo').value = A.TAPPE.length - 1; $('tempo-valore').textContent = tr('oggi');
     $('solo-curati').checked = $('solo-unesco').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
     A.EPOCHE.forEach(function (e) { filtri.epoche[e.id] = true; });
     A.CATEGORIE.forEach(function (c) { filtri.categorie[c.id] = c.id === 'a'; });   // l'archeologia è la base: le altre categorie si accendono a richiesta
-    disegnaCategorie();
+    disegnaCategorie(); riempiTipi();
     disegnaEpoche();
     aggiorna();
   });
@@ -1549,7 +1554,7 @@
 
   /* ---------- Lingua dell'app ---------- */
   var paesiConSiti = [];
-  var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, categorie: 1, paese: 1, 'lingua-app': 1,
+  var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, categorie: 1, paese: 1, 'tipo-luogo': 1, 'lingua-app': 1,
     mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'mondo-stato': 1, 'luogo-stato': 1, luoghi: 1, 'mappa-errore': 1, 'galleria-chiudi': 1 };
 
   /* Traduce le scritte fisse della pagina; l'italiano di partenza resta ricordato su ogni elemento. */
@@ -1567,6 +1572,25 @@
       var nudo = n.inItaliano.trim();
       if (nudo) n.nodeValue = n.inItaliano.replace(nudo, tr(nudo));
     });
+  }
+
+  /* Scelta del tipo di luogo, per famiglie, con quanti luoghi ha ciascuna nelle categorie accese. */
+  function riempiTipi() {
+    var scelta = $('tipo-luogo'), quanti = {};
+    siti.forEach(function (s) { if (filtri.categorie[s.categoria] !== false) quanti[s.famiglia] = (quanti[s.famiglia] || 0) + 1; });
+    scelta.innerHTML = '';
+    var tutti = document.createElement('option');
+    tutti.value = '';
+    tutti.textContent = tr('Tutti i tipi');
+    scelta.appendChild(tutti);
+    A.FAMIGLIE.forEach(function (f) {
+      if (!quanti[f.id] && filtri.famiglia !== f.id) return;
+      var o = document.createElement('option');
+      o.value = f.id;
+      o.textContent = tr(f.nome) + ' (' + L.numero(quanti[f.id] || 0) + ')';
+      scelta.appendChild(o);
+    });
+    scelta.value = filtri.famiglia;
   }
 
   function riempiPaesi() {
@@ -1597,7 +1621,7 @@
     });
     $('galleria-chiudi').textContent = tr($('galleria').classList.contains('chiusa') ? 'Mostra le foto' : 'Nascondi');
     $('tempo-valore').textContent = L.data(A.formattaAnno(filtri.finoA));
-    disegnaCategorie();
+    disegnaCategorie(); riempiTipi();
     disegnaEpoche();
     riempiPaesi();
     linguaNomi();
@@ -1637,6 +1661,7 @@
     [].concat.apply([], parti).forEach(function (s) {
       s.curato = true;
       s.categoria = 'a';   // le schede scritte a mano sono tutte di archeologia
+      s.famiglia = A.famigliaDi(s.tipo);
       s.fama = 1000;
       s.unesco = s.unesco === true;
       s.annoScoperta = typeof s.annoScoperta === 'number' ? s.annoScoperta : null;
