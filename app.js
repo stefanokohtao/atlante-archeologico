@@ -189,6 +189,7 @@
     mappa.addSource('curati', { type: 'geojson', data: vuoto() });
     mappa.addSource('zona', { type: 'geojson', data: vuoto() });
     mappa.addSource('scelto', { type: 'geojson', data: vuoto() });
+    mappa.addSource('omonimi', { type: 'geojson', data: vuoto() });
     mappa.addLayer({
       id: 'zona', type: 'circle', source: 'zona', minzoom: ZOOM_ZONA - 0.5,
       paint: {
@@ -222,6 +223,15 @@
         'circle-color': ['get', 'colore'], 'circle-stroke-color': ['case', ['==', ['get', 'unesco'], 1], ORO, '#fff'],
         'circle-stroke-width': ['case', ['==', ['get', 'unesco'], 1], 2.6, 2]
       }
+    });
+    /* gli altri luoghi trovati dall'ultima ricerca per nome: anello dorato, per distinguerli dai siti vicini */
+    mappa.addLayer({
+      id: 'omonimi-alone', type: 'circle', source: 'omonimi',
+      paint: { 'circle-radius': 15, 'circle-color': 'rgba(255, 209, 102, .35)', 'circle-stroke-color': '#ffd166', 'circle-stroke-width': 2.5 }
+    });
+    mappa.addLayer({
+      id: 'omonimi', type: 'circle', source: 'omonimi',
+      paint: { 'circle-radius': 8.5, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 }
     });
     mappa.addLayer({
       id: 'scelto', type: 'circle', source: 'scelto',
@@ -1383,6 +1393,7 @@
   var attesaRicerca = null;
   $('cerca').addEventListener('input', function () {
     filtri.testo = this.value;
+    if (!this.value.trim()) segnaCercato(null);
     clearTimeout(attesaRicerca);
     attesaRicerca = setTimeout(function () { aggiorna(); disegnaSuggerimenti(); }, 180);
   });
@@ -1410,7 +1421,32 @@
     li.textContent = testo;
     $('suggerimenti').appendChild(li);
   }
-  function scegliSito(s) {
+  /* Il sito cercato risalta sugli altri: una puntina dorata che pulsa, con il nome scritto accanto.
+     Gli altri luoghi con lo stesso nome (per esempio le altre «tombe dei giganti») prendono un anello dorato. */
+  var segnoCercato = null;
+  function segnaCercato(s, domanda) {
+    if (!mappa) return;
+    quandoPronta(function () {
+      if (!s) {
+        if (segnoCercato) segnoCercato.remove();
+        mappa.getSource('omonimi').setData(vuoto());
+        return;
+      }
+      if (!segnoCercato) {
+        var el = document.createElement('div');
+        el.className = 'cercato';
+        el.innerHTML = '<span class="onda"></span><span class="onda due"></span><span class="punta"></span><span class="nome"></span>';
+        segnoCercato = new maplibregl.Marker({ element: el, anchor: 'center' });
+      }
+      segnoCercato.getElement().querySelector('.nome').textContent = nomeDi(s);
+      segnoCercato.setLngLat([s.lon, s.lat]).addTo(mappa);
+      var inVista = {};
+      visibili.forEach(function (v) { inVista[v.id] = 1; });
+      var altri = String(domanda || '').trim().length >= 3 ? A.suggerisci(siti, domanda, 300).siti.filter(function (v) { return v.id !== s.id && inVista[v.id]; }) : [];
+      mappa.getSource('omonimi').setData({ type: 'FeatureCollection', features: altri.map(punto) });
+    });
+  }
+  function scegliSito(s, domanda) {
     chiudiSuggerimenti();
     clearTimeout(attesaRicerca);
     $('cerca').value = nomeDi(s);
@@ -1419,6 +1455,7 @@
     if (filtri.famiglia && filtri.famiglia !== s.famiglia) { filtri.famiglia = ''; $('tipo-luogo').value = ''; }
     aggiorna();
     apriSito(s, true, 9);
+    segnaCercato(s, domanda);
   }
   function disegnaSuggerimenti(titolo) {
     var q = $('cerca').value.trim(), ul = $('suggerimenti');
@@ -1430,7 +1467,7 @@
       var altro = altroNome(s);
       voceSuggerita(bandierina(A.bandieraDi(s.paese, BANDIERE)) + '<span class="chi"><strong>' + A.sicuro(nomeDi(s)) + '</strong>' +
         (altro ? ' <em>(' + A.sicuro(altro) + ')</em>' : '') + '<small>' +
-        A.sicuro([L.nome(s.paese), L.nome(s.tipo)].filter(Boolean).join(' · ')) + '</small></span>', function () { scegliSito(s); });
+        A.sicuro([L.nome(s.paese), L.nome(s.tipo)].filter(Boolean).join(' · ')) + '</small></span>', function () { scegliSito(s, q); });
     });
     voceSuggerita('<span class="bandiera vuota" aria-hidden="true">⌕</span><span class="chi">' +
       A.sicuro(tr('Cerca «{nome}» fra città e paesi del mondo', { nome: q })) + '</span>', function () { cercaLuogo(q); }).className = 'altrove';
@@ -1490,7 +1527,7 @@
     clearTimeout(attesaRicerca);
     var r = A.suggerisci(siti, q, 7);
     if (!r.siti.length) { cercaLuogo(q); return; }
-    if (r.siti.length === 1 || r.esatti === 1) { scegliSito(r.siti[0]); return; }
+    if (r.siti.length === 1 || r.esatti === 1) { scegliSito(r.siti[0], q); return; }
     disegnaSuggerimenti(tr('Più luoghi con questo nome: scegli quello giusto'));
     var primo = $('suggerimenti').querySelector('button');
     if (primo) primo.focus();
@@ -1657,7 +1694,7 @@
   });
   $('azzera').addEventListener('click', function () {
     filtri.testo = ''; filtri.paese = ''; filtri.famiglia = ''; filtri.finoA = 9999;
-    $('cerca').value = ''; chiudiSuggerimenti(); $('paese').value = ''; $('tipo-luogo').value = '';
+    $('cerca').value = ''; chiudiSuggerimenti(); segnaCercato(null); $('paese').value = ''; $('tipo-luogo').value = '';
     $('luogo').value = ''; centroVicino = null; richiestaLuogo++; chiudiLuoghi(); statoLuogo('');
     $('tempo').value = A.TAPPE.length - 1; $('tempo-valore').textContent = tr('oggi');
     $('solo-curati').checked = $('solo-unesco').checked = $('solo-italiano').checked = $('solo-vista').checked = false;
