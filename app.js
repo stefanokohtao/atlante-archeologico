@@ -1571,9 +1571,15 @@
     if (typeof Musica === 'undefined' || !Musica.disponibile()) { $('musica').hidden = true; return; }
     if (si) si = Musica.accendi(); else Musica.spegni();
     $('musica').setAttribute('aria-pressed', String(!!si));
+    /* la prima volta il brano va preparato: un paio di secondi, poi parte da solo */
+    $('musica').classList.toggle('prepara', !!si && !Musica.pronta());
     try { localStorage.setItem('atlante-musica', si ? '1' : '0'); } catch (e) {}
   }
   $('musica').addEventListener('click', function () { impostaMusica(!Musica.accesa()); });
+  if (typeof Musica !== 'undefined' && Musica.quandoCambia) Musica.quandoCambia(function () {
+    $('musica').classList.remove('prepara');
+    $('musica').setAttribute('aria-pressed', String(Musica.accesa()));
+  });
   if (typeof Musica === 'undefined' || !Musica.disponibile()) $('musica').hidden = true;
   else {
     var volevaMusica = false;

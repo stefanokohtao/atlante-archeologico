@@ -39,7 +39,7 @@ var Lingue = (function () {
     ['Più luoghi con questo nome: scegli quello giusto', 'Several places share this name: choose the right one', 'Varios lugares con este nombre: elige el correcto', 'Plusieurs lieux portent ce nom : choisissez le bon'],
     ['Siti intorno a {luogo}, dal più vicino.', 'Sites around {luogo}, nearest first.', 'Sitios alrededor de {luogo}, del más cercano.', 'Sites autour de {luogo}, du plus proche.'],
     ['♪ Musica', '♪ Music', '♪ Música', '♪ Musique'],
-    ['Accende o spegne la musica d\'atmosfera in sottofondo, composta al momento', 'Turns the background ambient music, composed on the spot, on or off', 'Enciende o apaga la música ambiental de fondo, compuesta al momento', 'Allume ou éteint la musique d\'ambiance en fond, composée sur le moment'],
+    ['Accende o spegne la musica di sottofondo: flauto, arpa e archi', 'Turns the background music on or off: flute, harp and strings', 'Enciende o apaga la música de fondo: flauta, arpa y cuerdas', 'Allume ou éteint la musique de fond : flûte, harpe et cordes'],
     ['Tutti i paesi', 'All countries', 'Todos los países', 'Tous les pays'],
     ['Confronti e numeri', 'Compare and statistics', 'Comparar y estadísticas', 'Comparer et statistiques'],
     ['Sito a caso', 'Random site', 'Sitio al azar', 'Site au hasard'],
