@@ -587,3 +587,10 @@ select { border-color: var(--bronzo) !important; }
 .studiosi a { color: var(--accento); }
 .studiosi .antichi a { font-weight: 600; }
 #scheda .studiosi p::first-letter { float: none; font-size: inherit; }
+
+/* v73: autori antichi */
+.antichi-box { margin-top: 18px; }
+.antichi-box blockquote { margin: 8px 0 4px; padding: 10px 14px; border-left: 3px solid var(--bronzo); background: var(--carta-2); font-style: italic; font-size: 15px; line-height: 1.5; }
+.antichi-box .firma { margin: 4px 0; font-size: 13px; font-weight: 600; text-align: right; }
+.antichi-box a { color: var(--accento); }
+#scheda .antichi-box p::first-letter { float: none; font-size: inherit; }

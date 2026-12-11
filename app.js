@@ -46,6 +46,7 @@
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
   var perId = {};
   var visibili = [];
+  var ANTICHI = {};            // passi di autori antichi, verificati alla lettera (dati/antichi.json)
   var ESPERTI = { siti: {}, archivi: {} };   // archivi degli studiosi e registri ufficiali, sito per sito (dati/esperti.json)
   var BANDIERE = {};   // nome del paese -> sigla della bandiera (dati/bandiere.json)
   var filtri = { testo: '', epoche: {}, categorie: { a: true, t: false, f: false, u: false }, finoA: 9999, paese: '', famiglia: '', miei: '' };
@@ -539,10 +540,21 @@
   }
 
   /* ----- cosa dicono gli studiosi: archivi scientifici e registri ufficiali, messi a confronto con i nostri dati ----- */
+  /* Un passo di un autore antico sul sito: il testo inglese è preso alla lettera dalla biblioteca Perseus (vedi strumenti/antichi.py). */
+  function sezioneAntichi(s) {
+    var p = ANTICHI[s.id];
+    if (!p || !/^https:\/\/scaife\.perseus\.org\//.test(p.leggi || '')) return '';
+    return '<section class="antichi-box"><h3>' + A.sicuro(tr('Dagli autori antichi')) + '</h3>' +
+      '<blockquote>' + A.sicuro(p[L.attuale()] || p.en) + '</blockquote>' +
+      '<p class="firma">' + A.sicuro(tr('Pausania, «Descrizione della Grecia», {passo} (II secolo d.C.)', { passo: p.passo })) + '</p>' +
+      '<p class="nota">' + A.sicuro(tr('Traduzione dell\'Atlante dalla versione inglese di W.H.S. Jones (1918), controllata sul testo della biblioteca Perseus.')) +
+      ' <a target="_blank" rel="noopener noreferrer" href="' + A.sicuro(p.leggi) + '">' + A.sicuro(tr('Leggi il passo intero su Perseus')) + ' <span aria-hidden="true">↗</span></a></p></section>';
+  }
+
   function annoBello(a) { return L.data(A.formattaAnno(a)); }
   function sezioneStudiosi(s) {
-    if (s.curato) return '';
     var x = (ESPERTI.siti || {})[s.id], arch = ESPERTI.archivi || {};
+    if (!x && s.curato) return '';
     var h = '<section class="studiosi"><h3>' + A.sicuro(tr('Cosa dicono gli studiosi')) + '</h3>';
     if (!x) {
       return h + '<p class="nota">' + A.sicuro(tr('Questo sito non compare negli archivi degli studiosi che l\'Atlante consulta: le notizie di questa scheda vengono solo da Wikipedia e Wikidata.')) + '</p></section>';
@@ -552,19 +564,37 @@
       var dal = x.pl[0], al = x.pl[1], km = x.pl[2];
       if (dal != null && al != null) {
         righe.push(['', al >= 2000 ?
-          tr('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è attestato dal {da} fino a oggi.', { da: annoBello(dal) }) :
-          tr('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è attestato dal {da} al {a}.', { da: annoBello(dal), a: annoBello(al) })]);
+          tr('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è documentato dal {da} fino a oggi (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(dal) }) :
+          tr('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è documentato dal {da} al {a} (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(dal), a: annoBello(al) })]);
       }
       if (x.wd != null) {
         righe.push(x.dd ?
-          ['attento', tr('Le fonti non concordano sulla datazione: Wikidata indica il {anno}, fuori dal periodo dato da Pleiades.', { anno: annoBello(x.wd) })] :
+          ['attento', tr('Le fonti non concordano sulla datazione: Wikidata indica il {anno}, dopo la fine delle testimonianze registrate da Pleiades.', { anno: annoBello(x.wd) })] :
+          x.pp ? ['', tr('Wikidata fa risalire il sito al {anno}: più indietro delle testimonianze registrate da Pleiades.', { anno: annoBello(x.wd) })] :
           ['bene', tr('La datazione di Wikidata ({anno}) rientra nel periodo indicato da Pleiades.', { anno: annoBello(x.wd) })]);
       }
-      if (km != null) {
-        righe.push(km > 5 ?
-          ['attento', tr('Attenzione: Pleiades colloca questo luogo a {km} km dal punto segnato qui (per isole, regioni e grandi città può essere normale).', { km: L.numero(Math.round(km)) })] :
-          ['bene', tr('La posizione sulla mappa concorda con quella di Pleiades.')]);
-      }
+    }
+    if (x.da && !x.pl && x.da[0] != null && x.da[1] != null) {
+      righe.push(['', x.da[1] >= 2000 ?
+        tr('Secondo il Digital Atlas of the Roman Empire il luogo è documentato dal {da} fino a oggi (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(x.da[0]) }) :
+        tr('Secondo il Digital Atlas of the Roman Empire il luogo è documentato dal {da} al {a} (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(x.da[0]), a: annoBello(x.da[1]) })]);
+    }
+    /* la posizione: quanti archivi la confermano, e quali invece mettono il luogo altrove */
+    var concordi = [];
+    [['pl', 'Pleiades'], ['da', 'Digital Atlas of the Roman Empire'], ['fr', 'Mérimée']].forEach(function (f) {
+      var dist = x[f[0]] ? x[f[0]][2] : null;
+      if (dist == null) return;
+      if (dist > 5) righe.push(['attento', tr('Attenzione: {archivio} colloca questo luogo a {km} km dal punto segnato qui (per isole, regioni e grandi città può essere normale).', { archivio: f[1], km: L.numero(Math.round(dist)) })]);
+      else concordi.push(f[1]);
+    });
+    if (concordi.length) righe.push(['bene', tr('La posizione sulla mappa concorda con: {archivi}.', { archivi: concordi.join(', ') })]);
+    if (x.un && x.un[0]) {
+      righe.push(['', tr('Patrimonio mondiale UNESCO dal {anno}. Criteri: {criteri}.', { anno: String(x.un[0]), criteri: x.un[1] || '—' })]);
+      if (x.un[2]) righe.push(['attento', tr('L\'UNESCO lo ha iscritto nella lista del patrimonio in pericolo.')]);
+    }
+    if (x.fr) {
+      if (x.fr[1]) righe.push(['', tr('In Francia è monumento storico protetto dal {anno} (registro Mérimée).', { anno: String(x.fr[1]) })]);
+      if (x.fr[0]) righe.push(['', tr('Datazione secondo il registro francese: «{testo}».', { testo: x.fr[0] })]);
     }
     if (righe.length) {
       h += '<ul class="confronto-fonti">' + righe.map(function (r) {
@@ -997,7 +1027,7 @@
         blocco(tr('La scoperta e gli scavi'), d.scoperta, straniera) + blocco(tr('Reperti e monumenti'), d.reperti, straniera) +
         (d.altro || []).map(function (a) { return blocco(A.sicuro(a[0]), a[1], straniera, straniera); }).join('');
     }
-    html += sezioneStudiosi(s);
+    html += sezioneAntichi(s) + sezioneStudiosi(s);
     html += '<section class="vicini"><h3>' + A.sicuro(tr('Siti vicini')) + '</h3><ul>' + A.vicini(siti, s, 6).map(function (v) {
         return '<li><button type="button" data-vicino="' + A.sicuro(v.sito.id) + '"><i style="background:' +
           A.epocaDi(v.sito.anno).colore + '"></i><span>' + A.sicuro(nomeDi(v.sito)) + (altroNome(v.sito) ? ' <em>(' + A.sicuro(altroNome(v.sito)) + ')</em>' : '') + '</span><small>' +
@@ -1924,6 +1954,7 @@
   /* Traduce le scritte fisse della pagina; l'italiano di partenza resta ricordato su ogni elemento. */
   /* ----- uso senza rete: un «service worker» tiene una copia dell'app e delle schede già lette o salvate ----- */
   var puoSenzaRete = 'serviceWorker' in navigator && 'caches' in window && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+  var MAX_FOTO_SALVATE = 150;
   function statoRete(testo) { $('rete-stato').textContent = testo; }
   if (puoSenzaRete) navigator.serviceWorker.register('sw.js').catch(function () {});
   else $('senza-rete-box').hidden = true;
@@ -1949,9 +1980,34 @@
           .then(function () { fatti++; });
       });
     }, navigator.serviceWorker.ready).then(function () {
+      if (falliti) return 0;
+      /* le foto principali dei siti più noti fra quelli salvati (fino a MAX_FOTO_SALVATE), una alla volta */
+      var scelti = lista.filter(function (s) { return !s.curato; }).sort(function (x, y) { return y.fama - x.fama; }).slice(0, MAX_FOTO_SALVATE);
+      var messe = 0;
+      return caches.open('atlante-foto-1').then(function (scatola) {
+        return scelti.reduce(function (prima, s, i) {
+          return prima.then(function () {
+            statoRete(tr('Salvo le foto: {fatti} di {tutti}…', { fatti: i + 1, tutti: scelti.length }));
+            return fotoDi(s).then(function (indirizzo) {
+              if (!indirizzo) return;
+              var chiave = indirizzo.split('?')[0];
+              return scatola.match(chiave).then(function (gia) {
+                if (gia) { messe++; return; }
+                var c = new AbortController();
+                return fetch(indirizzo, { mode: 'cors', signal: c.signal }).then(function (r) {
+                  /* le foto enormi non le tengo: riempirebbero la memoria del telefono */
+                  if (!r.ok || +(r.headers.get('content-length') || 0) > 2500000) { c.abort(); return; }
+                  return scatola.put(chiave, r).then(function () { messe++; });
+                });
+              });
+            }).catch(function () {});
+          });
+        }, Promise.resolve()).then(function () { return messe; });
+      }).catch(function () { return 0; });
+    }).then(function (messe) {
       b.disabled = false;
       statoRete(falliti ? tr('Non sono riuscito a salvare tutto: controlla la rete e riprova.') :
-        tr('Fatto: {n} schede si possono leggere anche senza rete. Senza rete restano fuori le foto e lo sfondo della mappa.', { n: L.numero(lista.length) }));
+        tr('Fatto: {n} schede e {foto} foto si possono vedere anche senza rete. Della mappa restano le zone che hai già guardato.', { n: L.numero(lista.length), foto: L.numero(messe) }));
     });
   });
 
@@ -2087,6 +2143,8 @@
       return leggi('dati/bandiere.json').then(function (d) { BANDIERE = d || {}; }).catch(function () {});
     }).then(function () {
       return leggi('dati/esperti.json').then(function (d) { if (d && d.siti && d.archivi) ESPERTI = d; }).catch(function () {});
+    }).then(function () {
+      return leggi('dati/antichi.json').then(function (d) { if (d && d.passi) ANTICHI = d.passi; }).catch(function () {});
     });
   }).then(function () {
     siti.forEach(function (s) {
