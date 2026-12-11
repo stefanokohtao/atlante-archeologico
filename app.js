@@ -309,6 +309,8 @@
     mappa.on('moveend', caricaZona);
     mappa.on('moveend', function () { if ($('solo-vista').checked) disegnaElenco(); });
     pronta = true;
+    /* ora gli strati ci sono: eseguo ciò che era in attesa (dopo il resto della preparazione) */
+    setTimeout(function () { inAttesaMappa.splice(0).forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }, 0);
     aggiorna();
     caricaZona();
     /* Se l'indirizzo ricorda un sito (per esempio dopo aver ricaricato la pagina), riapro la sua scheda. */
@@ -396,10 +398,11 @@
     });
   }
 
+  var inAttesaMappa = [];
   /* I comandi premuti mentre la mappa si sta ancora caricando vengono eseguiti appena è pronta. */
   function quandoPronta(azione) {
     if (!mappa) return;
-    if (pronta) azione(); else mappa.once('load', azione);
+    if (pronta) azione(); else inAttesaMappa.push(azione);
   }
 
   function impostaSfondo(satellite) {
