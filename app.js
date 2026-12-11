@@ -599,6 +599,11 @@
       if (x.fr[1]) righe.push(['', tr('In Francia è monumento storico protetto dal {anno} (registro Mérimée).', { anno: String(x.fr[1]) })]);
       if (x.fr[0]) righe.push(['', tr('Datazione secondo il registro francese: «{testo}».', { testo: x.fr[0] })]);
     }
+    if (x.gn) {
+      righe.push(['', x.gn[1] ?
+        tr('Il Geoportale italiano per l\'Archeologia ha qui la scheda «{nome}». Epoche riconosciute: {epoche}.', { nome: x.gn[0], epoche: x.gn[1] }) :
+        tr('Il Geoportale italiano per l\'Archeologia ha qui la scheda «{nome}».', { nome: x.gn[0] })]);
+    }
     if (righe.length) {
       h += '<ul class="confronto-fonti">' + righe.map(function (r) {
         return '<li class="' + r[0] + '"><span aria-hidden="true">' + (r[0] === 'attento' ? '⚠' : r[0] === 'bene' ? '✓' : '•') + '</span> ' + A.sicuro(r[1]) + '</li>';
@@ -616,6 +621,11 @@
     [['s', tr('Archivi degli studiosi')], ['r', tr('Registri ufficiali')], ['e', tr('Enciclopedie')]].forEach(function (g) {
       if (gruppi[g[0]].length) h += '<p class="archivi"><strong>' + A.sicuro(g[1]) + ':</strong> ' + gruppi[g[0]].join(' · ') + '</p>';
     });
+    if (x.gn) {
+      /* la citazione chiesta dalla licenza CC BY 4.0: codice della scheda, autore, anno */
+      h += '<p class="nota">' + A.sicuro('Scheda MOSI cod. ' + x.gn[2] + (x.gn[3] ? ', ' + x.gn[3] : '') + (x.gn[4] ? ', ' + x.gn[4] : '')) +
+        ' · <a target="_blank" rel="noopener noreferrer" href="https://gna.cultura.gov.it/mappa.html">Geoportale Nazionale Archeologia</a> (CC BY 4.0)</p>';
+    }
     return h + antichi + '<p class="nota">' + A.sicuro(tr('Si aprono in una nuova scheda, nella lingua dell\'archivio. Dove le fonti non concordano, l\'Atlante lo segnala invece di scegliere.')) + '</p></section>';
   }
 
