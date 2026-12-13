@@ -5,7 +5,7 @@
 var NOME = 'atlante-1', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
 var BASE = ['./', 'index.html', 'stile.css', 'app.js', 'logica.js', 'lingue.js', 'musica.js', 'icona.svg',
   'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/caratteri/Cinzel.ttf',
-  'dati/mondo_indice.json', 'dati/nomi_tr.json', 'dati/link.json', 'dati/link_unesco.json', 'dati/bandiere.json', 'dati/esperti.json', 'dati/antichi.json',
+  'dati/mondo_indice.json', 'dati/nomi_tr.json', 'dati/link.json', 'dati/link_unesco.json', 'dati/bandiere.json', 'dati/esperti.json', 'dati/esperti_testi.json', 'dati/antichi.json',
   'dati/siti_1.json', 'dati/siti_2.json', 'dati/siti_3.json'];
 var CASE_MAPPA = { 'tiles.maps.eox.at': 1, 'tile.openstreetmap.org': 1, 'tiles.openfreemap.org': 1, 'server.arcgisonline.com': 1, 's3.amazonaws.com': 1 };
 var CASE_FOTO = { 'upload.wikimedia.org': 1, 'thumb.wikimedia.org': 1 };

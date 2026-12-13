@@ -554,11 +554,62 @@
       ' <a target="_blank" rel="noopener noreferrer" href="' + A.sicuro(p.leggi) + '">' + A.sicuro(tr('Leggi il passo intero su Perseus')) + ' <span aria-hidden="true">↗</span></a></p></section>';
   }
 
+  /* Le epoche come le chiama Pleiades (numeri scritti da strumenti/esperti.py, EPOCHE_PLEIADES). */
+  var EPOCHE_PL = ['Neolitico', 'IV millennio a.C.', 'III millennio a.C.', 'II millennio a.C.', 'I millennio a.C.', 'età arcaica', 'età classica',
+    'età ellenistica', 'età romana', 'tarda antichità', 'età bizantina', 'Antico Regno egizio', 'Medio Regno egizio', 'Nuovo Regno egizio',
+    'impero persiano achemenide', 'impero neoassiro e neobabilonese', 'età del ferro britannica', 'età del bronzo britannica', 'impero ottomano', 'califfato islamico'];
+  function epochePl(x) {
+    return (x && x.pe || []).filter(function (n) { return EPOCHE_PL[n]; }).map(function (n) { return tr(EPOCHE_PL[n]); }).join(', ');
+  }
+  /* Se la scheda non ha una datazione, la prendo dagli archivi degli studiosi, dicendolo. */
+  function datazioneArchivi(s) {
+    var x = (ESPERTI.siti || {})[s.id];
+    if (!x) return '';
+    /* prima gli anni (dicono la stessa cosa in ogni parte del mondo), poi i nomi delle epoche */
+    var t = x.pl && x.pl[0] != null && x.pl[1] != null && x.pl[1] < 2000 ? annoBello(x.pl[0]) + ' – ' + annoBello(x.pl[1]) :
+      x.da && x.da[0] != null && x.da[1] != null && x.da[1] < 2000 ? annoBello(x.da[0]) + ' – ' + annoBello(x.da[1]) :
+      (x.gn && x.gn[1]) || (x.fr && x.fr[0]) || epochePl(x) || '';
+    return t ? tr('{epoche} (secondo gli archivi degli studiosi)', { epoche: t }) : '';
+  }
+
+  /* Le descrizioni scritte dagli studiosi di Pleiades: un file a parte, letto alla prima scheda che ne ha bisogno. */
+  var testiEsperti = null;
+  function descrizioneStudiosi(s) {
+    var corpo = $('scheda-corpo'), box = corpo.querySelector('.studiosi-testo'), x = (ESPERTI.siti || {})[s.id] || {};
+    if (!box || !x.pl) return;
+    if (!testiEsperti) testiEsperti = leggi('dati/esperti_testi.json').then(function (d) { return (d && d.testi) || {}; }).catch(function () { testiEsperti = null; return {}; });
+    function qui() { return box.isConnected && $('scheda').getAttribute('data-sito') === s.id; }
+    testiEsperti.then(function (testi) {
+      var t = testi[s.id];
+      if (!t || !t[0] || !qui()) return;
+      var lingua = L.attuale();
+      box.innerHTML = '<blockquote lang="en">' + A.sicuro(t[0]) + '</blockquote>' +
+        '<p class="firma">' + A.sicuro(tr('Descrizione di Pleiades, scritta da: {autori}', { autori: t[1] || 'Pleiades' })) + '</p>' +
+        (lingua !== 'en' ? '<p class="nota tr-nota">' + A.sicuro(tr('Testo originale in inglese: lo traduco…')) + '</p>' : '');
+      if (lingua === 'en') return;
+      var nota = box.querySelector('.tr-nota');
+      traduciTesto(t[0], 'en', lingua).then(function (tradotto) {
+        if (!qui()) return;
+        var q = box.querySelector('blockquote');
+        q.textContent = tradotto; q.setAttribute('lang', lingua);
+        nota.textContent = tr('Traduzione automatica dall\'inglese: in caso di dubbio vale il testo originale.') + ' ';
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'link-bottone'; b.textContent = tr('Leggi l\'originale');
+        b.addEventListener('click', function () {
+          var originale = q.getAttribute('lang') !== 'en';
+          q.textContent = originale ? t[0] : tradotto; q.setAttribute('lang', originale ? 'en' : lingua);
+          b.textContent = tr(originale ? 'Leggi la traduzione' : 'Leggi l\'originale');
+        });
+        nota.appendChild(b);
+      }).catch(function () { nota.textContent = tr('Testo originale in inglese.'); });
+    });
+  }
+
   function annoBello(a) { return L.data(A.formattaAnno(a)); }
   function sezioneStudiosi(s) {
     var x = (ESPERTI.siti || {})[s.id], arch = ESPERTI.archivi || {};
     if (!x && s.curato) return '';
-    var h = '<section class="studiosi"><h3>' + A.sicuro(tr('Cosa dicono gli studiosi')) + '</h3>';
+    var h = '<section class="studiosi"><h3>' + A.sicuro(tr('Cosa dicono gli studiosi')) + '</h3><div class="studiosi-testo"></div>';
     if (!x) {
       return h + '<p class="nota">' + A.sicuro(tr('Questo sito non compare negli archivi degli studiosi che l\'Atlante consulta: le notizie di questa scheda vengono solo da Wikipedia e Wikidata.')) + '</p></section>';
     }
@@ -570,6 +621,7 @@
           tr('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è documentato dal {da} fino a oggi (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(dal) }) :
           tr('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è documentato dal {da} al {a} (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(dal), a: annoBello(al) })]);
       }
+      if (epochePl(x)) righe.push(['', tr('Epoche in cui il luogo è documentato secondo Pleiades: {epoche}.', { epoche: epochePl(x) })]);
       if (x.wd != null) {
         righe.push(x.dd ?
           ['attento', tr('Le fonti non concordano sulla datazione: Wikidata indica il {anno}, dopo la fine delle testimonianze registrate da Pleiades.', { anno: annoBello(x.wd) })] :
@@ -988,7 +1040,7 @@
     var lingua = /^[a-z][a-z-]{1,11}$/.test(d.wikiLingua || '') ? d.wikiLingua : 'it';
     var inLingua = nomeLingua(lingua);
     var pagina = 'https://' + lingua + '.wikipedia.org/wiki/' + encodeURIComponent(String(d.wiki || s.nome).replace(/ /g, '_'));
-    var datazione = d.datazione ? L.data(d.datazione) : quandoDi(s);
+    var datazione = d.datazione ? L.data(d.datazione) : (quandoDi(s) || datazioneArchivi(s));
     var nelConfronto = confronto.indexOf(s) !== -1;
     var html = '<div id="foto" class="foto"></div>' +
       '<p class="etichetta" style="color:' + e.colore + '">' + A.sicuro(tr(e.nome)) + ' · ' + A.sicuro(L.nome(s.tipo)) + '</p>' +
@@ -1049,6 +1101,7 @@
       '<p class="fonte">' + A.sicuro(s.curato ? tr('Scheda scritta per l\'Atlante.') : tr('Testo tratto da Wikipedia in {lingua} (licenza CC BY-SA), dati da Wikidata.', { lingua: inLingua })) +
       ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a></p>';
     $('scheda-corpo').innerHTML = html;
+    descrizioneStudiosi(s);
     $('scheda').setAttribute('data-sito', s.id);
     mostraScheda();
     $('dall-alto').addEventListener('click', function () { if (mappa) voloRavvicinato(s); });

@@ -594,3 +594,8 @@ select { border-color: var(--bronzo) !important; }
 .antichi-box .firma { margin: 4px 0; font-size: 13px; font-weight: 600; text-align: right; }
 .antichi-box a { color: var(--accento); }
 #scheda .antichi-box p::first-letter { float: none; font-size: inherit; }
+
+/* v76: descrizione degli studiosi */
+.studiosi-testo blockquote { margin: 6px 0 2px; padding: 8px 12px; border-left: 3px solid var(--bronzo); background: var(--carta-2); font-size: 14.5px; line-height: 1.5; }
+.studiosi-testo .firma { margin: 2px 0 8px; font-size: 12.5px; text-align: right; }
+.link-bottone { background: none; border: 0; padding: 0; font: inherit; color: var(--accento); text-decoration: underline; cursor: pointer; }
