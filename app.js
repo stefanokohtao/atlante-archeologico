@@ -1040,6 +1040,7 @@
     var lingua = /^[a-z][a-z-]{1,11}$/.test(d.wikiLingua || '') ? d.wikiLingua : 'it';
     var inLingua = nomeLingua(lingua);
     var pagina = 'https://' + lingua + '.wikipedia.org/wiki/' + encodeURIComponent(String(d.wiki || s.nome).replace(/ /g, '_'));
+    var senzaPagina = !s.curato && !d.wiki;   // la pagina collegata negli archivi parlava di un altro luogo: testo breve nostro
     var datazione = d.datazione ? L.data(d.datazione) : (quandoDi(s) || datazioneArchivi(s));
     var nelConfronto = confronto.indexOf(s) !== -1;
     var html = '<div id="foto" class="foto"></div>' +
@@ -1098,8 +1099,8 @@
           A.epocaDi(v.sito.anno).colore + '"></i><span>' + A.sicuro(nomeDi(v.sito)) + (altroNome(v.sito) ? ' <em>(' + A.sicuro(altroNome(v.sito)) + ')</em>' : '') + '</span><small>' +
           (v.km < 1 ? A.sicuro(tr('meno di 1')) : L.numero(v.km)) + ' km</small></button></li>';
       }).join('') + '</ul></section>' +
-      '<p class="fonte">' + A.sicuro(s.curato ? tr('Scheda scritta per l\'Atlante.') : tr('Testo tratto da Wikipedia in {lingua} (licenza CC BY-SA), dati da Wikidata.', { lingua: inLingua })) +
-      ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a></p>';
+      '<p class="fonte">' + A.sicuro(s.curato || senzaPagina ? tr('Scheda scritta per l\'Atlante.') : tr('Testo tratto da Wikipedia in {lingua} (licenza CC BY-SA), dati da Wikidata.', { lingua: inLingua })) +
+      (senzaPagina ? '' : ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a>') + '</p>';
     $('scheda-corpo').innerHTML = html;
     descrizioneStudiosi(s);
     $('scheda').setAttribute('data-sito', s.id);
@@ -1162,6 +1163,7 @@
         navigator.clipboard.writeText(indirizzo).then(function () { detto('Link copiato'); }, function () { detto('Non riesco a copiare il link'); });
       } else detto('Non riesco a copiare il link');
     });
+    if (senzaPagina) return;
     if (d.foto) mettiFoto({ thumbnail: { source: d.foto } }, nomeDi(s));
     else riassunto(lingua, d.wiki || s.nome).then(function (r) { mettiFoto(r, nomeDi(s)); });
     altreFoto(lingua, d.wiki || s.nome, s.id, nomeDi(s));
