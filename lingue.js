@@ -139,6 +139,8 @@ var Lingue = (function () {
     ['siti con scheda', 'sites with a page', 'sitios con ficha', 'sites avec fiche'],
     ['siti in questa parte di mappa', 'sites in this part of the map', 'sitios en esta parte del mapa', 'sites dans cette partie de la carte'],
     ['☰ Filtri', '☰ Filters', '☰ Filtros', '☰ Filtres'],
+    ['Mappa ▾', 'Map ▾', 'Mapa ▾', 'Carte ▾'],
+    ['Mostra o nasconde i comandi della mappa', 'Show or hide the map controls', 'Muestra u oculta los controles del mapa', 'Affiche ou masque les commandes de la carte'],
     ['Apri o chiudi ricerca e filtri', 'Open or close search and filters', 'Abrir o cerrar búsqueda y filtros', 'Ouvrir ou fermer la recherche et les filtres'],
     ['Ricerca e filtri', 'Search and filters', 'Búsqueda y filtros', 'Recherche et filtres'],
     ['Quali siti mostrare', 'Which sites to show', 'Qué sitios mostrar', 'Quels sites afficher'],
@@ -307,6 +309,20 @@ var Lingue = (function () {
     ['scoperto nel {anno}', 'discovered in {anno}', 'descubierto en {anno}', 'découvert en {anno}'],
     ['Dati: Wikidata (CC0). Testi: Wikipedia in italiano e in altre lingue (CC BY-SA 4.0).', 'Data: Wikidata (CC0). Texts: Wikipedia in Italian and in other languages (CC BY-SA 4.0).', 'Datos: Wikidata (CC0). Textos: Wikipedia en italiano y en otros idiomas (CC BY-SA 4.0).', 'Données : Wikidata (CC0). Textes : Wikipédia en italien et dans d\'autres langues (CC BY-SA 4.0).'],
     ['I numeri riflettono ciò che è registrato in questi archivi, non tutto ciò che esiste.', 'The figures reflect what is recorded in these archives, not everything that exists.', 'Las cifras reflejan lo que está registrado en estos archivos, no todo lo que existe.', 'Les chiffres reflètent ce qui est enregistré dans ces archives, pas tout ce qui existe.'],
+
+    /* nomi antichi dei luoghi (Pleiades) e le loro lingue */
+    ['Nome antico', 'Ancient name', 'Nombre antiguo', 'Nom antique'],
+    ['Nomi antichi', 'Ancient names', 'Nombres antiguos', 'Noms antiques'],
+    ['secondo Pleiades', 'according to Pleiades', 'según Pleiades', 'selon Pleiades'],
+    ['latino', 'Latin', 'latín', 'latin'], ['greco antico', 'Ancient Greek', 'griego antiguo', 'grec ancien'],
+    ['greco miceneo', 'Mycenaean Greek', 'griego micénico', 'grec mycénien'], ['accadico', 'Akkadian', 'acadio', 'akkadien'],
+    ['sumerico', 'Sumerian', 'sumerio', 'sumérien'], ['egizio antico', 'Ancient Egyptian', 'egipcio antiguo', 'égyptien ancien'],
+    ['ebraico antico', 'Ancient Hebrew', 'hebreo antiguo', 'hébreu ancien'], ['ittita', 'Hittite', 'hitita', 'hittite'],
+    ['copto', 'Coptic', 'copto', 'copte'], ['aramaico', 'Aramaic', 'arameo', 'araméen'], ['siriaco', 'Syriac', 'siríaco', 'syriaque'],
+    ['medio persiano', 'Middle Persian', 'persa medio', 'moyen-perse'], ['persiano antico', 'Old Persian', 'persa antiguo', 'vieux-perse'],
+    ['etrusco', 'Etruscan', 'etrusco', 'étrusque'], ['elamita', 'Elamite', 'elamita', 'élamite'], ['fenicio', 'Phoenician', 'fenicio', 'phénicien'],
+    ['ugaritico', 'Ugaritic', 'ugarítico', 'ougaritique'], ['urarteo', 'Urartian', 'urartiano', 'ourartéen'],
+    ['sudarabico antico', 'Old South Arabian', 'sudarábigo antiguo', 'sudarabique ancien'], ['licio', 'Lycian', 'licio', 'lycien'],
 
     /* nomi delle lingue dei testi */
     ['italiano', 'Italian', 'italiano', 'italien'], ['inglese', 'English', 'inglés', 'anglais'],

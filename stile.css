@@ -599,3 +599,39 @@ select { border-color: var(--bronzo) !important; }
 .studiosi-testo blockquote { margin: 6px 0 2px; padding: 8px 12px; border-left: 3px solid var(--bronzo); background: var(--carta-2); font-size: 14.5px; line-height: 1.5; }
 .studiosi-testo .firma { margin: 2px 0 8px; font-size: 12.5px; text-align: right; }
 .link-bottone { background: none; border: 0; padding: 0; font: inherit; color: var(--accento); text-decoration: underline; cursor: pointer; }
+
+/* ---------- Nomi antichi nella scheda (Pleiades) ---------- */
+#scheda .fonte-nomi { color: var(--tenue); font-size: 12px; white-space: nowrap; }
+
+/* ---------- Telefono: ricerca sempre in vista, comandi della mappa in un solo menu ---------- */
+#barra-telefono, #apri-comandi { display: none; }
+@media (max-width: 760px) {
+  #barra-telefono {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center;
+    position: absolute; top: 10px; left: 10px; right: 10px; z-index: 1050;
+  }
+  /* «Confronti e numeri» sul telefono occupa tutto lo schermo: lì la barra non serve */
+  #app:has(#numeri:not([hidden])) #barra-telefono { display: none; }
+  #barra-telefono #apri-pannello { position: static; display: block; height: 44px; padding: 0 12px; white-space: nowrap; }
+  #barra-telefono .cerca { position: static; margin: 0; padding: 0; background: none; z-index: auto; }
+  /* 16 px: con caratteri più piccoli l'iPhone ingrandisce la pagina quando si tocca la casella */
+  #barra-telefono .cerca input { height: 44px; font-size: 16px; box-shadow: var(--ombra); }
+  #barra-telefono .suggerimenti { grid-column: 1 / -1; margin: 0; max-height: 55vh; }
+  #barra-telefono #luogo-stato { display: none; }
+  #barra-telefono #luogo-stato.nuovo:not(:empty) {
+    display: block; grid-column: 1 / -1; justify-self: start; max-width: calc(100% - 52px); margin: 0; padding: 6px 12px; border-radius: 10px;
+    background: rgba(10, 16, 32, .8); color: #fff; font-size: 13px; box-shadow: var(--ombra);
+  }
+  #pannello { padding-top: 66px; }
+  /* il titolo deve stare a fianco della × di chiusura del pannello (prima ci finiva sotto) */
+  #pannello h1 { font-size: 17px; white-space: normal; }
+  .maplibregl-ctrl-top-right { top: 54px; }
+  #comandi { top: 62px; }
+  /* due «#» perché la regola «#comandi button» (sfondo trasparente) non la scavalchi */
+  #comandi #apri-comandi {
+    display: block; padding: 9px 15px; font-size: 13px; border-radius: 999px; color: var(--inchiostro);
+    background: rgba(246, 241, 231, .94); border: 1px solid rgba(185, 138, 62, .8); box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  }
+  #comandi #apri-comandi[aria-expanded="true"] { background: linear-gradient(180deg, #ad5524, #8a3f17); color: #fff; }
+  #comandi:not(.aperti) .gruppo { display: none; }
+}

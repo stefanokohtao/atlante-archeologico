@@ -4,6 +4,7 @@
    - Le foto: quelle salvate dal bottone «Salva per l'uso senza rete» (le mette da parte la pagina) si rivedono senza rete. */
 var NOME = 'atlante-1', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
 var BASE = ['./', 'index.html', 'stile.css', 'app.js', 'logica.js', 'lingue.js', 'musica.js', 'icona.svg',
+  'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png', 'icona-maskable-512.png',
   'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/caratteri/Cinzel.ttf',
   'dati/mondo_indice.json', 'dati/nomi_tr.json', 'dati/link.json', 'dati/link_unesco.json', 'dati/bandiere.json', 'dati/esperti.json', 'dati/esperti_testi.json', 'dati/antichi.json',
   'dati/siti_1.json', 'dati/siti_2.json', 'dati/siti_3.json'];

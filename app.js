@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var A = window.Atlante, L = window.Lingue, tr = L.t;
+  var TELEFONO = window.matchMedia('(max-width: 760px)');   /* la stessa misura delle regole «Telefono» in stile.css */
   try { L.imposta(localStorage.getItem('atlante-lingua') || 'it'); } catch (e) {}
   /* Nome di un sito, data e nomi di lingua nella lingua scelta per l'app. */
   /* Il nome di un sito resta sempre quello originale: per i siti descritti in un'altra lingua è il titolo
@@ -572,15 +573,53 @@
     return t ? tr('{epoche} (secondo gli archivi degli studiosi)', { epoche: t }) : '';
   }
 
-  /* Le descrizioni scritte dagli studiosi di Pleiades: un file a parte, letto alla prima scheda che ne ha bisogno. */
-  var testiEsperti = null;
+  /* Le descrizioni scritte dagli studiosi di Pleiades e i nomi antichi dei luoghi: un file a parte, letto alla prima scheda che ne ha bisogno. */
+  var fileEsperti = null;
+  function leggiFileEsperti() {
+    if (!fileEsperti) fileEsperti = leggi('dati/esperti_testi.json').catch(function () { fileEsperti = null; return {}; });
+    return fileEsperti;
+  }
+
+  /* I nomi con cui il luogo era chiamato nell'antichità, secondo Pleiades (solo quelli diversi dal nome che la scheda mostra già). */
+  var LINGUE_ANTICHE = { la: 'latino', grc: 'greco antico', 'grc-Latn': 'greco antico', 'grc-Linb': 'greco miceneo', akk: 'accadico',
+    sux: 'sumerico', egy: 'egizio antico', 'egy-leidentr': 'egizio antico', 'egy-mdcegyp': 'egizio antico', hbo: 'ebraico antico',
+    hit: 'ittita', cop: 'copto', arc: 'aramaico', syr: 'siriaco', pal: 'medio persiano', xmn: 'medio persiano', peo: 'persiano antico',
+    ett: 'etrusco', 'etruscan-in-latin-characters': 'etrusco', elx: 'elamita', phn: 'fenicio', uga: 'ugaritico', xur: 'urarteo',
+    osar: 'sudarabico antico', xlc: 'licio' };
+  function semplice(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  function nomiAntichi(s) {
+    var x = (ESPERTI.siti || {})[s.id], dl = $('scheda-corpo').querySelector('dl');
+    if (!x || !x.pl || !dl) return;
+    leggiFileEsperti().then(function (d) {
+      var lista = ((d && d.nomi) || {})[s.id];
+      if (!lista || !dl.isConnected || $('scheda').getAttribute('data-sito') !== s.id || dl.querySelector('.nomi-antichi')) return;
+      var gia = [nomeDi(s), altroNome(s), s.nome].map(semplice);
+      var nomi = lista.filter(function (n) { return n[0] && gia.indexOf(semplice(n[0])) === -1; });
+      if (!nomi.length) return;
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.className = 'nomi-antichi';
+      dt.textContent = tr(nomi.length > 1 ? 'Nomi antichi' : 'Nome antico');
+      dd.textContent = nomi.map(function (n) {
+        var detto = [LINGUE_ANTICHE[n[2]] ? tr(LINGUE_ANTICHE[n[2]]) : '', n[1] || ''].filter(Boolean).join(': ');
+        return n[0] + (detto ? ' (' + detto + ')' : '');
+      }).join(' · ') + ' ';
+      var fonte = document.createElement('small');
+      fonte.className = 'fonte-nomi';
+      fonte.textContent = '— ' + tr('secondo Pleiades');
+      dd.appendChild(fonte);
+      /* prima delle coordinate, che restano l'ultima riga */
+      var prima = [].filter.call(dl.querySelectorAll('dt'), function (t) { return t.textContent === tr('Coordinate'); })[0] || null;
+      dl.insertBefore(dt, prima);
+      dl.insertBefore(dd, prima);
+    });
+  }
+
   function descrizioneStudiosi(s) {
     var corpo = $('scheda-corpo'), box = corpo.querySelector('.studiosi-testo'), x = (ESPERTI.siti || {})[s.id] || {};
     if (!box || !x.pl) return;
-    if (!testiEsperti) testiEsperti = leggi('dati/esperti_testi.json').then(function (d) { return (d && d.testi) || {}; }).catch(function () { testiEsperti = null; return {}; });
     function qui() { return box.isConnected && $('scheda').getAttribute('data-sito') === s.id; }
-    testiEsperti.then(function (testi) {
-      var t = testi[s.id];
+    leggiFileEsperti().then(function (d) {
+      var t = ((d && d.testi) || {})[s.id];
       if (!t || !t[0] || !qui()) return;
       var lingua = L.attuale();
       box.innerHTML = '<blockquote lang="en">' + A.sicuro(t[0]) + '</blockquote>' +
@@ -1103,6 +1142,7 @@
       (senzaPagina ? '' : ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a>') + '</p>';
     $('scheda-corpo').innerHTML = html;
     descrizioneStudiosi(s);
+    nomiAntichi(s);
     $('scheda').setAttribute('data-sito', s.id);
     mostraScheda();
     $('dall-alto').addEventListener('click', function () { if (mappa) voloRavvicinato(s); });
@@ -1852,7 +1892,16 @@
   /* ---------- Vai a un luogo: città, paese, nazione, oppure «vicino a me» ----------
      Il nome scritto viene cercato nell'archivio pubblico di OpenStreetMap (Nominatim), solo quando premi «Vai». */
   var richiestaLuogo = 0, segnoQui = null;
-  function statoLuogo(testo) { $('luogo-stato').textContent = testo; }
+  /* Il messaggio della ricerca dei luoghi. Sul telefono sta sopra la mappa: si vede solo quando è nuovo e dopo un po' sparisce
+     (la classe «nuovo» conta solo lì; i messaggi «Cerco…» restano finché non arriva la risposta). */
+  var tempoStato = null;
+  function statoLuogo(testo) {
+    var p = $('luogo-stato');
+    p.textContent = testo;
+    p.classList.toggle('nuovo', !!testo);
+    clearTimeout(tempoStato);
+    if (testo && !/…$/.test(testo)) tempoStato = setTimeout(function () { p.classList.remove('nuovo'); }, 7000);
+  }
   function chiudiLuoghi() { $('luoghi').hidden = true; $('luoghi').innerHTML = ''; }
   function quantiInVista() {
     var lim = mappa.getBounds();
@@ -2011,8 +2060,31 @@
   });
   $('apri-pannello').addEventListener('click', function () { document.body.classList.toggle('pannello-aperto'); });
   $('chiudi-pannello').addEventListener('click', function () { document.body.classList.remove('pannello-aperto'); });
-  /* Sul telefono, toccare la mappa accanto al pannello aperto lo richiude. */
-  $('mappa').addEventListener('pointerdown', function () { document.body.classList.remove('pannello-aperto'); });
+  /* Sul telefono, toccare la mappa accanto al pannello aperto lo richiude (e richiude anche il menu «Mappa»). */
+  $('mappa').addEventListener('pointerdown', function () { document.body.classList.remove('pannello-aperto'); apriComandi(false); });
+
+  /* Sul telefono i comandi della mappa stanno in un solo menu «Mappa», così non coprono il globo. */
+  function apriComandi(si) {
+    $('comandi').classList.toggle('aperti', si);
+    $('apri-comandi').setAttribute('aria-expanded', String(si));
+  }
+  $('apri-comandi').addEventListener('click', function () { apriComandi(!$('comandi').classList.contains('aperti')); });
+
+  /* Sul telefono la casella di ricerca (con la sua tendina e i messaggi) sta sempre in vista sopra la mappa;
+     sul computer resta in cima al pannello. Gli ascoltatori restano attaccati: sposto gli stessi elementi. */
+  function sistemaRicerca() {
+    var pezzi = [document.querySelector('label.cerca'), $('suggerimenti'), $('luogo-stato')];
+    if (TELEFONO.matches) {
+      pezzi.forEach(function (el) { $('barra-telefono').appendChild(el); });
+    } else if (pezzi[0].parentNode !== $('pannello')) {
+      $('pannello').insertBefore(pezzi[0], $('vai-luogo'));
+      $('pannello').insertBefore(pezzi[1], $('vai-luogo'));
+      $('vicino-a-me').insertAdjacentElement('afterend', pezzi[2]);
+    }
+  }
+  sistemaRicerca();
+  if (TELEFONO.addEventListener) TELEFONO.addEventListener('change', sistemaRicerca);
+  else if (TELEFONO.addListener) TELEFONO.addListener(sistemaRicerca);
 
   /* ---------- Lingua dell'app ---------- */
   var paesiConSiti = [];

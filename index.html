@@ -6,8 +6,31 @@
 <title>Atlante Archeologico</title>
 <meta name="description" content="Mappa interattiva dei siti archeologici del mondo, dalla preistoria a oggi, in 3D o piana.">
 <link rel="icon" type="image/svg+xml" href="icona.svg">
+<!-- Per installarlo sul telefono come un'app, con icona e nome propri -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-180.png">
+<meta name="theme-color" content="#0a1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Archeologia">
+<!-- Il riquadro che compare quando il link viene mandato su WhatsApp, Telegram, per mail o sui social -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Atlante Archeologico">
+<meta property="og:title" content="Atlante Archeologico">
+<meta property="og:description" content="Una mappa del mondo con oltre 50.000 siti archeologici, templi e castelli, su un globo 3D. In italiano, inglese, spagnolo e francese.">
+<meta property="og:url" content="https://stefanokohtao.github.io/atlante-archeologico/">
+<meta property="og:image" content="https://stefanokohtao.github.io/atlante-archeologico/anteprima.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La scritta Atlante Archeologico accanto a un globo su cui i siti archeologici brillano come luci dorate">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=78">
+<link rel="stylesheet" href="stile.css?v=79">
 </head>
 <body>
 <div id="app">
@@ -119,8 +142,12 @@
   </aside>
 
   <main>
-    <button id="apri-pannello" type="button" aria-label="Apri o chiudi ricerca e filtri">☰ Filtri</button>
+    <!-- Sul telefono qui stanno sempre in vista il bottone dei filtri e la casella di ricerca (app.js la sposta dal pannello). -->
+    <div id="barra-telefono">
+      <button id="apri-pannello" type="button" aria-label="Apri o chiudi ricerca e filtri">☰ Filtri</button>
+    </div>
     <div id="comandi">
+      <button id="apri-comandi" type="button" aria-expanded="false" aria-controls="comandi" title="Mostra o nasconde i comandi della mappa">Mappa ▾</button>
       <div class="gruppo" role="group" aria-label="Forma della mappa">
         <button id="vista-globo" type="button" aria-pressed="true">Globo 3D</button>
         <button id="vista-piana" type="button" aria-pressed="false">Mappa piana</button>
@@ -159,9 +186,9 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="musica.js?v=78"></script>
-<script src="lingue.js?v=78"></script>
-<script src="logica.js?v=78"></script>
-<script src="app.js?v=78"></script>
+<script src="musica.js?v=79"></script>
+<script src="lingue.js?v=79"></script>
+<script src="logica.js?v=79"></script>
+<script src="app.js?v=79"></script>
 </body>
 </html>
