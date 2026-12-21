@@ -297,7 +297,8 @@
     mappa.on('click', function (e) {
       var trovati = mappa.queryRenderedFeatures(
         [[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]], { layers: ['curati', 'mondo', 'mondo2', 'zona'] });
-      if (!trovati.length) return;
+      if (!trovati.length) { mostraStrada(e); return; }
+      if (fumettoStrada) fumettoStrada.remove();
       var f = trovati[0];
       if (f.layer.id === 'zona') {
         var m = zonaPerId[f.properties.id];
@@ -541,6 +542,97 @@
       mappa.setLayerZoomRange('mondo2', densitaAccesa ? Math.max(5, ZOOM_TUTTI) : ZOOM_TUTTI, 24);
       aggiornaDensita();
     });
+  }
+
+  /* ----- strade romane: Itiner-e (de Soto, Pažout, Brughmans et al. 2025, CC BY 4.0), preparate da strumenti/strade_romane.py.
+     Il file (circa 1 MB compresso) si scarica solo la prima volta che si accende il livello. ----- */
+  var stradeAccese = false, stradeCaricate = null;
+  var STRATI_STRADE = ['strade-bordo', 'strade', 'strade-ipotetiche'];
+  var CERTEZZE = ['Tracciato certo', 'Tracciato ricostruito dagli studiosi', 'Tracciato ipotetico'];
+  /* Nel file ogni linea è scritta come numeri interi: il primo punto, poi solo gli spostamenti (vedi strade_romane.py). */
+  function stradeInGeojson(d) {
+    var sc = d.scala || 10000;
+    return { type: 'FeatureCollection', features: (d.strade || []).map(function (s) {
+      var linee = s.slice(4).map(function (cod) {
+        var x = 0, y = 0, punti = [];
+        for (var i = 0; i + 1 < cod.length; i += 2) { x += cod[i]; y += cod[i + 1]; punti.push([x / sc, y / sc]); }
+        return punti;
+      });
+      return { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: linee },
+        properties: { t: s[0], c: s[1], n: s[2] >= 0 ? d.nomi[s[2]] : '', f: s[3] >= 0 ? d.itinerari[s[3]] : '' } };
+    }) };
+  }
+  function preparaStrade(geo) {
+    if (mappa.getSource('strade')) return;
+    mappa.addSource('strade', { type: 'geojson', data: geo, attribution: 'Strade romane: <a href="https://itiner-e.org" target="_blank" rel="noopener">Itiner-e</a> ' +
+      '(de Soto, Pažout, Brughmans et al. 2025, CC BY 4.0)' });
+    /* sopra il satellite e i confini, sotto le scritte dei nomi e i punti dei siti */
+    var sopra = stratiNomi().filter(function (l) { return l.type === 'symbol' && mappa.getLayer(l.id); })[0];
+    var prima = sopra ? sopra.id : 'zona';
+    function largo(piu) {
+      return ['interpolate', ['linear'], ['zoom'],
+        2, ['+', piu, ['case', ['==', ['get', 't'], 2], 1.1, 0.6]], 6, ['+', piu, ['case', ['==', ['get', 't'], 2], 2.2, 1.3]],
+        10, ['+', piu, ['case', ['==', ['get', 't'], 2], 4, 2.6]], 14, ['+', piu, ['case', ['==', ['get', 't'], 2], 6, 4]]];
+    }
+    var giunti = { 'line-join': 'round', 'line-cap': 'round', visibility: 'none' };
+    mappa.addLayer({ id: 'strade-bordo', type: 'line', source: 'strade', layout: giunti,
+      /* bordo scuro: fa risaltare le strade anche sul giallo dei deserti (più leggero sotto i tratteggi delle ipotetiche) */
+      paint: { 'line-color': 'rgb(40, 16, 2)', 'line-opacity': ['case', ['==', ['get', 'c'], 2], 0.45, 0.85], 'line-width': largo(2) } }, prima);
+    mappa.addLayer({ id: 'strade', type: 'line', source: 'strade', filter: ['!=', ['get', 'c'], 2], layout: giunti,
+      paint: { 'line-color': ['case', ['==', ['get', 't'], 2], '#ffc166', '#f0a85a'], 'line-width': largo(0) } }, prima);
+    /* i tracciati ipotetici sono tratteggiati */
+    mappa.addLayer({ id: 'strade-ipotetiche', type: 'line', source: 'strade', filter: ['==', ['get', 'c'], 2],
+      layout: { 'line-join': 'round', visibility: 'none' },
+      paint: { 'line-color': '#ffb35c', 'line-width': largo(0.6), 'line-dasharray': [1.6, 1.2] } }, prima);
+    STRATI_STRADE.forEach(function (id) {
+      mappa.on('mouseenter', id, function () { mappa.getCanvas().style.cursor = 'pointer'; });
+      mappa.on('mouseleave', id, function () { mappa.getCanvas().style.cursor = ''; });
+    });
+  }
+  function impostaStrade(si) {
+    stradeAccese = !!si;
+    var b = $('strade');
+    b.setAttribute('aria-pressed', String(stradeAccese));
+    if (!mappa) return;
+    if (stradeAccese && !stradeCaricate) {
+      b.setAttribute('aria-busy', 'true');
+      stradeCaricate = leggi('dati/strade_romane.json').then(stradeInGeojson);
+      stradeCaricate.catch(function () {
+        stradeCaricate = null; stradeAccese = false;
+        b.removeAttribute('aria-busy');
+        b.setAttribute('aria-pressed', 'false');
+        b.title = tr('Non riesco a scaricare le strade romane: controlla la rete e riprova.');
+      });
+    }
+    if (!stradeCaricate) return;
+    stradeCaricate.then(function (geo) {
+      quandoPronta(function () {
+        b.removeAttribute('aria-busy');
+        preparaStrade(geo);
+        STRATI_STRADE.forEach(function (id) { mappa.setLayoutProperty(id, 'visibility', stradeAccese ? 'visible' : 'none'); });
+        if (!stradeAccese && fumettoStrada) fumettoStrada.remove();
+      });
+    }).catch(function () {});
+  }
+  /* Toccando una strada (dove non c'è un sito): nome del percorso, tipo, quanto è sicuro il tracciato, nomi e fonti antiche. */
+  var fumettoStrada = null;
+  function mostraStrada(e) {
+    if (!stradeAccese || !mappa.getLayer('strade')) return;
+    var q = mappa.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['strade', 'strade-ipotetiche'] });
+    if (!q.length) { if (fumettoStrada) fumettoStrada.remove(); return; }
+    var p = q[0].properties, box = document.createElement('div');
+    box.className = 'cartolina strada-romana';
+    var testo = document.createElement('div');
+    testo.className = 'cartolina-testo';
+    function riga(tag, contenuto) { var el = document.createElement(tag); el.textContent = contenuto; testo.appendChild(el); }
+    riga('strong', p.n || tr('Strada romana'));
+    riga('span', tr(+p.t === 2 ? 'Strada principale' : 'Strada secondaria') + ' · ' + tr(CERTEZZE[+p.c] || CERTEZZE[1]));
+    if (p.f) riga('span', tr('Nomi e fonti: {elenco}', { elenco: p.f }));
+    riga('em', tr('Fonte: Itiner-e (CC BY 4.0)'));
+    box.appendChild(testo);
+    /* si chiude con la ×, toccando la mappa fuori dalle strade o aprendo un sito (vedi il clic sulla mappa) */
+    if (!fumettoStrada) fumettoStrada = new maplibregl.Popup({ closeButton: true, closeOnClick: false, offset: 8, className: 'fumetto fumetto-strada', maxWidth: '260px' });
+    fumettoStrada.setLngLat(e.lngLat).setDOMContent(box).addTo(mappa);
   }
 
   /* ----- cosa dicono gli studiosi: archivi scientifici e registri ufficiali, messi a confronto con i nostri dati ----- */
@@ -2038,6 +2130,7 @@
   $('solo-unesco').addEventListener('change', aggiorna);
   $('solo-studiosi').addEventListener('change', aggiorna);
   $('densita').addEventListener('click', function () { impostaDensita(!densitaAccesa); });
+  $('strade').addEventListener('click', function () { impostaStrade(!stradeAccese); });
   $('solo-italiano').addEventListener('change', aggiorna);
   $('mondo').addEventListener('change', caricaZona);
   $('vista-globo').addEventListener('click', function () { impostaVista(true); });
@@ -2237,6 +2330,7 @@
   function cambiaLingua(codice) {
     L.imposta(codice);
     try { localStorage.setItem('atlante-lingua', L.attuale()); } catch (e) {}
+    if (fumettoStrada) fumettoStrada.remove();   // il fumetto aperto di una strada è scritto nella lingua di prima
     applicaLingua();
   }
 
