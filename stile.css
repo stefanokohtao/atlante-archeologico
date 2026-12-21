@@ -644,3 +644,20 @@ select { border-color: var(--bronzo) !important; }
 .fumetto.fumetto-strada, .fumetto-strada .maplibregl-popup-content { pointer-events: auto; }
 .fumetto-strada .maplibregl-popup-close-button { font-size: 18px; width: 26px; height: 26px; color: var(--tenue); }
 
+/* ---------- Reperti trovati nel sito e museo dove sono oggi (Wikidata) ---------- */
+.reperti-musei { margin-top: 18px; }
+/* la nota sotto il titolo non è un testo da capolettera */
+#scheda .reperti-musei p::first-letter { float: none; font: inherit; color: inherit; padding: 0; }
+.reperti-musei .reperti { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; gap: 8px; }
+.reperti-musei li { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; padding: 8px; border: 1px solid var(--riga);
+  border-radius: 10px; background: var(--carta-2); }
+.reperti-musei li.con-foto { grid-template-columns: 72px 1fr; }
+.reperti-musei li[hidden] { display: none; }
+.foto-reperto img { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 7px; background: var(--riga); }
+.testo-reperto { display: grid; gap: 2px; min-width: 0; }
+.nome-reperto { font: 700 14.5px/1.25 "Iowan Old Style", Palatino, Georgia, serif; color: var(--inchiostro); text-decoration: none; overflow-wrap: anywhere; }
+.nome-reperto:hover, .nome-reperto:focus-visible { color: var(--accento); text-decoration: underline; }
+.descr-reperto { font-size: 12.5px; color: var(--tenue); overflow-wrap: anywhere; }
+.museo-reperto { font-size: 12.5px; font-weight: 600; color: var(--accento); }
+.data-reperto { font-size: 12px; color: var(--tenue); }
+

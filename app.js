@@ -544,6 +544,107 @@
     });
   }
 
+  /* ----- reperti trovati nel sito e museo dove sono oggi: Wikidata (CC0), preparati da strumenti/reperti.py.
+     I reperti sono divisi in 64 file: la scheda scarica solo quello del suo sito (stesso conto di numero_file in reperti.py). ----- */
+  var FILE_REPERTI = 64, REPERTI_SUBITO = 6, fileReperti = {};
+  function leggiReperti(id) {
+    var h = 0;
+    for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
+    var n = h % FILE_REPERTI, nome = 'dati/reperti/' + (n < 10 ? '0' : '') + n + '.json';
+    if (!fileReperti[nome]) fileReperti[nome] = leggi(nome).catch(function () { delete fileReperti[nome]; return null; });
+    return fileReperti[nome];
+  }
+  /* il testo nella lingua dell'app; se manca, in inglese, in italiano o in quella che c'è */
+  function nellaLingua(o) {
+    if (!o) return '';
+    var l = L.attuale();
+    return o[l] || o.en || o.it || o.mul || o.es || o.fr || '';
+  }
+  function romano(n) {
+    var r = '', v = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+    v.forEach(function (x) { while (n >= x[0]) { r += x[1]; n -= x[0]; } });
+    return r;
+  }
+  /* [anno, precisione di Wikidata]: 9 = anno, 8 = decennio, 7 = secolo, 6 = millennio */
+  function dataReperto(a) {
+    if (!a) return '';
+    var anno = a[0], pr = a[1], era = anno < 0 ? ' a.C.' : ' d.C.';
+    if (pr >= 9) return annoBello(anno);
+    if (pr === 8) return L.data('circa ' + A.formattaAnno(anno));
+    if (pr === 7) return L.data(romano(Math.max(1, Math.ceil(Math.abs(anno) / 100))) + ' secolo' + era);
+    return L.data(romano(Math.max(1, Math.ceil(Math.abs(anno) / 1000))) + ' millennio' + era);
+  }
+  function fotoReperto(percorso, larghezza) {
+    var nome = percorso.split('/').slice(2).join('/');
+    return 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + percorso.split('/').slice(0, 2).join('/') + '/' +
+      encodeURIComponent(nome) + '/' + larghezza + 'px-' + encodeURIComponent(nome);
+  }
+  function repertiMusei(s) {
+    var box = $('scheda-corpo').querySelector('.reperti-musei');
+    if (!box) return;
+    leggiReperti(s.id).then(function (d) {
+      var x = d && d.siti && d.siti[s.id];
+      if (!x || !x.reperti || !x.reperti.length || !box.isConnected || $('scheda').getAttribute('data-sito') !== s.id) return;
+      var musei = d.musei || {}, l = L.attuale();
+      function el(tag, classe, testo) {
+        var e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (testo) e.textContent = testo;
+        return e;
+      }
+      box.appendChild(el('h3', '', tr(x.reperti.length > 1 ? 'Reperti trovati qui' : 'Reperto trovato qui')));
+      box.appendChild(el('p', 'nota', tr('Oggetti trovati in questo sito e museo o collezione che li conserva oggi.')));
+      var ul = el('ul', 'reperti');
+      x.reperti.forEach(function (r, i) {
+        var li = el('li'), nome = nellaLingua(r.n), w = r.w && (r.w[l] ? [l, r.w[l]] : r.w.en ? ['en', r.w.en] : null);
+        var link = w ? 'https://' + w[0] + '.wikipedia.org/wiki/' + encodeURIComponent(w[1].replace(/ /g, '_')) : 'https://www.wikidata.org/wiki/' + r.q;
+        if (i >= REPERTI_SUBITO) li.hidden = true;
+        if (r.f) {
+          var a = el('a', 'foto-reperto');
+          a.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(r.f.split('/').slice(2).join('/'));
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.title = tr('Foto su Wikimedia Commons, con autore e licenza');
+          var img = el('img');
+          img.loading = 'lazy';
+          img.alt = '';
+          img.src = fotoReperto(r.f, 250);
+          img.addEventListener('error', function () { a.remove(); li.classList.remove('con-foto'); });
+          a.appendChild(img);
+          li.appendChild(a);
+          li.classList.add('con-foto');
+        }
+        var testo = el('div', 'testo-reperto'), titolo = el('a', 'nome-reperto', nome + (r.x > 1 ? ' (' + tr('{n} esemplari', { n: L.numero(r.x) }) + ')' : ''));
+        titolo.href = link;
+        titolo.target = '_blank';
+        titolo.rel = 'noopener noreferrer';
+        titolo.title = tr(w ? 'Leggi su Wikipedia' : 'Scheda su Wikidata');
+        testo.appendChild(titolo);
+        var descr = nellaLingua(r.d);
+        if (descr && semplice(descr) !== semplice(nome)) testo.appendChild(el('span', 'descr-reperto', descr));
+        var m = musei[r.m] || {}, citta = nellaLingua(m.c), quando = dataReperto(r.a);
+        var dove = el('span', 'museo-reperto', '🏛 ' + nellaLingua(m.n) + (citta && nellaLingua(m.n).indexOf(citta) === -1 ? ', ' + citta : ''));
+        testo.appendChild(dove);
+        if (quando) testo.appendChild(el('small', 'data-reperto', quando));
+        li.appendChild(testo);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (x.reperti.length > REPERTI_SUBITO) {
+        var tutti = el('button', 'bottone-piccolo', tr('Mostra tutti ({n})', { n: L.numero(x.reperti.length) }));
+        tutti.type = 'button';
+        tutti.addEventListener('click', function () {
+          [].forEach.call(ul.children, function (li) { li.hidden = false; });
+          tutti.remove();
+        });
+        box.appendChild(tutti);
+      }
+      box.appendChild(el('p', 'fonte', (x.tutti > x.reperti.length ? tr('Wikidata conosce {n} reperti di questo sito: qui ci sono i {m} più documentati.', { n: L.numero(x.tutti), m: L.numero(x.reperti.length) }) + ' ' : '') +
+        tr('Fonte: Wikidata (CC0); foto da Wikimedia Commons.')));
+      box.hidden = false;
+    });
+  }
+
   /* ----- strade romane: Itiner-e (de Soto, Pažout, Brughmans et al. 2025, CC BY 4.0), preparate da strumenti/strade_romane.py.
      Il file (circa 1 MB compresso) si scarica solo la prima volta che si accende il livello. ----- */
   var stradeAccese = false, stradeCaricate = null;
@@ -1224,6 +1325,7 @@
         blocco(tr('La scoperta e gli scavi'), d.scoperta, straniera) + blocco(tr('Reperti e monumenti'), d.reperti, straniera) +
         (d.altro || []).map(function (a) { return blocco(A.sicuro(a[0]), a[1], straniera, straniera); }).join('');
     }
+    html += '<section class="reperti-musei" hidden></section>';   // riempita da repertiMusei(s) quando arriva il file
     html += sezioneAntichi(s) + sezioneStudiosi(s);
     html += '<section class="vicini"><h3>' + A.sicuro(tr('Siti vicini')) + '</h3><ul>' + A.vicini(siti, s, 6).map(function (v) {
         return '<li><button type="button" data-vicino="' + A.sicuro(v.sito.id) + '"><i style="background:' +
@@ -1235,6 +1337,7 @@
     $('scheda-corpo').innerHTML = html;
     descrizioneStudiosi(s);
     nomiAntichi(s);
+    repertiMusei(s);
     $('scheda').setAttribute('data-sito', s.id);
     mostraScheda();
     $('dall-alto').addEventListener('click', function () { if (mappa) voloRavvicinato(s); });
