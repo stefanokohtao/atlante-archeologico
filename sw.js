@@ -2,12 +2,13 @@
    - I file dell'Atlante: con la rete si prende sempre la versione fresca (e se ne mette da parte una copia); senza rete si usa la copia.
    - Lo sfondo della mappa: i pezzi di mappa già guardati restano da parte (fino a MAX_MAPPA), così senza rete si rivedono le zone già viste.
    - Le foto: quelle salvate dal bottone «Salva per l'uso senza rete» (le mette da parte la pagina) si rivedono senza rete. */
-var NOME = 'atlante-1', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
+var NOME = 'atlante-2', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
 var BASE = ['./', 'index.html', 'stile.css', 'app.js', 'logica.js', 'lingue.js', 'musica.js', 'icona.svg',
   'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png', 'icona-maskable-512.png',
-  'lib/maplibre-gl.js', 'lib/mapbox-gl-rtl-text.js', 'lib/maplibre-gl.css', 'lib/caratteri/Cinzel.ttf',
+  'lib/maplibre-gl.js', 'lib/scritture.js', 'lib/maplibre-gl.css', 'lib/caratteri/Cinzel.ttf',
   'lib/decori/trama-cocci.svg', 'lib/decori/scavo.svg', 'lib/decori/finale.svg', 'lib/decori/rosa-venti.svg', 'lib/decori/mappa-tesoro.svg',
-  'dati/mondo_indice.json', 'dati/nomi_tr.json', 'dati/link.json', 'dati/link_unesco.json', 'dati/bandiere.json', 'dati/esperti.json', 'dati/esperti_testi.json', 'dati/antichi.json',
+  'dati/indice.json', 'dati/nomi/en.json', 'dati/nomi/es.json', 'dati/nomi/fr.json', 'dati/nomi/ca.json', 'dati/nomi/inglese.json',
+  'dati/bandiere.json', 'dati/extra/base.json', 'dati/extra/quali.json',
   'dati/siti_1.json', 'dati/siti_2.json', 'dati/siti_3.json'];
 var CASE_MAPPA = { 'tiles.maps.eox.at': 1, 'tile.openstreetmap.org': 1, 'tiles.openfreemap.org': 1, 'server.arcgisonline.com': 1, 's3.amazonaws.com': 1 };
 var CASE_FOTO = { 'upload.wikimedia.org': 1, 'thumb.wikimedia.org': 1 };
@@ -44,8 +45,19 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (nomi) {
     return Promise.all(nomi.filter(function (n) { return /^atlante-/.test(n) && n !== NOME && n !== MAPPA && n !== FOTO; })
       .map(function (n) { return caches.delete(n); }));
-  }).then(sfoltisci).then(function () { return self.clients.claim(); }));
+  }).then(togliVecchi).then(sfoltisci).then(function () { return self.clients.claim(); }));
 });
+
+/* I file completi dei dati che l'app non usa più (dall'avvio leggero del 23/12/2026): la copia resta la stessa,
+   per non perdere le schede salvate, ma questi file vecchi e pesanti si tolgono dal telefono. */
+var VECCHI = /\/dati\/(mondo_indice|nomi_tr|esperti|esperti_testi|link|link_unesco|antichi)\.json$/;
+function togliVecchi() {
+  return caches.open(NOME).then(function (c) {
+    return c.keys().then(function (chiavi) {
+      return Promise.all(chiavi.filter(function (k) { return VECCHI.test(new URL(k.url).pathname); }).map(function (k) { return c.delete(k); }));
+    });
+  }).catch(function () {});
+}
 
 /* Tiene la copia della mappa sotto il tetto: toglie i pezzi messi da parte per primi. */
 function sfoltisci() {
@@ -60,6 +72,8 @@ self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET') return;
   var u = new URL(r.url);
+  /* le pagine semplici dei siti (luoghi/, per i motori di ricerca) non sono l'app: niente copie e niente ripiego su index.html */
+  if (u.origin === self.location.origin && /\/luoghi\//.test(u.pathname)) return;
   if (u.origin === self.location.origin) {
     var dallaCopia = function () {
       return caches.match(senzaDomanda(r.url)).then(function (salvata) {

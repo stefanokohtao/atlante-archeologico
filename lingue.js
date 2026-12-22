@@ -325,6 +325,35 @@ var Lingue = (function () {
     ['Nomi e confini', 'Names and borders', 'Nombres y fronteras', 'Noms et frontières', 'Noms i fronteres'],
     ['Mostra o nasconde nomi di città e paesi, confini, fiumi, laghi e monti sulla mappa', 'Shows or hides names of cities and villages, borders, rivers, lakes and mountains on the map', 'Muestra u oculta nombres de ciudades y pueblos, fronteras, ríos, lagos y montañas en el mapa', 'Affiche ou masque les noms de villes et villages, frontières, rivières, lacs et montagnes sur la carte', 'Mostra o amaga noms de ciutats i pobles, fronteres, rius, llacs i muntanyes al mapa'],
     ['Condividi', 'Share', 'Compartir', 'Partager', 'Comparteix'],
+    ['Segnala un errore', 'Report a mistake', 'Señalar un error', 'Signaler une erreur', 'Informa d\'un error'],
+    ['Imperi e regni', 'Empires and kingdoms', 'Imperios y reinos', 'Empires et royaumes', 'Imperis i regnes'],
+    ['Imperi, regni e popoli del passato (3400 a.C. – 1900) secondo Cliopatria: scegli l\'anno e tocca un territorio per saperne di più', 'Empires, kingdoms and peoples of the past (3400 BC – 1900) according to Cliopatria: choose the year and tap a territory to learn more', 'Imperios, reinos y pueblos del pasado (3400 a. C. – 1900) según Cliopatria: elige el año y toca un territorio para saber más', 'Empires, royaumes et peuples du passé (3400 av. J.-C. – 1900) d\'après Cliopatria : choisissez l\'année et touchez un territoire pour en savoir plus', 'Imperis, regnes i pobles del passat (3400 aC – 1900) segons Cliopatria: tria l\'any i toca un territori per saber-ne més'],
+    ['Anno dei confini', 'Year of the borders', 'Año de las fronteras', 'Année des frontières', 'Any de les fronteres'],
+    ['Tutti i siti, paese per paese', 'All sites, country by country', 'Todos los sitios, país por país', 'Tous les sites, pays par pays', 'Tots els jaciments, país per país'],
+    ['Una pagina semplice per ogni sito con un testo, divisa per paese', 'A simple page for each site with a text, sorted by country', 'Una página sencilla para cada sitio con texto, ordenada por país', 'Une page simple pour chaque site avec un texte, classée par pays', 'Una pàgina senzilla per a cada jaciment amb text, ordenada per país'],
+    ['Confini nell\'anno', 'Borders in', 'Fronteras en', 'Frontières en', 'Fronteres l\'any'],
+    ['Indietro di 10 anni', 'Back 10 years', '10 años atrás', '10 ans en arrière', '10 anys enrere'],
+    ['Avanti di 10 anni', 'Forward 10 years', '10 años adelante', '10 ans en avant', '10 anys endavant'],
+    ['{n} stati e popoli in quest\'anno', '{n} states and peoples in this year', '{n} estados y pueblos en este año', '{n} États et peuples cette année-là', '{n} estats i pobles en aquest any'],
+    ['Per quest\'anno l\'archivio non ha confini.', 'The database has no borders for this year.', 'Para este año el archivo no tiene fronteras.', 'Pour cette année, la base n\'a pas de frontières.', 'Per a aquest any l\'arxiu no té fronteres.'],
+    ['Non riesco a scaricare i confini: controlla la rete e riprova.', 'I can\'t download the borders: check your connection and try again.', 'No consigo descargar las fronteras: comprueba la conexión y vuelve a intentarlo.', 'Impossible de télécharger les frontières : vérifiez la connexion et réessayez.', 'No puc baixar les fronteres: comprova la connexió i torna-ho a provar.'],
+    ['Nome nell\'archivio: {nome}', 'Name in the database: {nome}', 'Nombre en el archivo: {nome}', 'Nom dans la base : {nome}', 'Nom a l\'arxiu: {nome}'],
+    ['Nell\'archivio dal {da} al {a}', 'In the database from {da} to {a}', 'En el archivo desde {da} hasta {a}', 'Dans la base de {da} à {a}', 'A l\'arxiu des de {da} fins a {a}'],
+    ['Questi confini: dal {da} al {a}', 'These borders: from {da} to {a}', 'Estas fronteras: desde {da} hasta {a}', 'Ces frontières : de {da} à {a}', 'Aquestes fronteres: des de {da} fins a {a}'],
+    ['Confini approssimati, una delle ricostruzioni possibili. Fonte: Cliopatria (Seshat, CC BY 4.0)', 'Approximate borders, one of the possible reconstructions. Source: Cliopatria (Seshat, CC BY 4.0)', 'Fronteras aproximadas, una de las reconstrucciones posibles. Fuente: Cliopatria (Seshat, CC BY 4.0)', 'Frontières approximatives, une des reconstitutions possibles. Source : Cliopatria (Seshat, CC BY 4.0)', 'Fronteres aproximades, una de les reconstruccions possibles. Font: Cliopatria (Seshat, CC BY 4.0)'],
+    ['Imperi e regni: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), disegno semplificato', 'Empires and kingdoms: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), simplified drawing', 'Imperios y reinos: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), dibujo simplificado', 'Empires et royaumes : {fonte} (Seshat ; Bennett et al. 2025, CC BY 4.0), tracé simplifié', 'Imperis i regnes: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), dibuix simplificat'],
+    ['Si apre GitHub: serve un account gratuito e la segnalazione sarà pubblica. Grazie!', 'Opens GitHub: you need a free account and the report will be public. Thank you!', 'Se abre GitHub: hace falta una cuenta gratuita y el aviso será público. ¡Gracias!', 'Ouvre GitHub : il faut un compte gratuit et le signalement sera public. Merci !', 'S\'obre GitHub: cal un compte gratuït i l\'avís serà públic. Gràcies!'],
+    ['Errore nella scheda: {nome}', 'Mistake in the page: {nome}', 'Error en la ficha: {nome}', 'Erreur dans la fiche : {nome}', 'Error a la fitxa: {nome}'],
+    ['Luogo: {nome}', 'Place: {nome}', 'Lugar: {nome}', 'Lieu : {nome}', 'Lloc: {nome}'],
+    ['Che cosa è sbagliato? (nome, posizione, data, tipo, testo, foto…)', 'What is wrong? (name, position, date, type, text, photo…)', '¿Qué está mal? (nombre, posición, fecha, tipo, texto, foto…)', 'Qu\'est-ce qui est faux ? (nom, position, date, type, texte, photo…)', 'Què és incorrecte? (nom, posició, data, tipus, text, foto…)'],
+    ['Qual è il dato giusto, e dove lo hai letto? (se lo sai)', 'What is the right information, and where did you read it? (if you know)', '¿Cuál es el dato correcto y dónde lo has leído? (si lo sabes)', 'Quelle est la bonne information, et où l\'avez-vous lue ? (si vous le savez)', 'Quina és la dada correcta i on l\'has llegida? (si ho saps)'],
+    ['Posizione approssimata: gli archivi segnano {n} luoghi in questo stesso punto, che indica solo la zona.', 'Approximate position: the databases put {n} places on this very spot, which only shows the area.', 'Posición aproximada: los archivos sitúan {n} lugares en este mismo punto, que solo indica la zona.', 'Position approximative : les bases de données placent {n} lieux sur ce même point, qui n\'indique que la zone.', 'Posició aproximada: els arxius situen {n} llocs en aquest mateix punt, que només indica la zona.'],
+    ['Posizione approssimata: gli archivi danno le coordinate solo a grandi linee (circa {km} km).', 'Approximate position: the databases give the coordinates only roughly (about {km} km).', 'Posición aproximada: los archivos dan las coordenadas solo a grandes rasgos (aprox. {km} km).', 'Position approximative : les bases de données ne donnent les coordonnées qu\'à peu près (environ {km} km).', 'Posició aproximada: els arxius només donen les coordenades a grans trets (aproximadament {km} km).'],
+    ['Non riesco a scaricare i dati degli studiosi per questo sito: controlla la rete e riapri la scheda.', 'I can\'t download the scholars\' data for this site: check your connection and open the page again.', 'No consigo descargar los datos de los especialistas sobre este sitio: comprueba la conexión y vuelve a abrir la ficha.', 'Impossible de télécharger les données des spécialistes pour ce site : vérifiez la connexion et rouvrez la fiche.', 'No puc baixar les dades dels especialistes d\'aquest jaciment: comprova la connexió i torna a obrir la fitxa.'],
+    ['Non riesco a scaricare l\'elenco dei siti degli studiosi: controlla la rete e riprova.', 'I can\'t download the list of sites in the scholars\' archives: check your connection and try again.', 'No consigo descargar la lista de sitios de los especialistas: comprueba la conexión y vuelve a intentarlo.', 'Impossible de télécharger la liste des sites des spécialistes : vérifiez la connexion et réessayez.', 'No puc baixar la llista de jaciments dels especialistes: comprova la connexió i torna-ho a provar.'],
+    ['Luogo del mondo antico registrato da Pleiades, l\'archivio dei luoghi antichi curato da università e studiosi. Che cosa ne sappiamo è qui sotto, in «Cosa dicono gli studiosi».', 'A place of the ancient world recorded by Pleiades, the gazetteer of ancient places run by universities and scholars. What we know about it is below, under “What scholars say”.', 'Lugar del mundo antiguo registrado por Pleiades, el archivo de lugares antiguos mantenido por universidades y estudiosos. Lo que sabemos está aquí abajo, en «Qué dicen los especialistas».', 'Lieu du monde antique enregistré par Pleiades, le répertoire des lieux antiques tenu par des universités et des chercheurs. Ce que l\'on en sait est ci-dessous, dans « Ce que disent les chercheurs ».', 'Lloc del món antic registrat per Pleiades, l\'arxiu de llocs antics mantingut per universitats i estudiosos. El que en sabem és aquí sota, a «Què diuen els especialistes».'],
+    ['Scheda breve con i dati di Pleiades (licenza CC BY 3.0).', 'Short page with data from Pleiades (CC BY 3.0 licence).', 'Ficha breve con los datos de Pleiades (licencia CC BY 3.0).', 'Fiche courte avec les données de Pleiades (licence CC BY 3.0).', 'Fitxa breu amb les dades de Pleiades (llicència CC BY 3.0).'],
+    ['Apri su Pleiades', 'Open in Pleiades', 'Abrir en Pleiades', 'Ouvrir dans Pleiades', 'Obre a Pleiades'],
     ['Link copiato', 'Link copied', 'Enlace copiado', 'Lien copié', 'Enllaç copiat'],
     ['Non riesco a copiare il link', 'The link could not be copied', 'No se ha podido copiar el enlace', 'Impossible de copier le lien', 'No puc copiar l\'enllaç'],
     ['Sito ufficiale', 'Official website', 'Sitio oficial', 'Site officiel', 'Lloc web oficial'],
@@ -611,6 +640,18 @@ var Lingue = (function () {
     (dati.nomeInglese || []).forEach(function (id) { soloInglese[id] = 1; });
   }
 
+  /* I nomi tradotti arrivano un file per lingua (dati/nomi/xx.json, preparati da strumenti/prepara_app.py):
+     all'avvio solo quello della lingua scelta, gli altri subito dopo (servono alla ricerca in tutte le lingue). */
+  function caricaLingua(l, dati) {
+    if (!dati || ALTRE.indexOf(l) === -1) return;
+    scaricati[l] = dati.nomi || {};
+    nomiSiti[l] = dati.siti || {};
+  }
+  function caricaInglese(lista) {
+    soloInglese = {};
+    (lista || []).forEach(function (id) { soloInglese[id] = 1; });
+  }
+
   function unNome(parola) {
     var k = parola.toLowerCase();
     var r = N[attuale][k] || scaricati[attuale][k];
@@ -775,7 +816,7 @@ var Lingue = (function () {
   return {
     CODICI: CODICI, NOMI_LINGUE: NOMI_LINGUE, imposta: imposta, attuale: function () { return attuale; },
     locale: function () { return LOCALI[attuale]; },
-    t: t, nome: nome, nomeSito: nomeSito, preposizioni: preposizioni, nomiSitoOvunque: nomiSitoOvunque, linguaNomeSito: linguaNomeSito, data: data, numero: numero, carica: carica,
+    t: t, nome: nome, nomeSito: nomeSito, preposizioni: preposizioni, nomiSitoOvunque: nomiSitoOvunque, linguaNomeSito: linguaNomeSito, data: data, numero: numero, carica: carica, caricaLingua: caricaLingua, caricaInglese: caricaInglese, ALTRE: ALTRE,
     voci: function () { return VOCI; },
     tabelle: function () { return { VOCI: VOCI, NOMI: NOMI, FRASI_DATA: FRASI_DATA }; }   // per le prove
   };

@@ -1,0 +1,58 @@
+# Licenze dell'Atlante Archeologico
+
+Le fonti usate dall'Atlante, la loro licenza e cosa la licenza chiede in cambio. Le licenze sono quelle lette sulle
+pagine ufficiali delle fonti e scritte anche nei programmi di `strumenti/`, che preparano i dati.
+Ogni fonte nuova si aggiunge qui (comandamento 7 del metodo degli atlanti).
+La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlante si vende (`FASE-FINALE.md` del metodo):
+«da chiedere» vuol dire che la licenza o le condizioni del servizio non lo dicono chiaramente. La controlla `prove/prova_licenze.py`.
+
+## Programmi e caratteri inclusi
+
+| Che cosa | Licenza | Obbligo | Uso commerciale |
+|---|---|---|---|
+| MapLibre GL JS (`lib/maplibre-gl.*`) | BSD-3-Clause | testo in `lib/LICENZA-maplibre.txt` | sì |
+| mapbox-gl-rtl-text (`lib/mapbox-gl-rtl-text.js`) | BSD-2-Clause | testo in `lib/LICENZA-rtl-text.txt` | sì |
+| maplibre-gl-complex-text di Oliver Wipfli (dentro `lib/scritture.js`, insieme a mapbox-gl-rtl-text) | MIT | testo in `lib/LICENZA-complex-text.txt` | sì |
+| Caratteri Noto Sans (Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam, Myanmar, Khmer): glifi composti `lib/glifi/*.pbf` da wipfli/pgf-glyph-ranges, NotoSansMultiscript-Regular-v1 | SIL OFL 1.1 | testo in `lib/glifi/LICENZA-Noto.txt` | sì |
+| Cinzel (`lib/caratteri/Cinzel.ttf`) | SIL OFL 1.1 | testo in `lib/caratteri/LICENZA-Cinzel.txt` | sì |
+| Bandierine (`lib/bandiere/`, flag-icons) | MIT | testo in `lib/bandiere/LICENZA-flag-icons.txt` | sì |
+
+## Mappa
+
+| Che cosa | Licenza | Obbligo | Uso commerciale |
+|---|---|---|---|
+| OpenStreetMap via OpenFreeMap (nomi, confini di oggi, fiumi) | ODbL | citare OpenStreetMap sulla mappa (fatto) | sì |
+| Nominatim (ricerca dei luoghi, servizio di OpenStreetMap) | ODbL; regole d'uso del servizio: poche richieste, niente uso intenso | citare OpenStreetMap (fatto); per un'app venduta serve un servizio proprio o a pagamento | da chiedere |
+| Sentinel-2 cloudless 2016–2017 (EOX) | dati CC BY 4.0; il servizio di tessere di EOX ha condizioni proprie | citare sulla mappa (fatto) | da chiedere |
+| Immagini ravvicinate Esri, Maxar, Earthstar Geographics | condizioni d'uso Esri | citare sulla mappa (fatto); per un uso commerciale Esri chiede un account ArcGIS | da chiedere |
+| Rilievi: Mapzen / AWS Terrain Tiles | fonti aperte varie, elencate da Mapzen | citare sulla mappa (fatto) | sì |
+
+## Dati dei siti
+
+| Che cosa | Licenza | Obbligo | Uso commerciale |
+|---|---|---|---|
+| Wikidata (elenco dei siti, tipi, date, collegamenti, reperti, modelli 3D, nomi tradotti) | CC0 | nessuno; lo citiamo lo stesso | sì |
+| Wikipedia (testi delle schede) | CC BY-SA 4.0 | autore = Wikipedia, link alla pagina in ogni scheda (fatto) | sì |
+| Wikimedia Commons (foto, file 3D) | la licenza di ogni file | autore e licenza sulla pagina del file, raggiungibile da ogni foto (fatto) | sì |
+| Pleiades (luoghi antichi fuori dall'Europa, descrizioni, nomi antichi, periodi) | CC BY 3.0 | citare Pleiades e gli autori: in ogni scheda (fatto) | sì |
+| Digital Atlas of the Roman Empire (posizioni e periodi) | CC BY-SA | citare nella scheda (fatto) | sì |
+| Mérimée, Ministère de la Culture (Francia) | Licence Ouverte 2.0 | citare la fonte (fatto) | sì |
+| Geoportale Nazionale per l'Archeologia, Ministero della Cultura (Italia) | CC BY 4.0 | citare la fonte e il codice della scheda (fatto) | sì |
+| Archivio aperto UNESCO (data.unesco.org) | condizioni del portale | citare la fonte (fatto) | da chiedere |
+| Sketchfab (modelli 3D) | la licenza di ogni modello; 7 su 249 sono «non commerciali» e 166 senza licenza letta (Sketchfab frena le richieste) | autore e licenza accanto al modello (fatto); il visore incorporato segue le regole di Sketchfab | da chiedere |
+| Pausania, trad. W.H.S. Jones (1918), edizione digitale Perseus | testo di pubblico dominio; edizione Perseus CC BY-SA | citare Perseus, link al passo (fatto) | sì |
+| Natural Earth (paesi e continenti per gli strumenti) | pubblico dominio | nessuno | sì |
+
+## Livelli della mappa
+
+| Che cosa | Licenza | Obbligo | Uso commerciale |
+|---|---|---|---|
+| Itiner-e, strade romane (de Soto, Pažout, Brughmans et al. 2025) | CC BY 4.0 | citare gli autori sulla mappa e dire che il disegno è semplificato (fatto) | sì |
+| Cliopatria, confini di imperi e regni (Seshat Global History Databank; Bennett, J. S. et al. 2025, *Scientific Data* 12, 247, doi:10.1038/s41597-025-04516-9), versione v0.2.2 | CC BY 4.0 | citare gli autori, link alla licenza, dire che cosa è cambiato: sulla mappa e nel fumetto di ogni territorio (fatto); le modifiche (disegno semplificato, nomi tradotti con Wikidata) sono scritte in `strumenti/confini_imperi.py` | sì |
+
+## Servizi usati mentre si guarda l'Atlante
+
+| Che cosa | Condizioni | Uso commerciale |
+|---|---|---|
+| MinT, traduttore di Wikimedia (traduzione delle schede) | servizio aperto di Wikimedia; i testi tradotti restano CC BY-SA come gli originali | da chiedere |
+| GitHub (bottone «Segnala un errore») | serve un account GitHub di chi scrive; la segnalazione è pubblica | sì |

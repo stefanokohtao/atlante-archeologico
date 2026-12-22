@@ -31,7 +31,7 @@
 <meta property="og:locale:alternate" content="ca_ES">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=88">
+<link rel="stylesheet" href="stile.css?v=90">
 </head>
 <body>
 <div id="app">
@@ -134,6 +134,7 @@
       <p class="nota legenda-oro"><span class="pallino-oro" aria-hidden="true"></span>Bordo dorato: Patrimonio UNESCO. Punti più grandi: i siti più conosciuti.</p>
       </details>
       <p id="mondo-stato" class="nota" role="status"></p>
+      <p class="nota"><a href="luoghi/" title="Una pagina semplice per ogni sito con un testo, divisa per paese">Tutti i siti, paese per paese</a></p>
     </section>
 
     <section aria-label="Elenco dei siti" class="elenco-box">
@@ -165,6 +166,14 @@
       </div>
       <div class="gruppo">
         <button id="strade" type="button" aria-pressed="false" title="Le strade dell'Impero romano (circa 300 a.C. – 300 d.C.) secondo Itiner-e: tocca una strada per saperne di più">Strade romane</button>
+        <button id="confini" type="button" aria-pressed="false" aria-controls="confini-anno" title="Imperi, regni e popoli del passato (3400 a.C. – 1900) secondo Cliopatria: scegli l'anno e tocca un territorio per saperne di più">Imperi e regni</button>
+      </div>
+      <div id="confini-anno" role="group" aria-label="Anno dei confini" hidden>
+        <button id="confini-meno" type="button" title="Indietro di 10 anni" aria-label="Indietro di 10 anni">‹</button>
+        <label for="confini-cursore">Confini nell'anno <strong id="confini-valore"></strong></label>
+        <input id="confini-cursore" type="range" min="-3400" max="1900" step="1" value="117">
+        <button id="confini-piu" type="button" title="Avanti di 10 anni" aria-label="Avanti di 10 anni">›</button>
+        <small id="confini-stato" aria-live="polite"></small>
       </div>
       <div class="gruppo">
         <button id="musica" type="button" aria-pressed="false" title="Accende o spegne la musica di sottofondo: flauto, arpa, archi e lira antica">♪ Musica</button>
@@ -192,9 +201,9 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="musica.js?v=88"></script>
-<script src="lingue.js?v=88"></script>
-<script src="logica.js?v=88"></script>
-<script src="app.js?v=88"></script>
+<script src="musica.js?v=90"></script>
+<script src="lingue.js?v=90"></script>
+<script src="logica.js?v=90"></script>
+<script src="app.js?v=90"></script>
 </body>
 </html>

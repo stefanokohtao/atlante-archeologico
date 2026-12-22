@@ -5,7 +5,20 @@
   var A = window.Atlante, L = window.Lingue, tr = L.t;
   /* la stessa misura delle regole «Telefono» in stile.css: telefoni (anche girati in orizzontale) e tablet in verticale */
   var TELEFONO = window.matchMedia('(max-width: 900px), (max-height: 500px)');
-  try { L.imposta(localStorage.getItem('atlante-lingua') || 'it'); } catch (e) {}
+  /* un link può scegliere la lingua (…/?lingua=ca#Q123): utile per mandare l'Atlante a chi legge un'altra lingua */
+  var linguaLink = '';
+  try { linguaLink = new URLSearchParams(location.search).get('lingua') || ''; } catch (e) {}
+  if (L.CODICI.indexOf(linguaLink) < 0) linguaLink = '';
+  try { if (linguaLink) localStorage.setItem('atlante-lingua', linguaLink); } catch (e) {}
+  /* poi esce dall'indirizzo: ricaricando resta la lingua scelta dopo, non quella del link */
+  try {
+    if (new URLSearchParams(location.search).has('lingua')) {
+      var senza = new URL(location.href);
+      senza.searchParams.delete('lingua');
+      history.replaceState(history.state, '', senza.pathname + senza.search + senza.hash);
+    }
+  } catch (e) {}
+  try { L.imposta(linguaLink || localStorage.getItem('atlante-lingua') || 'it'); } catch (e) { if (linguaLink) L.imposta(linguaLink); }
   /* Nome di un sito, data e nomi di lingua nella lingua scelta per l'app. */
   /* Il nome di un sito resta sempre quello originale: per i siti descritti in un'altra lingua è il titolo
      della pagina in quella lingua, per gli altri il nome italiano. Non viene mai tradotto. */
@@ -198,7 +211,9 @@
       nomi: tr('Nomi, confini, fiumi e ricerca dei luoghi: © {fonte} (OpenFreeMap, Nominatim)', { fonte: OSM_LINK }),
       rilievo: tr('Rilievi: Mapzen / AWS Terrain Tiles · siti: Wikidata e OpenStreetMap · testi e foto: Wikipedia (CC BY-SA)'),
       strade: tr('Strade romane: {fonte} (de Soto, Pažout, Brughmans et al. 2025, CC BY 4.0)',
-        { fonte: '<a href="https://itiner-e.org" target="_blank" rel="noopener">Itiner-e</a>' })
+        { fonte: '<a href="https://itiner-e.org" target="_blank" rel="noopener">Itiner-e</a>' }),
+      confini: tr('Imperi e regni: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), disegno semplificato',
+        { fonte: '<a href="https://github.com/Seshat-Global-History-Databank/cliopatria" target="_blank" rel="noopener">Cliopatria</a>' })
     };
   }
   var CREDITI = crediti();
@@ -231,12 +246,40 @@
       });
     var tela = mappa.getCanvas && mappa.getCanvas();
     if (tela) tela.setAttribute('aria-label', s['Map.Title']);
+    /* i nomi degli imperi nella lingua nuova: solo se la lingua è cambiata davvero. Questa funzione parte anche a ogni
+       «metadata» di una fonte, e un setData dei confini ne manda uno: senza questo controllo si ridisegnerebbero all'infinito */
+    if (confiniAccesi && linguaConfini && linguaConfini !== L.attuale()) { disegnaConfini(); scriviAnnoConfini(); }
   }
-  /* unisce e ordina da destra a sinistra le lettere arabe ed ebraiche dei nomi originali; si carica solo se servono */
-  try { if (window.maplibregl && maplibregl.getRTLTextPluginStatus() === 'unavailable') maplibregl.setRTLTextPlugin(new URL('lib/mapbox-gl-rtl-text.js', location.href).href, true); } catch (e) {}
+  /* i gruppi di lettere già composti (blocchi indiani e area privata dell'Unicode) vengono da lib/glifi/, in un solo stile Noto */
+  var BLOCCHI_COMPOSTI = [63488, 63232, 62976, 62720, 62464, 62208, 61952, 61696, 61440, 61184, 60928, 60672, 60416, 60160, 59904,
+    59648, 59392, 59136, 58880, 58624, 58368, 58112, 57856, 57600, 3072, 2816, 2560, 2304, 10240, 10752];
+  function glifiComposti(url, tipo) {
+    if (tipo !== 'Glyphs') return undefined;
+    var m = /(\d+)-(\d+)\.pbf$/.exec(url);
+    if (m && BLOCCHI_COMPOSTI.indexOf(+m[1]) >= 0) return { url: new URL('lib/glifi/' + m[1] + '-' + m[2] + '.pbf', location.href).href };
+    return undefined;
+  }
+  /* unisce le lettere dei nomi originali: arabo ed ebraico da destra, scritture indiane, birmano e khmer con i gruppi già composti
+     (lib/scritture.js, composto da strumenti/scritture.py). Non è «pigro» (false): le lettere indiane da sole non lo farebbero partire.
+     Pesa mezzo megabyte: parte quando la mappa ha finito di disegnarsi la prima volta (o dopo 6 secondi), così non rallenta
+     l'apertura; quando arriva, MapLibre ridisegna da solo i nomi già sulla mappa. */
+  var scrittureChieste = false;
+  function caricaScritture() {
+    if (scrittureChieste || !window.maplibregl) return;
+    scrittureChieste = true;
+    /* «requested»: la mappa ha già incontrato nomi arabi o ebraici e aspetta il componente (va dato lo stesso) */
+    var stato = maplibregl.getRTLTextPluginStatus();
+    if (stato !== 'unavailable' && stato !== 'requested') return;
+    try {
+      var attesa = maplibregl.setRTLTextPlugin(new URL('lib/scritture.js', location.href).href, false);
+      if (attesa && attesa.catch) attesa.catch(function () {});
+    } catch (e) {}
+  }
+  setTimeout(caricaScritture, 6000);
   try {
     mappa = new maplibregl.Map({
       container: 'mappa',
+      transformRequest: glifiComposti,
       style: {
         version: 8,
         projection: { type: 'globe' },
@@ -408,8 +451,9 @@
       var trovati = mappa.queryRenderedFeatures(
         [[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]], { layers: ['curati', 'mondo', 'mondo2', 'zona'] });
       if (pila) pila.remove();
-      if (!trovati.length) { mostraStrada(e); return; }
+      if (!trovati.length) { if (!mostraStrada(e)) mostraConfine(e); return; }
       if (fumettoStrada) fumettoStrada.remove();
+      if (fumettoConfine) fumettoConfine.remove();
       var f = trovati[0];
       /* più luoghi nello stesso identico punto (le 235 tombe di Tebe, i siti macedoni segnati al centro del villaggio):
          toccando si apriva solo il primo e gli altri restavano irraggiungibili dalla mappa. Ora si sceglie da un elenco. */
@@ -886,9 +930,9 @@
   function preparaStrade(geo) {
     if (mappa.getSource('strade')) return;
     mappa.addSource('strade', { type: 'geojson', data: geo, attribution: crediti().strade });
-    /* sopra il satellite e i confini, sotto le scritte dei nomi e i punti dei siti */
-    var sopra = stratiNomi().filter(function (l) { return l.type === 'symbol' && mappa.getLayer(l.id); })[0];
-    var prima = sopra ? sopra.id : 'zona';
+    /* sopra il satellite e i confini, sotto le scritte dei nomi e i punti dei siti: le scritte stanno già sopra i punti
+       (preparaStrati), quindi basta mettersi sotto «zona», lo strato più basso dei siti */
+    var prima = mappa.getLayer('zona') ? 'zona' : undefined;
     function largo(piu) {
       return ['interpolate', ['linear'], ['zoom'],
         2, ['+', piu, ['case', ['==', ['get', 't'], 2], 1.1, 0.6]], 6, ['+', piu, ['case', ['==', ['get', 't'], 2], 2.2, 1.3]],
@@ -934,6 +978,172 @@
       });
     }).catch(function () {});
   }
+  /* ----- imperi e regni: Cliopatria (Seshat Global History Databank; Bennett et al. 2025, CC BY 4.0), preparati da
+     strumenti/confini_imperi.py. I confini cambiano con l'anno scelto; si scarica solo il pezzo di tempo che si guarda
+     (dati/confini/c<da>_<a>.json: un secolo, o meno nei secoli fitti), i nomi una volta sola (dati/confini/nomi.json). ----- */
+  var confiniAccesi = false, confiniNomi = null, confiniSecoli = {}, annoConfini = 117, giroConfini = 0, attesaConfini = 0, linguaConfini = '';
+  var PRIMO_ANNO_CONFINI = -3400, ULTIMO_ANNO_CONFINI = 1900, ANNO_CONFINI = 117;   // 117 d.C.: l'Impero romano più esteso
+  var STRATI_CONFINI = ['confini-area', 'confini-linea', 'confini-nomi'];
+  var COLORI_CONFINI = ['#d0643f', '#3f88b5', '#9b72c4', '#56a85f', '#d9982e', '#2f9d96', '#c4508a', '#8c9c32', '#6476cf', '#b5703f', '#cdb23f', '#5ba9c4'];
+  var LINGUE_CONFINI = ['it', 'en', 'es', 'fr', 'ca'];
+  var fumettoConfine = null;
+  function nomiDeiConfini() {
+    if (!confiniNomi) confiniNomi = leggi('dati/confini/nomi.json').catch(function (e) { confiniNomi = null; throw e; });
+    return confiniNomi;
+  }
+  /* il pezzo di tempo che contiene l'anno (l'elenco dei pezzi sta in nomi.json); senza pezzo, nessun confine */
+  function pezzoDeiConfini(nomi, anno) {
+    var p = (nomi.pezzi || []).filter(function (x) { return x[0] <= anno && anno <= x[1]; })[0];
+    if (!p) return Promise.resolve({ righe: [] });
+    if (!confiniSecoli[p[2]]) confiniSecoli[p[2]] = leggi('dati/confini/' + p[2] + '.json').catch(function (e) { delete confiniSecoli[p[2]]; throw e; });
+    return confiniSecoli[p[2]];
+  }
+  /* il nome di un'entità nella lingua dell'app (dalle etichette di Wikidata, o quello originale di Cliopatria) */
+  function nomeConfine(voce) {
+    var i = LINGUE_CONFINI.indexOf(L.attuale());
+    return voce[1 + (i < 0 ? 0 : i)] || voce[0];
+  }
+  function annoBelloConfini(anno) { return L.data(A.formattaAnno(anno)); }
+  function scriviAnnoConfini() {
+    var testo = annoBelloConfini(annoConfini);
+    $('confini-valore').textContent = testo;
+    $('confini-cursore').setAttribute('aria-valuetext', testo);
+  }
+  /* righe del file: [da, a, nome, [x, y del nome], poligoni, grandezza]; ogni anello è «primo punto, poi spostamenti» */
+  function anelloConfine(cod, sc) {
+    var x = 0, y = 0, punti = [];
+    for (var i = 0; i + 1 < cod.length; i += 2) { x += cod[i]; y += cod[i + 1]; punti.push([x / sc, y / sc]); }
+    punti.push(punti[0]);
+    return punti;
+  }
+  function geojsonConfini(righe, nomi, anno) {
+    var sc = nomi.scala || 100, aree = [], scritte = [];
+    righe.forEach(function (r) {
+      if (r[0] > anno || r[1] < anno) return;
+      var voce = nomi.nomi[r[2]] || [''];
+      var dati = { i: r[2], c: r[2] % COLORI_CONFINI.length, g: r[5] || 0, da: r[0], a: r[1] };
+      aree.push({ type: 'Feature', properties: dati, geometry: { type: 'MultiPolygon',
+        coordinates: r[4].map(function (pol) { return pol.map(function (an) { return anelloConfine(an, sc); }); }) } });
+      scritte.push({ type: 'Feature', properties: { i: r[2], g: r[5] || 0, t: nomeConfine(voce) },
+        geometry: { type: 'Point', coordinates: [r[3][0] / sc, r[3][1] / sc] } });
+    });
+    return { aree: { type: 'FeatureCollection', features: aree }, scritte: { type: 'FeatureCollection', features: scritte } };
+  }
+  function preparaConfini() {
+    if (mappa.getSource('confini')) return;
+    var vuoto = { type: 'FeatureCollection', features: [] };
+    mappa.addSource('confini', { type: 'geojson', data: vuoto, attribution: crediti().confini });
+    mappa.addSource('confini-nomi', { type: 'geojson', data: vuoto });
+    /* sotto le strade romane, le scritte della mappa e i punti dei siti (vedi preparaStrade) */
+    var prima = mappa.getLayer('strade-bordo') ? 'strade-bordo' : mappa.getLayer('zona') ? 'zona' : undefined;
+    var colore = ['to-color', ['at', ['get', 'c'], ['literal', COLORI_CONFINI]]];
+    var nascosto = { visibility: 'none' };
+    mappa.addLayer({ id: 'confini-area', type: 'fill', source: 'confini', layout: nascosto,
+      paint: { 'fill-color': colore, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.24, 8, 0.14] } }, prima);
+    mappa.addLayer({ id: 'confini-linea', type: 'line', source: 'confini', layout: { visibility: 'none', 'line-join': 'round' },
+      paint: { 'line-color': colore, 'line-opacity': 0.95, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.8, 5, 1.8, 9, 2.6] } }, prima);
+    mappa.addLayer({ id: 'confini-nomi', type: 'symbol', source: 'confini-nomi',
+      /* i nomi dei piccoli regni compaiono solo avvicinando la mappa */
+      filter: ['>=', ['get', 'g'], ['step', ['zoom'], 2, 2.5, 1, 4, 0]],
+      layout: { visibility: 'none', 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-transform': 'uppercase',
+        'text-letter-spacing': 0.06, 'text-max-width': 9, 'text-padding': 6, 'symbol-sort-key': ['-', 3, ['get', 'g']],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 1, ['+', 8, ['*', 1.4, ['get', 'g']]], 6, ['+', 11, ['*', 2.2, ['get', 'g']]]] },
+      paint: { 'text-color': '#fff3da', 'text-halo-color': 'rgba(45, 22, 6, .88)', 'text-halo-width': 1.5 } }, prima);
+    ['confini-area'].forEach(function (id) {
+      mappa.on('mouseenter', id, function () { if (!mappa.getCanvas().style.cursor) mappa.getCanvas().style.cursor = 'help'; });
+      mappa.on('mouseleave', id, function () { if (mappa.getCanvas().style.cursor === 'help') mappa.getCanvas().style.cursor = ''; });
+    });
+  }
+  /* ridisegna i confini dell'anno scelto; le richieste vecchie (cursore mosso in fretta) vengono ignorate */
+  function disegnaConfini() {
+    if (!mappa || !confiniAccesi) return;
+    var io = ++giroConfini, anno = annoConfini, b = $('confini');
+    b.setAttribute('aria-busy', 'true');
+    nomiDeiConfini().then(function (nomi) {
+      return pezzoDeiConfini(nomi, anno).then(function (pezzo) { return [nomi, pezzo]; });
+    }).then(function (r) {
+      if (io !== giroConfini || !confiniAccesi) return;
+      var g = geojsonConfini(r[1].righe || [], r[0], anno);
+      quandoPronta(function () {
+        if (io !== giroConfini) return;
+        preparaConfini();
+        linguaConfini = L.attuale();
+        mappa.getSource('confini').setData(g.aree);
+        mappa.getSource('confini-nomi').setData(g.scritte);
+        STRATI_CONFINI.forEach(function (id) { mappa.setLayoutProperty(id, 'visibility', 'visible'); });
+        b.removeAttribute('aria-busy');
+        $('confini-stato').textContent = g.aree.features.length ? tr('{n} stati e popoli in quest\'anno', { n: L.numero(g.aree.features.length) }) :
+          tr('Per quest\'anno l\'archivio non ha confini.');
+      });
+    }).catch(function () {
+      if (io !== giroConfini) return;
+      b.removeAttribute('aria-busy');
+      /* niente confini dell'anno di prima sotto la scritta dell'anno nuovo */
+      if (fumettoConfine) fumettoConfine.remove();
+      if (mappa.getLayer && mappa.getLayer('confini-area')) STRATI_CONFINI.forEach(function (id) { mappa.setLayoutProperty(id, 'visibility', 'none'); });
+      $('confini-stato').textContent = tr('Non riesco a scaricare i confini: controlla la rete e riprova.');
+    });
+  }
+  function cambiaAnnoConfini(anno, subito) {
+    anno = Math.max(PRIMO_ANNO_CONFINI, Math.min(ULTIMO_ANNO_CONFINI, Math.round(anno)));
+    if (anno === 0) anno = annoConfini > 0 ? -1 : 1;           // l'anno zero non esiste
+    if (anno !== annoConfini && fumettoConfine) fumettoConfine.remove();   // parlerebbe di un regno che quest'anno non c'è
+    annoConfini = anno;
+    $('confini-cursore').value = anno;
+    scriviAnnoConfini();
+    clearTimeout(attesaConfini);
+    if (subito) disegnaConfini(); else attesaConfini = setTimeout(disegnaConfini, 90);
+  }
+  function impostaConfini(si) {
+    confiniAccesi = !!si;
+    $('confini').setAttribute('aria-pressed', String(confiniAccesi));
+    $('confini-anno').hidden = !confiniAccesi;
+    if (confiniAccesi) {
+      /* parte dall'anno del «Viaggio nel tempo», se è dentro gli anni dell'archivio */
+      var f = filtri.finoA;
+      cambiaAnnoConfini(f >= PRIMO_ANNO_CONFINI && f <= ULTIMO_ANNO_CONFINI ? f : (annoConfini || ANNO_CONFINI), true);
+    } else {
+      giroConfini++;
+      $('confini').removeAttribute('aria-busy');
+      if (fumettoConfine) fumettoConfine.remove();
+      if (mappa && mappa.getLayer('confini-area')) STRATI_CONFINI.forEach(function (id) { mappa.setLayoutProperty(id, 'visibility', 'none'); });
+    }
+  }
+  /* Toccando un territorio (dove non c'è un sito né una strada): nome, anni, Wikipedia, fonte. */
+  function mostraConfine(e) {
+    if (!confiniAccesi || !mappa.getLayer('confini-area')) return false;
+    var q = mappa.queryRenderedFeatures(e.point, { layers: ['confini-area'] });
+    if (!q.length || !confiniNomi) { if (fumettoConfine) fumettoConfine.remove(); return false; }
+    var p = q[0].properties;
+    confiniNomi.then(function (nomi) {
+      var voce = nomi.nomi[+p.i];
+      if (!voce) return;
+      var box = document.createElement('div');
+      box.className = 'cartolina confine-impero';
+      var testo = document.createElement('div');
+      testo.className = 'cartolina-testo';
+      function riga(tag, contenuto) { var el = document.createElement(tag); el.textContent = contenuto; testo.appendChild(el); return el; }
+      var nome = nomeConfine(voce);
+      riga('strong', nome);
+      if (A.semplifica(nome) !== A.semplifica(voce[0])) riga('span', tr('Nome nell\'archivio: {nome}', { nome: voce[0] }));
+      riga('span', trDate('Nell\'archivio dal {da} al {a}', { da: annoBelloConfini(voce[7]), a: annoBelloConfini(voce[8]) }));
+      riga('span', trDate('Questi confini: dal {da} al {a}', { da: annoBelloConfini(+p.da), a: annoBelloConfini(+p.a) }));
+      var lingua = (voce[9] || '').indexOf(L.attuale()) >= 0 && L.attuale().length === 2 ? L.attuale() : ((voce[9] || '').indexOf('en') >= 0 ? 'en' : '');
+      if (lingua && /^Q\d+$/.test(voce[6])) {
+        var a = document.createElement('a');
+        a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.href = 'https://www.wikidata.org/wiki/Special:GoToLinkedPage/' + lingua + 'wiki/' + voce[6];
+        a.textContent = tr('Leggi su Wikipedia') + ' ↗';
+        testo.appendChild(a);
+      }
+      riga('em', tr('Confini approssimati, una delle ricostruzioni possibili. Fonte: Cliopatria (Seshat, CC BY 4.0)'));
+      box.appendChild(testo);
+      if (!fumettoConfine) fumettoConfine = new maplibregl.Popup({ closeButton: true, closeOnClick: false, offset: 8, className: 'fumetto fumetto-strada', maxWidth: '260px' });
+      fumettoConfine.setLngLat(e.lngLat).setDOMContent(box).addTo(mappa);
+    }).catch(function () {});
+    return true;
+  }
+
   /* Toccando una strada (dove non c'è un sito): nome del percorso, tipo, quanto è sicuro il tracciato, nomi e fonti antiche. */
   var fumettoStrada = null;
 
@@ -984,9 +1194,9 @@
     pila.setLngLat(dove).setDOMContent(box).addTo(mappa);
   }
   function mostraStrada(e) {
-    if (!stradeAccese || !mappa.getLayer('strade')) return;
+    if (!stradeAccese || !mappa.getLayer('strade')) return false;
     var q = mappa.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['strade', 'strade-ipotetiche'] });
-    if (!q.length) { if (fumettoStrada) fumettoStrada.remove(); return; }
+    if (!q.length) { if (fumettoStrada) fumettoStrada.remove(); return false; }
     var p = q[0].properties, box = document.createElement('div');
     box.className = 'cartolina strada-romana';
     var testo = document.createElement('div');
@@ -1000,6 +1210,8 @@
     /* si chiude con la ×, toccando la mappa fuori dalle strade o aprendo un sito (vedi il clic sulla mappa) */
     if (!fumettoStrada) fumettoStrada = new maplibregl.Popup({ closeButton: true, closeOnClick: false, offset: 8, className: 'fumetto fumetto-strada', maxWidth: '260px' });
     fumettoStrada.setLngLat(e.lngLat).setDOMContent(box).addTo(mappa);
+    if (fumettoConfine) fumettoConfine.remove();
+    return true;
   }
 
   /* ----- cosa dicono gli studiosi: archivi scientifici e registri ufficiali, messi a confronto con i nostri dati ----- */
@@ -1030,18 +1242,63 @@
     var x = (ESPERTI.siti || {})[s.id];
     if (!x) return '';
     /* prima gli anni (dicono la stessa cosa in ogni parte del mondo), poi i nomi delle epoche */
-    var t = x.pl && x.pl[0] != null && x.pl[1] != null && x.pl[1] < 2000 ? annoBello(x.pl[0]) + ' – ' + annoBello(x.pl[1]) :
-      x.da && x.da[0] != null && x.da[1] != null && x.da[1] < 2000 ? annoBello(x.da[0]) + ' – ' + annoBello(x.da[1]) :
+    var t = x.pl && x.pl[0] != null && x.pl[1] != null && x.pl[1] < 1900 ? annoBello(x.pl[0]) + ' – ' + annoBello(x.pl[1]) :
+      x.da && x.da[0] != null && x.da[1] != null && x.da[1] < 1900 ? annoBello(x.da[0]) + ' – ' + annoBello(x.da[1]) :
       (x.gn && x.gn[1]) || (x.fr && x.fr[0]) || epochePl(x) || '';
     return t ? tr('{epoche} (secondo gli archivi degli studiosi)', { epoche: t }) : '';
   }
 
-  /* Le descrizioni scritte dagli studiosi di Pleiades e i nomi antichi dei luoghi: un file a parte, letto alla prima scheda che ne ha bisogno. */
-  var fileEsperti = null;
-  function leggiFileEsperti() {
-    if (!fileEsperti) fileEsperti = leggi('dati/esperti_testi.json').catch(function () { fileEsperti = null; return {}; });
-    return fileEsperti;
+  /* I dati di ogni scheda che non servono all'apertura dell'Atlante (archivi degli studiosi, descrizioni e nomi antichi
+     di Pleiades, sito ufficiale, pagina UNESCO, passi degli autori antichi) stanno in 64 pezzi (dati/extra/NN.json,
+     preparati da strumenti/prepara_app.py con lo stesso conto): aprendo una scheda si scarica solo il suo pezzo. */
+  var FILE_EXTRA = 64, fileExtra = {}, extraMancanti = {}, baseExtra = null, TESTI_STUDIOSI = { testi: {}, nomi: {} }, QUALI = null, qualiInArrivo = null;
+  function fileExtraDi(id) {
+    var h = 0;
+    for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
+    var n = h % FILE_EXTRA;
+    return 'dati/extra/' + (n < 10 ? '0' : '') + n + '.json';
   }
+  function leggiExtra(id) {
+    var nome = fileExtraDi(id);
+    if (!baseExtra) {
+      baseExtra = leggi('dati/extra/base.json').then(function (b) {
+        if (b && b.archivi) ESPERTI.archivi = b.archivi;
+      }).catch(function () { baseExtra = null; });
+    }
+    if (!fileExtra[nome]) {
+      fileExtra[nome] = leggi(nome).then(function (pezzo) {
+        Object.keys(pezzo || {}).forEach(function (q) {
+          var x = pezzo[q];
+          if (x.e) ESPERTI.siti[q] = x.e;
+          if (x.t) TESTI_STUDIOSI.testi[q] = x.t;
+          if (x.n) TESTI_STUDIOSI.nomi[q] = x.n;
+          if (x.k) LINK[q] = x.k;
+          if (x.u) LINK_UNESCO[q] = x.u;
+          if (x.a) ANTICHI[q] = x.a;
+        });
+      }).then(function () { delete extraMancanti[nome]; })
+        .catch(function () { delete fileExtra[nome]; extraMancanti[nome] = 1; });   /* rete caduta un momento: alla prossima scheda si riprova */
+    }
+    return Promise.all([baseExtra, fileExtra[nome]]);
+  }
+  /* quali luoghi compaiono negli archivi degli studiosi: serve solo al filtro «Solo siti negli archivi degli studiosi» */
+  function caricaQuali() {
+    if (!qualiInArrivo) {
+      qualiInArrivo = leggi('dati/extra/quali.json').then(function (lista) {
+        QUALI = {};
+        (lista || []).forEach(function (q) { QUALI[q] = 1; });
+        aggiorna();
+      }).catch(function () {
+        qualiInArrivo = null;
+        /* senza l'elenco il filtro non si può applicare: lo tolgo e lo dico, invece di mostrare tutti i siti come se fossero filtrati */
+        $('solo-studiosi').checked = false;
+        aggiorna();
+        statoRete(tr('Non riesco a scaricare l\'elenco dei siti degli studiosi: controlla la rete e riprova.'));
+      });
+    }
+    return qualiInArrivo;
+  }
+  function leggiFileEsperti() { return Promise.resolve(TESTI_STUDIOSI); }
 
   /* I nomi con cui il luogo era chiamato nell'antichità, secondo Pleiades (solo quelli diversi dal nome che la scheda mostra già). */
   var LINGUE_ANTICHE = { la: 'latino', grc: 'greco antico', 'grc-Latn': 'greco antico', 'grc-Linb': 'greco miceneo', akk: 'accadico',
@@ -1114,6 +1371,9 @@
     var x = (ESPERTI.siti || {})[s.id], arch = ESPERTI.archivi || {};
     if (!x && s.curato) return '';
     var h = '<section class="studiosi"><h3>' + A.sicuro(tr('Cosa dicono gli studiosi')) + '</h3><div class="studiosi-testo"></div>';
+    if (!x && extraMancanti[fileExtraDi(s.id)]) {
+      return h + '<p class="nota">' + A.sicuro(tr('Non riesco a scaricare i dati degli studiosi per questo sito: controlla la rete e riapri la scheda.')) + '</p></section>';
+    }
     if (!x) {
       return h + '<p class="nota">' + A.sicuro(tr('Questo sito non compare negli archivi degli studiosi che l\'Atlante consulta: le notizie di questa scheda vengono solo da Wikipedia e Wikidata.')) + '</p></section>';
     }
@@ -1121,7 +1381,7 @@
     if (x.pl) {
       var dal = x.pl[0], al = x.pl[1], km = x.pl[2];
       if (dal != null && al != null) {
-        righe.push(['', al >= 2000 ?
+        righe.push(['', al >= 1900 ?
           trDate('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è documentato dal {da} fino a oggi (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(dal) }) :
           trDate('Secondo Pleiades, l\'archivio universitario dei luoghi antichi, il luogo è documentato dal {da} al {a} (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(dal), a: annoBello(al) })]);
       }
@@ -1134,7 +1394,7 @@
       }
     }
     if (x.da && !x.pl && x.da[0] != null && x.da[1] != null) {
-      righe.push(['', x.da[1] >= 2000 ?
+      righe.push(['', x.da[1] >= 1900 ?
         trDate('Secondo il Digital Atlas of the Roman Empire il luogo è documentato dal {da} fino a oggi (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(x.da[0]) }) :
         trDate('Secondo il Digital Atlas of the Roman Empire il luogo è documentato dal {da} al {a} (è il periodo delle testimonianze, non la data di fondazione).', { da: annoBello(x.da[0]), a: annoBello(x.da[1]) })]);
     }
@@ -1233,7 +1493,10 @@
     var base = $('solo-curati').checked ? siti.filter(function (s) { return s.curato; }) : siti;
     if ($('solo-unesco').checked) base = base.filter(function (s) { return s.unesco; });
     if ($('solo-italiano').checked) base = base.filter(function (s) { return s.curato || s.lingua === 'it'; });
-    if ($('solo-studiosi').checked) base = base.filter(function (s) { return ESPERTI.siti[s.id]; });
+    if ($('solo-studiosi').checked) {
+      if (QUALI) base = base.filter(function (s) { return QUALI[s.id]; });
+      else caricaQuali();     /* il filtro si applica appena arriva l'elenco (pochi decimi di secondo) */
+    }
     if (filtri.miei) base = base.filter(function (s) { return eMio(s, filtri.miei); });
     visibili = A.filtra(base, filtri);
     if (densitaAccesa) aggiornaDensita();
@@ -1364,12 +1627,12 @@
     ricorda(s.id);
     document.body.classList.remove('pannello-aperto');
     $('numeri').hidden = true;
-    if (s.curato) { schedaAperta = s; disegnaScheda(s, s); return; }
     schedaAperta = s;
     $('scheda-corpo').innerHTML = '<h2 class="solo">' + A.sicuro(nomeDi(s)) + '</h2><p class="nota">' + A.sicuro(tr('Carico la scheda…')) + '</p>';
     mostraScheda();
     $('scheda').setAttribute('data-sito', s.id);
-    dettaglio(s).then(function (d) {
+    Promise.all([dettaglio(s), leggiExtra(s.id).catch(function () {})]).then(function (r) {
+      var d = r[0];
       if ($('scheda').getAttribute('data-sito') !== s.id) return;
       if (!d) {
         $('scheda-corpo').innerHTML = '<h2 class="solo">' + A.sicuro(nomeDi(s)) + '</h2><p class="nota">' + A.sicuro(tr('Non riesco a leggere la scheda di questo sito.')) + '</p>';
@@ -1571,17 +1834,53 @@
     return L.attuale() === 'en' ? c.replace(/(\d),(\d)/g, '$1.$2').replace(/° O$/, '° W') : c;
   }
 
+  /* «Segnala un errore»: apre una segnalazione già compilata sul progetto pubblico dell'Atlante (GitHub, serve un account gratuito).
+     Dentro ci sono solo il luogo e il link: nessun dato di chi scrive. Le segnalazioni le legge strumenti/segnalazioni.py. */
+  var SEGNALAZIONI = 'https://github.com/stefanokohtao/atlante-archeologico/issues/new';
+  function indirizzoSegnalazione(s) {
+    var link = location.origin + location.pathname + '#' + encodeURIComponent(s.id);
+    var titolo = tr('Errore nella scheda: {nome}', { nome: nomeDi(s) }) + ' (' + s.id + ')';
+    var corpo = [tr('Luogo: {nome}', { nome: nomeDi(s) }) + ' · ' + L.nome(s.paese) + ' · ' + s.id, link, '',
+      '### ' + tr('Che cosa è sbagliato? (nome, posizione, data, tipo, testo, foto…)'), '', '',
+      '### ' + tr('Qual è il dato giusto, e dove lo hai letto? (se lo sai)'), '', '', '— ' + L.NOMI_LINGUE[L.attuale()]].join('\n');
+    return SEGNALAZIONI + '?title=' + encodeURIComponent(titolo) + '&body=' + encodeURIComponent(corpo);
+  }
+
+  /* Punti che gli archivi danno solo a grandi linee: più luoghi nello stesso identico punto (s.vaga = quanti sono),
+     oppure coordinate arrotondate (s.vaga = 1; s.vagaKm: al centesimo di grado circa 1 km, al decimo 10, al grado 100).
+     Le schede scritte a mano non si toccano. */
+  function segnaPosizioniVaghe() {
+    var conta = {};
+    function chiave(s) { return s.lat.toFixed(5) + ',' + s.lon.toFixed(5); }
+    function decimali(x) { return (String(x).split('.')[1] || '').length; }
+    siti.forEach(function (s) { if (!s.curato) conta[chiave(s)] = (conta[chiave(s)] || 0) + 1; });
+    siti.forEach(function (s) {
+      if (s.curato) return;
+      var n = conta[chiave(s)];
+      var d = Math.max(decimali(s.lat), decimali(s.lon));
+      s.vaga = n > 1 ? n : (d <= 2 ? 1 : 0);
+      s.vagaKm = d === 0 ? 100 : d === 1 ? 10 : 1;
+    });
+  }
+  function avvisoPosizione(s) {
+    if (!s.vaga) return '';
+    return '<p class="nota posizione-vaga">⚠ ' + A.sicuro(s.vaga > 1 ?
+      tr('Posizione approssimata: gli archivi segnano {n} luoghi in questo stesso punto, che indica solo la zona.', { n: L.numero(s.vaga) }) :
+      tr('Posizione approssimata: gli archivi danno le coordinate solo a grandi linee (circa {km} km).', { km: L.numero(s.vagaKm || 1) })) + '</p>';
+  }
+
   function disegnaScheda(s, d) {
     var e = A.epocaDi(s.anno);
     var lingua = /^[a-z][a-z-]{1,11}$/.test(d.wikiLingua || '') ? d.wikiLingua : 'it';
     var inLingua = nomeLingua(lingua);
     var pagina = 'https://' + lingua + '.wikipedia.org/wiki/' + encodeURIComponent(String(d.wiki || s.nome).replace(/ /g, '_'));
     var senzaPagina = !s.curato && !d.wiki;   // la pagina collegata negli archivi parlava di un altro luogo: testo breve nostro
+    var daPleiades = d.fonte === 'pleiades';  // luogo preso direttamente da Pleiades (strumenti/pleiades_luoghi.py): niente Wikipedia
     /* il testo delle schede scritte a mano (e di quelle col testo breve nostro) è sempre in italiano: la lingua della pagina
        di Wikipedia serve solo al collegamento (Djenné-Djenno, Sannai-Maruyama e Madjedbebe rimandano a Wikipedia in inglese) */
     var linguaPagina = lingua;
     if (s.curato || senzaPagina) { lingua = 'it'; inLingua = nomeLingua('it'); }
-    var datazione = d.datazione ? L.data(d.datazione) : (quandoDi(s) || datazioneArchivi(s));
+    var datazione = d.datazione ? L.data(d.datazione) : daPleiades ? (datazioneArchivi(s) || quandoDi(s)) : (quandoDi(s) || datazioneArchivi(s));
     var nelConfronto = confronto.indexOf(s) !== -1;
     var html = '<div id="foto" class="foto"></div>' +
       '<p class="etichetta" style="color:' + e.colore + '">' + A.sicuro(tr(e.nome)) + ' · ' + A.sicuro(L.nome(s.tipo)) + '</p>' +
@@ -1596,7 +1895,7 @@
       riga(tr('Datazione'), datazione) + riga(tr('Civiltà'), L.nome(d.civilta)) +
       riga(tr('Scoperto da'), d.scopritori) +
       riga(tr('Anno della scoperta'), s.annoScoperta ? String(s.annoScoperta) : '') +
-      riga(tr('Coordinate'), coordinateQui(s)) + '</dl>' +
+      riga(tr('Coordinate'), coordinateQui(s)) + '</dl>' + avvisoPosizione(s) +
       '<p class="azioni"><button type="button" id="dall-alto" class="bottone-piccolo pieno">' + A.sicuro(tr('Vola sul sito in 3D')) + '</button> ' +
       '<button type="button" id="al-confronto" class="bottone-piccolo">' +
       A.sicuro(tr(nelConfronto ? 'Togli dal confronto' : 'Aggiungi al confronto')) + '</button>' +
@@ -1611,7 +1910,9 @@
         A.sicuro(tr('Portami lì')) + ' <span aria-hidden="true">↗</span></a>' +
       ' <button type="button" id="preferito" class="bottone-piccolo mio" aria-pressed="' + eMio(s, 'p') + '">★ ' + A.sicuro(tr('Preferito')) + '</button>' +
       ' <button type="button" id="visitato" class="bottone-piccolo mio" aria-pressed="' + eMio(s, 'v') + '">✓ ' + A.sicuro(tr('Ci sono stato')) + '</button>' +
-      ' <button type="button" id="condividi" class="bottone-piccolo">' + A.sicuro(tr('Condividi')) + '</button></p>' +
+      ' <button type="button" id="condividi" class="bottone-piccolo">' + A.sicuro(tr('Condividi')) + '</button>' +
+      ' <a class="bottone-piccolo segnala" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(indirizzoSegnalazione(s)) + '" title="' +
+        A.sicuro(tr('Si apre GitHub: serve un account gratuito e la segnalazione sarà pubblica. Grazie!')) + '">⚑ ' + A.sicuro(tr('Segnala un errore')) + '</a></p>' +
       '<p class="nota stato-confronto" role="status"></p>';
     var straniera = lingua !== 'it';
     var barra = '<div class="avviso-lingua' + (straniera ? '' : ' quieta') + '"><div class="lingue" role="group" aria-label="' + A.sicuro(tr('Lingua in cui leggere la scheda')) + '">' +
@@ -1622,7 +1923,9 @@
       '<p id="tr-stato" role="status"></p>' +
       (straniera ? '<p class="nota">' + A.sicuro(tr('Oppure')) + ' <a target="_blank" rel="noopener" href="https://translate.google.com/translate?sl=auto&amp;tl=' +
         L.attuale() + '&amp;u=' + encodeURIComponent(pagina) + '">' + A.sicuro(tr('apri la pagina intera tradotta da Google')) + '</a>.</p>' : '') + '</div>';
-    if (s.curato) {
+    if (daPleiades) {
+      html += '<p class="nota da-pleiades">' + A.sicuro(tr('Luogo del mondo antico registrato da Pleiades, l\'archivio dei luoghi antichi curato da università e studiosi. Che cosa ne sappiamo è qui sotto, in «Cosa dicono gli studiosi».')) + '</p>';
+    } else if (s.curato) {
       html += barra + blocco(tr('Storia del sito'), d.storia, true) + blocco(tr('La scoperta'), d.scoperta, true) +
         blocco(tr('Reperti e cose da vedere'), d.reperti, true);
     } else {
@@ -1641,8 +1944,10 @@
           A.epocaDi(v.sito.anno).colore + '"></i><span>' + A.sicuro(nomeDi(v.sito)) + (altroNome(v.sito) ? ' <em>(' + A.sicuro(altroNome(v.sito)) + ')</em>' : '') + '</span><small>' +
           (v.km < 1 ? A.sicuro(tr('meno di 1')) : L.numero(v.km)) + ' km</small></button></li>';
       }).join('') + '</ul></section>' +
+      (daPleiades ? '<p class="fonte">' + A.sicuro(tr('Scheda breve con i dati di Pleiades (licenza CC BY 3.0).')) +
+        ' <a target="_blank" rel="noopener" href="https://pleiades.stoa.org/places/' + encodeURIComponent(s.id.slice(2)) + '">' + A.sicuro(tr('Apri su Pleiades')) + '</a></p>' :
       '<p class="fonte">' + A.sicuro(s.curato || senzaPagina ? tr('Scheda scritta per l\'Atlante.') : tr('Testo tratto da Wikipedia in {lingua} (licenza CC BY-SA), dati da Wikidata.', { lingua: inLingua })) +
-      (senzaPagina ? '' : ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a>') + '</p>';
+      (senzaPagina ? '' : ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a>') + '</p>');
     $('scheda-corpo').innerHTML = html;
     descrizioneStudiosi(s);
     nomiAntichi(s);
@@ -2547,6 +2852,8 @@
     filtri.finoA = A.TAPPE[+this.value];
     scriviTempo();
     aggiorna();
+    /* con gli imperi accesi, i confini seguono il «Viaggio nel tempo» */
+    if (confiniAccesi && filtri.finoA >= PRIMO_ANNO_CONFINI && filtri.finoA <= ULTIMO_ANNO_CONFINI) cambiaAnnoConfini(filtri.finoA);
   });
   var giroTempo = null;
   function fermaTempo() {
@@ -2572,6 +2879,10 @@
   $('solo-studiosi').addEventListener('change', aggiorna);
   $('densita').addEventListener('click', function () { impostaDensita(!densitaAccesa); });
   $('strade').addEventListener('click', function () { impostaStrade(!stradeAccese); });
+  $('confini').addEventListener('click', function () { impostaConfini(!confiniAccesi); });
+  $('confini-cursore').addEventListener('input', function () { cambiaAnnoConfini(+this.value); });
+  $('confini-meno').addEventListener('click', function () { cambiaAnnoConfini(annoConfini - 10, true); });
+  $('confini-piu').addEventListener('click', function () { cambiaAnnoConfini(annoConfini + 10, true); });
   $('solo-italiano').addEventListener('change', aggiorna);
   $('mondo').addEventListener('change', caricaZona);
   $('vista-globo').addEventListener('click', function () { impostaVista(true); });
@@ -2623,14 +2934,14 @@
   /* ---------- Lingua dell'app ---------- */
   var paesiConSiti = [];
   var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, categorie: 1, paese: 1, 'tipo-luogo': 1, suggerimenti: 1, 'lingua-app': 1,
-    mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'mondo-stato': 1, 'luogo-stato': 1, luoghi: 1, 'mappa-errore': 1, 'galleria-chiudi': 1,
+    mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'confini-valore': 1, 'confini-stato': 1, 'mondo-stato': 1, 'luogo-stato': 1, luoghi: 1, 'mappa-errore': 1, 'galleria-chiudi': 1,
     'rete-stato': 1 };
 
   /* Traduce le scritte fisse della pagina; l'italiano di partenza resta ricordato su ogni elemento. */
   /* ----- uso senza rete: un «service worker» tiene una copia dell'app e delle schede già lette o salvate ----- */
   var puoSenzaRete = 'serviceWorker' in navigator && 'caches' in window && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   var MAX_FOTO_SALVATE = 150;
-  var COPIA_APP = 'atlante-1';                 // lo stesso nome di NOME in sw.js
+  var COPIA_APP = 'atlante-2';                 // lo stesso nome di NOME in sw.js
   function statoRete(testo) { $('rete-stato').textContent = testo; }
   /* se il browser rifiuta il service worker (dati dei siti bloccati, certe navigazioni private) il salvataggio non può
      partire: «ready» non arriverebbe mai e il bottone resterebbe fermo per sempre */
@@ -2643,11 +2954,15 @@
       var lim = mappa.getBounds();
       lista = visibili.filter(function (s) { return lim.contains([s.lon, s.lat]); });
     }
-    var file = {};
-    lista.forEach(function (s) { if (!s.curato) file[s.file] = 1; });
-    var nomi = Object.keys(file);
-    if (!nomi.length) { statoRete(tr('Qui non ci sono schede da salvare.')); return; }
-    if (nomi.length > 80) { statoRete(tr('Sono troppi siti per salvarli tutti insieme: scegli un paese, oppure avvicina la mappa.')); return; }
+    var file = {}, extra = { 'dati/extra/base.json': 1 };
+    lista.forEach(function (s) {
+      if (!s.curato) file[s.file] = 1;
+      extra[fileExtraDi(s.id)] = 1;      /* studiosi, nomi antichi e collegamenti della scheda */
+    });
+    var schede = Object.keys(file);
+    if (!schede.length) { statoRete(tr('Qui non ci sono schede da salvare.')); return; }
+    if (schede.length > 80) { statoRete(tr('Sono troppi siti per salvarli tutti insieme: scegli un paese, oppure avvicina la mappa.')); return; }
+    var nomi = schede.map(function (n) { return 'dati/schede/' + (n < 10 ? '0' : '') + n + '.json'; }).concat(Object.keys(extra));
     b.disabled = true;
     var fatti = 0, falliti = 0;
     var pronto = registrato.then(function (ok) {
@@ -2657,7 +2972,7 @@
     nomi.reduce(function (prima, n) {
       return prima.then(function () {
         statoRete(tr('Salvo le schede: {fatti} di {tutti}…', { fatti: fatti + 1, tutti: nomi.length }));
-        var indirizzo = new URL('dati/schede/' + (n < 10 ? '0' : '') + n + '.json', location.href).href;
+        var indirizzo = new URL(n, location.href).href;
         /* la copia la mette da parte la pagina stessa (come per le foto): alla prima visita il service worker
            può non controllare ancora la pagina e i primi file passerebbero senza essere salvati */
         return fetch(indirizzo, { cache: 'no-cache' })
@@ -2775,7 +3090,16 @@
     disegnaEpoche();
     riempiPaesi();
     linguaNomi();
-    /* la ricerca trova i siti con il nome italiano e con quelli inglese, castigliano, francese e catalano, in qualunque lingua sia l'app */
+    nomiRicerca();
+    aggiorna();
+    caricaZona();
+    if (schedaAperta && !$('scheda').hidden) apriSito(schedaAperta, false);
+    else if (zonaAperta && !$('scheda').hidden && $('scheda').getAttribute('data-sito') === zonaAperta.id) apriSchedaZona(zonaAperta);
+  }
+
+  /* la ricerca trova i siti con il nome italiano e con quelli inglese, castigliano, francese e catalano, in qualunque lingua sia l'app
+     (i nomi delle altre lingue arrivano subito dopo l'apertura: quando ci sono, si rifà questo conto) */
+  function nomiRicerca() {
     siti.forEach(function (s) {
       var ovunque = L.nomiSitoOvunque(s.id, s.nome);
       s.altriNomi = ovunque;
@@ -2783,18 +3107,22 @@
       s.cerca = A.chiaveRicerca(s) + ' ' + A.semplifica(ovunque.join(' ')) + (L.attuale() === 'it' ? '' :
         ' ' + A.semplifica([L.nome(s.paese), L.nome(s.tipo)].join(' ')));
     });
-    aggiorna();
-    caricaZona();
-    if (schedaAperta && !$('scheda').hidden) apriSito(schedaAperta, false);
-    else if (zonaAperta && !$('scheda').hidden && $('scheda').getAttribute('data-sito') === zonaAperta.id) apriSchedaZona(zonaAperta);
   }
 
+  var linguaChiesta = '';
   function cambiaLingua(codice) {
-    L.imposta(codice);
-    try { localStorage.setItem('atlante-lingua', L.attuale()); } catch (e) {}
+    try { localStorage.setItem('atlante-lingua', codice); } catch (e) {}
     if (fumettoStrada) fumettoStrada.remove();   // il fumetto aperto di una strada è scritto nella lingua di prima
+    if (fumettoConfine) fumettoConfine.remove(); // anche quello di un impero
     if (pila) pila.remove();
-    applicaLingua();
+    linguaChiesta = codice;
+    /* prima i nomi tradotti di quella lingua (un file piccolo, di solito già arrivato), poi si cambia tutto insieme;
+       con due tocchi veloci vince l'ultima lingua scelta, anche se il suo file arriva prima dell'altro */
+    nomiPronti(codice).then(function () {
+      if (codice !== linguaChiesta) return;
+      L.imposta(codice);
+      applicaLingua();
+    });
   }
 
   L.CODICI.forEach(function (codice) {
@@ -2812,7 +3140,26 @@
     return fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); });
   }
 
-  var caricati = Promise.all(FILE_CURATI.map(leggi)).then(function (parti) {
+  /* nomi tradotti: un file per lingua (dati/nomi/xx.json); all'avvio solo quello della lingua scelta */
+  var lingueCaricate = {};
+  function nomiPronti(l) {
+    if (L.ALTRE.indexOf(l) === -1) return Promise.resolve();
+    if (!lingueCaricate[l]) {
+      lingueCaricate[l] = leggi('dati/nomi/' + l + '.json').then(function (d) { L.caricaLingua(l, d); })
+        .catch(function () { delete lingueCaricate[l]; });
+    }
+    return lingueCaricate[l];
+  }
+
+  /* All'apertura si scaricano insieme (non uno dopo l'altro) solo le schede scritte a mano, l'elenco compatto dei luoghi,
+     le bandiere e i nomi nella lingua scelta. Il resto arriva quando serve (vedi leggiExtra) o subito dopo, senza far aspettare. */
+  var caricati = Promise.all([
+    Promise.all(FILE_CURATI.map(leggi)),
+    leggi('dati/indice.json').catch(function () { return null; }),   /* i siti "dal mondo" sono un di più: senza, restano le schede a mano */
+    leggi('dati/bandiere.json').catch(function () { return {}; }),
+    nomiPronti(L.attuale())
+  ]).then(function (r) {
+    var parti = r[0];
     [].concat.apply([], parti).forEach(function (s) {
       s.curato = true;
       s.categoria = 'a';   // le schede scritte a mano sono tutte di archeologia
@@ -2824,26 +3171,13 @@
       s.scopritori = s.scopritore;
       siti.push(s);
     });
-    /* I siti "dal mondo" sono un di più: se il file manca l'app funziona lo stesso con le schede a mano. */
-    return leggi('dati/mondo_indice.json').then(function (m) {
-      fonteMondo = m.fonte || '';
-      (m.siti || []).forEach(function (v) { siti.push(A.daIndice(v)); });
-    }).catch(function () {}).then(function () {
-      /* Nomi di paesi, tipi e civiltà nelle altre lingue: se il file manca restano in italiano. */
-      return leggi('dati/nomi_tr.json').then(L.carica).catch(function () {});
-    }).then(function () {
-      /* Siti ufficiali (da Wikidata): se il file manca, le schede restano senza quel collegamento. */
-      return leggi('dati/link.json').then(function (d) { LINK = d || {}; }).catch(function () {});
-    }).then(function () {
-      return leggi('dati/link_unesco.json').then(function (d) { LINK_UNESCO = d || {}; }).catch(function () {});
-    }).then(function () {
-      return leggi('dati/bandiere.json').then(function (d) { BANDIERE = d || {}; }).catch(function () {});
-    }).then(function () {
-      return leggi('dati/esperti.json').then(function (d) { if (d && d.siti && d.archivi) ESPERTI = d; }).catch(function () {});
-    }).then(function () {
-      return leggi('dati/antichi.json').then(function (d) { if (d && d.passi) ANTICHI = d.passi; }).catch(function () {});
-    });
+    if (r[1]) {
+      fonteMondo = r[1].fonte || '';
+      try { A.daColonne(r[1]).forEach(function (v) { siti.push(A.daIndice(v)); }); } catch (e) {}
+    }
+    BANDIERE = r[2] || {};
   }).then(function () {
+    segnaPosizioniVaghe();
     siti.forEach(function (s) {
       perId[s.id] = s;
       nomiConScheda[A.semplifica(s.nome)] = true;
@@ -2857,12 +3191,22 @@
     applicaLingua();
     /* senza mappa (dispositivo che non la disegna) il link condiviso apre lo stesso la sua scheda */
     if (!mappa) apriDaIndirizzo();
+    /* subito dopo, senza far aspettare: i nomi nelle altre lingue (la ricerca trova «Knossos» o «Pompéi» in ogni lingua) */
+    setTimeout(function () {
+      Promise.all(L.ALTRE.map(nomiPronti).concat([leggi('dati/nomi/inglese.json').then(L.caricaInglese).catch(function () {})]))
+        .then(function () {
+          nomiRicerca();
+          /* una scheda aperta da un link (…/#Q123) prima dell'arrivo dei nomi: ora sa quali nomi sono solo inglesi */
+          if (schedaAperta && !$('scheda').hidden) apriSito(schedaAperta, false);
+        });
+    }, 1200);
   }).catch(function () {
     $('elenco').innerHTML = '<li class="vuoto">' + A.sicuro(tr('Non riesco a leggere l\'elenco dei siti.')) + '</li>';
   });
 
   if (mappa) {
     mappa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    mappa.once('idle', caricaScritture);
     mappa.on('load', function () {
       caricati.then(preparaStrati);
       /* Sui telefoni la riga dei crediti parte chiusa (si apre toccando la «i»), per non coprire le foto. */

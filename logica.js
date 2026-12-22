@@ -252,6 +252,28 @@ var Atlante = (function () {
     };
   }
 
+  /* L'elenco dei luoghi arriva «a colonne» (dati/indice.json, scritto da strumenti/prepara_app.py): ogni campo è una lista
+     lunga quanto i luoghi; coordinate e numero del file sono scritti come differenze dal luogo precedente.
+     Restituisce le stesse voci di prima ({id, n, la, lo, p, t…}), da passare a daIndice. */
+  function daColonne(c) {
+    var fuori = [], la = 0, lo = 0, f = 0, sd = c.sd || {}, sc = c.sc || {};
+    for (var i = 0; i < c.quanti; i++) {
+      la += c.la[i]; lo += c.lo[i]; f += c.f[i];
+      var n = c.id[i], lingua = c.lingue[c.l[i]];
+      var v = { id: n > 0 ? 'Q' + n : 'pl' + (-n), n: c.n[i], la: la / 100000, lo: lo / 100000, p: c.paesi[c.p[i]], t: c.tipi[c.t[i]], k: c.k[i], f: f };
+      if (c.c.charAt(i) !== 'a') v.c = c.c.charAt(i);
+      if (lingua !== 'it') v.l = lingua;
+      if (c.w[i]) v.w = c.w[i];
+      if (c.a[i] !== null && c.a[i] !== undefined) v.a = c.a[i];
+      if (c.as.charAt(i) === '1') v.as = 1;
+      if (c.u.charAt(i) === '1') v.u = 1;
+      if (sd[i] !== undefined) v.sd = sd[i];
+      if (sc[i] !== undefined) v.sc = sc[i];
+      fuori.push(v);
+    }
+    return fuori;
+  }
+
   function distanzaKm(a, b) {
     var R = 6371, rad = Math.PI / 180;
     var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
@@ -393,7 +415,7 @@ var Atlante = (function () {
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, sigleCatalane: sigleCatalane, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
-    daIndice: daIndice, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, suggerisci: suggerisci, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
+    daIndice: daIndice, daColonne: daColonne, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, suggerisci: suggerisci, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();
 if (typeof module !== 'undefined') module.exports = Atlante;
