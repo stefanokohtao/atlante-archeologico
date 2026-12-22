@@ -70,8 +70,9 @@
     var sotto = { 'font-scale': 0.7, 'text-color': sfondoSatellite ? '#cfe6f5' : '#4f6170' };
     var uno = ['format', ['var', 'tradotto'], {}], due = ['format', ['var', 'tradotto'], {}, '\n', {}, ['var', 'originale'], sotto];
     if (coda) { uno = uno.concat(['\n', {}, coda, { 'font-scale': 0.8 }]); due = due.concat(['\n', {}, coda, { 'font-scale': 0.8 }]); }
+    /* l'originale non si ripete se contiene già il nome tradotto («Mar Tirreno / Mer Tyrrhénienne» sotto «Mar Tirreno») */
     return ['let', 'tradotto', nomeLuogo(), 'originale', ['coalesce', ['get', 'name'], ''],
-      ['case', ['any', ['==', ['var', 'originale'], ''], ['==', ['var', 'tradotto'], ['var', 'originale']]], uno, due]];
+      ['case', ['any', ['==', ['var', 'originale'], ''], ['==', ['var', 'tradotto'], ['var', 'originale']], ['in', ['var', 'tradotto'], ['var', 'originale']]], uno, due]];
   }
   function testoMonti() {
     return ['case', ['has', 'ele'], nomeDoppio(['concat', ['to-string', ['get', 'ele']], ' m']), nomeDoppio()];
@@ -101,7 +102,7 @@
       strada('carta-strade', 5, ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'],
         ['match', ['get', 'class'], ['motorway', 'trunk'], '#f6c27a', '#ffffff'], z([5, 0.4, 10, 1.4, 16, 8])),
       { id: 'carta-traghetti', type: 'line', source: 'nomi', 'source-layer': 'transportation', minzoom: 6, filter: classe(['ferry']),
-        layout: nascosto, paint: { 'line-color': '#5c8fb3', 'line-width': 1, 'line-dasharray': [3, 3] } }
+        layout: nascosto, paint: { 'line-color': '#5c8fb3', 'line-opacity': 0.45, 'line-width': 0.8, 'line-dasharray': [3, 3] } }
     ];
   }
   var STRATI_CARTA = stratiCarta().map(function (l) { return l.id; });
@@ -151,16 +152,16 @@
         { 'text-color': '#f6e4c0' }),
       scritta('ov-frazioni', 'place', 11.5, classe(['hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling']),
         { 'text-size': 11, 'symbol-sort-key': ['get', 'rank'] }, { 'text-color': '#e9eef5' }),
+      scritta('ov-regioni', 'place', 4.5, classe(['state', 'province']),
+        { 'text-size': z([4.5, 10, 8, 13]), 'text-transform': 'uppercase', 'text-letter-spacing': 0.12,
+          'symbol-sort-key': ['get', 'rank'] }, { 'text-color': '#ffe9a8' }, 9),
       scritta('ov-paesi', 'place', 9, classe(['village']),
         { 'text-size': z([9, 10.5, 14, 13.5]), 'symbol-sort-key': ['get', 'rank'] }, {}),
       scritta('ov-cittadine', 'place', 6.5, classe(['town']),
         { 'text-size': z([6.5, 10.5, 12, 15]), 'symbol-sort-key': ['get', 'rank'] }, {}),
       scritta('ov-citta', 'place', 3.5, classe(['city']),
         { 'text-font': ['Noto Sans Bold'], 'text-size': z([3.5, 10.5, 8, 15, 13, 20]), 'symbol-sort-key': ['get', 'rank'] }, {}),
-      scritta('ov-regioni', 'place', 4.5, classe(['state', 'province']),
-        { 'text-size': z([4.5, 10, 8, 13]), 'text-transform': 'uppercase', 'text-letter-spacing': 0.12,
-          'symbol-sort-key': ['get', 'rank'] }, { 'text-color': '#ffe9a8' }, 9),
-      scritta('ov-stati', 'place', 1.4, classe(['country']),
+      scritta('ov-stati', 'place', 1.4, ['all', classe(['country']), ['!', ['in', ['coalesce', ['get', 'iso_a2'], ''], ['literal', ['VA', 'SM', 'MC', 'LI', 'AD']]]]],
         { 'text-font': ['Noto Sans Bold'], 'text-size': z([1.4, 10, 5, 17]), 'symbol-sort-key': ['get', 'rank'] }, {}, 7.5)
     ];
   }
@@ -425,6 +426,8 @@
     /* il globo che gira da solo manda un «moveend» a ogni fotogramma: quelli non contano (segno «giro») */
     mappa.on('moveend', function (e) { if (!(e && e.giro)) caricaZona(); });
     mappa.on('moveend', function (e) { if (!(e && e.giro) && $('solo-vista').checked) disegnaElenco(); });
+    /* i nomi dei luoghi sopra i punti, così non restano coperti; sotto i nomi e i segni propri dell'atlante */
+    mappa.getStyle().layers.map(function (x) { return x.id; }).filter(function (id) { return STRATI_NOMI.indexOf(id) >= 0; }).forEach(function (id) { var l = mappa.getLayer(id); if (l && l.type === 'symbol' && mappa.getLayer('omonimi-alone')) mappa.moveLayer(id, 'omonimi-alone'); });
     pronta = true;
     /* ora gli strati ci sono: eseguo ciò che era in attesa (dopo il resto della preparazione) */
     setTimeout(function () { inAttesaMappa.splice(0).forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }, 0);
