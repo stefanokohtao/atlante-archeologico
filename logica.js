@@ -32,7 +32,7 @@ var Atlante = (function () {
     if (anno >= 9999) return 'oggi';
     if (anno <= -1000000) {
       var m = Math.round(-anno / 100000) / 10;
-      return String(m).replace('.', ',') + ' milioni di anni fa';
+      return m === 1 ? '1 milione di anni fa' : String(m).replace('.', ',') + ' milioni di anni fa';
     }
     if (anno <= -10000) return migliaia(2000 - anno) + ' anni fa';
     if (anno < 0) return migliaia(-anno) + ' a.C.';
@@ -48,8 +48,9 @@ var Atlante = (function () {
     return semplifica([s.nome, s.titolo, s.paese, s.civilta, s.tipo].join(' '));
   }
 
+  /* «Grecia (Creta)», «Regno Unito (Orcadi)»: conta il paese, non l'isola fra parentesi */
   function paesiDi(s) {
-    return String(s.paese || '').split(/\s*[,\/]\s*/).filter(Boolean);
+    return String(s.paese || '').replace(/\s*\([^)]*\)/g, '').split(/\s*[,\/]\s*/).map(function (p) { return p.trim(); }).filter(Boolean);
   }
 
   /* filtri: { testo, epoche: {id: true/false}, finoA: anno, paese: nome }
@@ -292,6 +293,20 @@ var Atlante = (function () {
     return { sud: la[0], nord: la[1], ovest: lo[0], est: lo[1] };
   }
 
+  /* Il traduttore automatico verso il catalano (modelli di Softcatalà) scrive male le sigle delle date che trova nel testo
+     di partenza: «500 a.C.» diventa «500 aC. C.», «av. J.-C.» «aC. -C.». In catalano si scrive «aC» e «dC». */
+  function sigleCatalane(testo) {
+    /* il punto che chiudeva la frase finisce dentro la sigla rovinata: resta se dopo c'è la fine o una maiuscola */
+    function fine(l, pos, tutto) {
+      var dopo = tutto.slice(pos).replace(/^\s+/, '');
+      return l + 'C' + (!dopo || /^[A-ZÀ-Ý«"(]/.test(dopo) && !/^\(/.test(dopo) ? '.' : '');
+    }
+    return String(testo || '')
+      .replace(/\b([ad])C\.\s*-?\s*C\.(?=$|[\s,;:)])/g, function (m, l, i, tutto) { return fine(l, i + m.length, tutto); })
+      .replace(/\b([ad])\.\s?C\.(?=$|[\s,;:)])/g, function (m, l, i, tutto) { return fine(l, i + m.length, tutto); })
+      .replace(/\b([ad])C\.(?=\s+[a-zà-ú(])/g, '$1C');
+  }
+
   /* Divide un testo lungo in pezzi non più lunghi di «massimo», tagliando alla fine delle frasi:
      serve per mandarlo al traduttore un po' alla volta. */
   function spezza(testo, massimo) {
@@ -377,7 +392,7 @@ var Atlante = (function () {
     EPOCHE: EPOCHE, TAPPE: TAPPE, epocaDi: epocaDi, formattaAnno: formattaAnno, filtra: filtra,
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
-    spezza: spezza, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
+    spezza: spezza, sigleCatalane: sigleCatalane, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
     daIndice: daIndice, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, suggerisci: suggerisci, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();

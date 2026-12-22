@@ -14,6 +14,17 @@ var CASE_FOTO = { 'upload.wikimedia.org': 1, 'thumb.wikimedia.org': 1 };
 var messi = 0;
 
 function senzaDomanda(indirizzo) { var u = new URL(indirizzo); u.search = ''; u.hash = ''; return u.href; }
+/* un pezzo di mappa vero e proprio (…/z/x/y.pbf, immagini): non cambia mai. Il resto (descrizione della mappa,
+   stili, caratteri) cambia: per esempio la descrizione di OpenFreeMap punta ogni settimana a una raccolta nuova. */
+function pezzoDiMappa(u) { return /\/\d+\/\d+\/\d+(@2x)?(\.(pbf|png|jpe?g|webp|mvt))?$/.test(u.pathname) || /\.(pbf|png|jpe?g|webp)$/.test(u.pathname); }
+/* mette da parte la risposta solo se è cambiata (stessa etichetta del server = stesso file): niente riscritture inutili */
+function conserva(c, chiave, risposta) {
+  return c.match(chiave).then(function (vecchia) {
+    var etichetta = risposta.headers.get('etag');
+    if (vecchia && etichetta && vecchia.headers.get('etag') === etichetta) return;
+    return c.put(chiave, risposta);
+  });
+}
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(NOME).then(function (c) {
@@ -28,9 +39,12 @@ self.addEventListener('install', function (e) {
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
+  /* via solo le vecchie copie dell'Atlante: allo stesso indirizzo (stefanokohtao.github.io) vivono anche altre app
+     (Atlante Fauna «fauna-…», Atlante del Vino «vino-…») e le loro copie per l'uso senza rete non vanno toccate */
   e.waitUntil(caches.keys().then(function (nomi) {
-    return Promise.all(nomi.filter(function (n) { return n !== NOME && n !== MAPPA && n !== FOTO; }).map(function (n) { return caches.delete(n); }));
-  }).then(function () { return self.clients.claim(); }));
+    return Promise.all(nomi.filter(function (n) { return /^atlante-/.test(n) && n !== NOME && n !== MAPPA && n !== FOTO; })
+      .map(function (n) { return caches.delete(n); }));
+  }).then(sfoltisci).then(function () { return self.clients.claim(); }));
 });
 
 /* Tiene la copia della mappa sotto il tetto: toglie i pezzi messi da parte per primi. */
@@ -47,20 +61,39 @@ self.addEventListener('fetch', function (e) {
   if (r.method !== 'GET') return;
   var u = new URL(r.url);
   if (u.origin === self.location.origin) {
+    var dallaCopia = function () {
+      return caches.match(senzaDomanda(r.url)).then(function (salvata) {
+        return salvata || (r.mode === 'navigate' ? caches.match(senzaDomanda(new URL('index.html', self.location.href).href)) : undefined);
+      });
+    };
     e.respondWith(fetch(r).then(function (risposta) {
       if (risposta && risposta.ok) {
         var copia = risposta.clone();
-        caches.open(NOME).then(function (c) { return c.put(senzaDomanda(r.url), copia); }).catch(function () {});
+        caches.open(NOME).then(function (c) { return conserva(c, senzaDomanda(r.url), copia); }).catch(function () {});
+        return risposta;
       }
+      /* server in difficoltà (5xx): meglio la copia messa da parte, se c'è */
+      if (risposta && risposta.status >= 500) return dallaCopia().then(function (salvata) { return salvata || risposta; });
       return risposta;
     }).catch(function () {
-      return caches.match(senzaDomanda(r.url)).then(function (salvata) {
-        return salvata || (r.mode === 'navigate' ? caches.match(senzaDomanda(new URL('index.html', self.location.href).href)) : undefined) || Response.error();
-      });
+      return dallaCopia().then(function (salvata) { return salvata || Response.error(); });
     }));
     return;
   }
   if (u.protocol !== 'https:') return;
+  if (CASE_MAPPA[u.hostname] && r.mode === 'cors' && !pezzoDiMappa(u)) {
+    /* descrizioni della mappa, stili, caratteri: dalla rete (cambiano); senza rete, l'ultima copia */
+    e.respondWith(fetch(r).then(function (risposta) {
+      if (risposta && risposta.ok) {
+        var copia = risposta.clone();
+        caches.open(MAPPA).then(function (c) { return c.put(r.url, copia); }).catch(function () {});
+      }
+      return risposta;
+    }).catch(function () {
+      return caches.open(MAPPA).then(function (c) { return c.match(r.url); }).then(function (salvata) { return salvata || Response.error(); });
+    }));
+    return;
+  }
   if (CASE_MAPPA[u.hostname] && r.mode === 'cors') {
     /* pezzi di mappa: prima la copia (non cambiano), poi la rete */
     e.respondWith(caches.open(MAPPA).then(function (c) {
@@ -68,7 +101,7 @@ self.addEventListener('fetch', function (e) {
         return salvata || fetch(r).then(function (risposta) {
           if (risposta && risposta.ok) {
             c.put(r.url, risposta.clone()).catch(function () {});
-            if (++messi % 150 === 0) sfoltisci();
+            if (++messi % 150 === 1) sfoltisci();     /* anche al primo pezzo dopo ogni risveglio */
           }
           return risposta;
         });

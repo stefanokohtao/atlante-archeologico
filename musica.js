@@ -328,21 +328,28 @@ var Musica = (function () {
       misura = ctx.createAnalyser(); misura.fftSize = 2048;
       uscita.connect(ctx.destination); uscita.connect(misura);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    /* «suspended», ma su iPhone anche «interrupted» (dopo una telefonata o Siri): si riprende */
+    if (ctx.state !== 'running' && ctx.state !== 'closed' && ctx.resume) ctx.resume();
     accesa = true;
     if (pezzi[0]) suona();
     preparaTutto();
     return true;
   }
+  var attesaSpegni = null;
   function spegni() {
     if (!accesa) return;
     accesa = false;
     clearInterval(timer);
-    if (!ctx || !sorgenti.length) return;
+    if (!ctx) return;
+    if (!sorgenti.length) {                 /* spenta mentre si preparava: nessun suono da sfumare */
+      if (ctx.state === 'running') ctx.suspend();
+      return;
+    }
     uscita.gain.cancelScheduledValues(ctx.currentTime);
     uscita.gain.setValueAtTime(Math.max(uscita.gain.value, 0.0001), ctx.currentTime);
     uscita.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
-    setTimeout(function () {
+    clearTimeout(attesaSpegni);             /* spegni-accendi-spegni veloce: vale solo l'ultima sfumatura */
+    attesaSpegni = setTimeout(function () {
       if (accesa) return;
       fermaSorgenti();
       if (ctx.state === 'running') ctx.suspend();
