@@ -323,7 +323,7 @@ var Lingue = (function () {
     ['Sei qui', 'You are here', 'Estás aquí', 'Vous êtes ici', 'Ets aquí'],
     ['a {km} km', '{km} km away', 'a {km} km', 'à {km} km', 'a {km} km'],
     ['Nomi e confini', 'Names and borders', 'Nombres y fronteras', 'Noms et frontières', 'Noms i fronteres'],
-    ['Mostra o nasconde nomi di città e paesi, confini, fiumi, laghi e monti sopra il satellite', 'Shows or hides names of cities and villages, borders, rivers, lakes and mountains over the satellite view', 'Muestra u oculta nombres de ciudades y pueblos, fronteras, ríos, lagos y montañas sobre el satélite', 'Affiche ou masque les noms de villes et villages, frontières, rivières, lacs et montagnes sur la vue satellite', 'Mostra o amaga noms de ciutats i pobles, fronteres, rius, llacs i muntanyes sobre la imatge de satèl·lit'],
+    ['Mostra o nasconde nomi di città e paesi, confini, fiumi, laghi e monti sulla mappa', 'Shows or hides names of cities and villages, borders, rivers, lakes and mountains on the map', 'Muestra u oculta nombres de ciudades y pueblos, fronteras, ríos, lagos y montañas en el mapa', 'Affiche ou masque les noms de villes et villages, frontières, rivières, lacs et montagnes sur la carte', 'Mostra o amaga noms de ciutats i pobles, fronteres, rius, llacs i muntanyes al mapa'],
     ['Condividi', 'Share', 'Compartir', 'Partager', 'Comparteix'],
     ['Link copiato', 'Link copied', 'Enlace copiado', 'Lien copié', 'Enllaç copiat'],
     ['Non riesco a copiare il link', 'The link could not be copied', 'No se ha podido copiar el enlace', 'Impossible de copier le lien', 'No puc copiar l\'enllaç'],

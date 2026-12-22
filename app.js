@@ -59,11 +59,52 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ---------- Nomi, confini, fiumi e monti sopra il satellite ----------
-     Disegnati dai dati di OpenStreetMap (OpenFreeMap): nomi nella lingua dell'app quando esistono. */
+  /* ---------- Nomi, confini, fiumi e monti su satellite e carta ----------
+     Disegnati dai dati di OpenStreetMap (OpenFreeMap): il nome nella lingua dell'app e, se diverso, quello originale
+     più piccolo sotto (come in Ocean Atlas). */
   function nomeLuogo() {
     return ['coalesce', ['get', 'name:' + L.attuale()], ['get', 'name:latin'], ['get', 'name']];
   }
+  /* coda: una riga in più sotto i nomi (l'altezza dei monti) */
+  function nomeDoppio(coda) {
+    var sotto = { 'font-scale': 0.7, 'text-color': sfondoSatellite ? '#cfe6f5' : '#4f6170' };
+    var uno = ['format', ['var', 'tradotto'], {}], due = ['format', ['var', 'tradotto'], {}, '\n', {}, ['var', 'originale'], sotto];
+    if (coda) { uno = uno.concat(['\n', {}, coda, { 'font-scale': 0.8 }]); due = due.concat(['\n', {}, coda, { 'font-scale': 0.8 }]); }
+    return ['let', 'tradotto', nomeLuogo(), 'originale', ['coalesce', ['get', 'name'], ''],
+      ['case', ['any', ['==', ['var', 'originale'], ''], ['==', ['var', 'tradotto'], ['var', 'originale']]], uno, due]];
+  }
+  function testoMonti() {
+    return ['case', ['has', 'ele'], nomeDoppio(['concat', ['to-string', ['get', 'ele']], ' m']), nomeDoppio()];
+  }
+  /* La «Carta»: terre, acque, boschi, strade ed edifici disegnati con le tessere vettoriali OpenFreeMap (OpenStreetMap),
+     non più l'immagine di tile.openstreetmap.org con i nomi stampati: così i nomi sopra sono tradotti anche qui. */
+  function stratiCarta() {
+    function z(a) { return ['interpolate', ['linear'], ['zoom']].concat(a); }
+    function classe(v) { return ['in', ['get', 'class'], ['literal', v]]; }
+    var nascosto = { visibility: 'none' };
+    function strada(id, min, classi, colore, larghezza) {
+      return { id: id, type: 'line', source: 'nomi', 'source-layer': 'transportation', minzoom: min, filter: classe(classi),
+        layout: { visibility: 'none', 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': colore, 'line-width': larghezza } };
+    }
+    return [
+      { id: 'carta-fondo', type: 'background', layout: nascosto, paint: { 'background-color': '#f2efe6' } },
+      { id: 'carta-ghiaccio', type: 'fill', source: 'nomi', 'source-layer': 'landcover', filter: classe(['ice']), layout: nascosto, paint: { 'fill-color': '#ffffff' } },
+      { id: 'carta-boschi', type: 'fill', source: 'nomi', 'source-layer': 'landcover', filter: classe(['wood', 'forest']), layout: nascosto, paint: { 'fill-color': '#cfe3c0', 'fill-opacity': 0.8 } },
+      { id: 'carta-prati', type: 'fill', source: 'nomi', 'source-layer': 'landcover', filter: classe(['grass', 'farmland', 'wetland']), layout: nascosto, paint: { 'fill-color': '#e3ecd2', 'fill-opacity': 0.7 } },
+      { id: 'carta-sabbia', type: 'fill', source: 'nomi', 'source-layer': 'landcover', filter: classe(['sand']), layout: nascosto, paint: { 'fill-color': '#f5e8c3' } },
+      { id: 'carta-parchi', type: 'fill', source: 'nomi', 'source-layer': 'park', layout: nascosto, paint: { 'fill-color': '#c8e2b3', 'fill-opacity': 0.5 } },
+      { id: 'carta-citta', type: 'fill', source: 'nomi', 'source-layer': 'landuse', filter: classe(['residential', 'suburb', 'neighbourhood', 'commercial', 'industrial']), layout: nascosto, paint: { 'fill-color': '#e7e1d6', 'fill-opacity': z([5, 0.4, 12, 0.8]) } },
+      { id: 'carta-acqua', type: 'fill', source: 'nomi', 'source-layer': 'water', layout: nascosto, paint: { 'fill-color': '#9fcbe8' } },
+      { id: 'carta-fiumi', type: 'line', source: 'nomi', 'source-layer': 'waterway', minzoom: 6, layout: nascosto, paint: { 'line-color': '#9fcbe8', 'line-width': z([6, 0.5, 12, 2, 16, 5]) } },
+      { id: 'carta-edifici', type: 'fill', source: 'nomi', 'source-layer': 'building', minzoom: 14, layout: nascosto, paint: { 'fill-color': '#ddd4c6', 'fill-outline-color': '#cbbfae' } },
+      strada('carta-strade-minori', 11, ['minor', 'service', 'track', 'path'], '#ffffff', z([11, 0.5, 16, 4])),
+      strada('carta-strade', 5, ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'],
+        ['match', ['get', 'class'], ['motorway', 'trunk'], '#f6c27a', '#ffffff'], z([5, 0.4, 10, 1.4, 16, 8])),
+      { id: 'carta-traghetti', type: 'line', source: 'nomi', 'source-layer': 'transportation', minzoom: 6, filter: classe(['ferry']),
+        layout: nascosto, paint: { 'line-color': '#5c8fb3', 'line-width': 1, 'line-dasharray': [3, 3] } }
+    ];
+  }
+  var STRATI_CARTA = stratiCarta().map(function (l) { return l.id; });
   function stratiNomi() {
     var ALONE = 'rgba(8, 14, 24, .85)';
     function z(a) { return ['interpolate', ['linear'], ['zoom']].concat(a); }
@@ -73,8 +114,8 @@
     }
     function scritta(id, strato, minzoom, filtro, layout, paint, maxzoom) {
       var l = { id: id, type: 'symbol', source: 'nomi', 'source-layer': strato, minzoom: minzoom, filter: filtro,
-        layout: Object.assign({ 'text-field': nomeLuogo(), 'text-font': ['Noto Sans Regular'], 'text-size': 12,
-          'text-max-width': 8, 'text-padding': 3 }, layout),
+        layout: Object.assign({ 'text-field': nomeDoppio(), 'text-font': ['Noto Sans Regular'], 'text-size': 12,
+          'text-max-width': 8, 'text-padding': 3, 'text-line-height': 1.15 }, layout),
         paint: Object.assign({ 'text-color': '#ffffff', 'text-halo-color': ALONE, 'text-halo-width': 1.4 }, paint) };
       if (maxzoom) l.maxzoom = maxzoom;
       return l;
@@ -105,7 +146,7 @@
       scritta('ov-nomi-acque', 'water_name', 3, PUNTO,
         { 'text-font': ['Noto Sans Italic'], 'text-size': z([3, 10.5, 10, 13]) }, { 'text-color': '#c6e6ff' }),
       scritta('ov-monti', 'mountain_peak', 7, ['has', 'name'],
-        { 'text-field': ['case', ['has', 'ele'], ['concat', nomeLuogo(), '\n', ['to-string', ['get', 'ele']], ' m'], nomeLuogo()],
+        { 'text-field': testoMonti(),
           'text-size': 10.5, 'symbol-sort-key': ['get', 'rank'] },
         { 'text-color': '#f6e4c0' }),
       scritta('ov-frazioni', 'place', 11.5, classe(['hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling']),
@@ -123,8 +164,27 @@
         { 'text-font': ['Noto Sans Bold'], 'text-size': z([1.4, 10, 5, 17]), 'symbol-sort-key': ['get', 'rank'] }, {}, 7.5)
     ];
   }
-  var STRATI_NOMI = stratiNomi().map(function (l) { return l.id; });
   var nomiAccesi = true, sfondoSatellite = true;
+  var STRATI_NOMI = stratiNomi().map(function (l) { return l.id; });
+  /* i colori di partenza (pensati per il satellite), per rimetterli quando si torna dalla carta */
+  var COLORI_SAT = {};
+  stratiNomi().forEach(function (l) { COLORI_SAT[l.id] = l.paint; });
+  /* sulla carta chiara: testi scuri con alone chiaro, confini viola come nelle carte stampate */
+  var COLORI_CARTA = {
+    'ov-nomi-fiumi': '#2f6f99', 'ov-nomi-acque': '#2f6f99', 'ov-monti': '#6b4a1c', 'ov-regioni': '#7a5a1c', 'ov-frazioni': '#3a4752',
+    'ov-confini-stati': '#7d6a8c', 'ov-confini-regioni': '#a99bb4', 'ov-confini-comuni': '#b9afc2', 'ov-fiumi': '#6fa9d4', 'ov-torrenti': '#6fa9d4'
+  };
+  function coloriNomi(chiaro) {
+    STRATI_NOMI.forEach(function (id) {
+      var l = mappa.getLayer(id);
+      if (!l) return;
+      var p = COLORI_SAT[id];
+      if (l.type === 'symbol') {
+        mappa.setPaintProperty(id, 'text-color', chiaro ? (COLORI_CARTA[id] || '#1b2a36') : p['text-color']);
+        mappa.setPaintProperty(id, 'text-halo-color', chiaro ? 'rgba(255, 255, 255, .9)' : p['text-halo-color']);
+      } else mappa.setPaintProperty(id, 'line-color', chiaro && COLORI_CARTA[id] ? COLORI_CARTA[id] : p['line-color']);
+    });
+  }
 
   /* ---------- Mappa ---------- */
   var mappa;
@@ -133,7 +193,6 @@
   function crediti() {
     return {
       sat: tr('Satellite: {fonte} di EOX (dati Copernicus Sentinel 2016–2017, CC BY 4.0)', { fonte: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>' }),
-      osm: tr('Carta: © {fonte}', { fonte: OSM_LINK }),
       vicino: tr('Immagini ravvicinate: Esri, Maxar, Earthstar Geographics'),
       nomi: tr('Nomi, confini, fiumi e ricerca dei luoghi: © {fonte} (OpenFreeMap, Nominatim)', { fonte: OSM_LINK }),
       rilievo: tr('Rilievi: Mapzen / AWS Terrain Tiles · siti: Wikidata e OpenStreetMap · testi e foto: Wikipedia (CC BY-SA)'),
@@ -172,6 +231,8 @@
     var tela = mappa.getCanvas && mappa.getCanvas();
     if (tela) tela.setAttribute('aria-label', s['Map.Title']);
   }
+  /* unisce e ordina da destra a sinistra le lettere arabe ed ebraiche dei nomi originali; si carica solo se servono */
+  try { if (window.maplibregl && maplibregl.getRTLTextPluginStatus() === 'unavailable') maplibregl.setRTLTextPlugin(new URL('lib/mapbox-gl-rtl-text.js', location.href).href, true); } catch (e) {}
   try {
     mappa = new maplibregl.Map({
       container: 'mappa',
@@ -183,10 +244,6 @@
             type: 'raster', tileSize: 256, maxzoom: 14,
             tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],
             attribution: CREDITI.sat
-          },
-          osm: {
-            type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19,
-            attribution: CREDITI.osm
           },
           vicino: {
             type: 'raster', tileSize: 256, maxzoom: 18,
@@ -207,8 +264,7 @@
         layers: [
           { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': 0.12, 'raster-contrast': 0.08 } },
           { id: 'sat-vicino', type: 'raster', source: 'vicino', minzoom: 12.5 },
-          { id: 'osm', type: 'raster', source: 'osm', layout: { visibility: 'none' } }
-        ].concat(stratiNomi()),
+        ].concat(stratiCarta()).concat(stratiNomi()),
         sky: {
           'sky-color': '#0b1a33', 'horizon-color': '#9cc4ff', 'fog-color': '#cfe3ff', 'sky-horizon-blend': 0.6,
           'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.4,
@@ -474,20 +530,23 @@
       if (!mappa.getLayer('sat')) return;
       mappa.setLayoutProperty('sat', 'visibility', satellite ? 'visible' : 'none');
       mappa.setLayoutProperty('sat-vicino', 'visibility', satellite ? 'visible' : 'none');
-      mappa.setLayoutProperty('osm', 'visibility', satellite ? 'none' : 'visible');
+      STRATI_CARTA.forEach(function (id) { if (mappa.getLayer(id)) mappa.setLayoutProperty(id, 'visibility', satellite ? 'none' : 'visible'); });
+      coloriNomi(!satellite);
     });
     sfondoSatellite = satellite;
-    $('etichette').hidden = !satellite;   // la carta ha già i suoi nomi
     impostaNomi(nomiAccesi);
+    linguaNomi();   // il nome originale sotto cambia colore con lo sfondo
   }
 
-  /* Nomi di città e paesi, confini, fiumi e monti sopra il satellite: si accendono e si spengono con un bottone. */
+  /* Nomi di città e paesi, confini, fiumi e monti sopra satellite e carta: si accendono e si spengono con un bottone.
+     Le strade disegnate sopra il satellite sulla carta non servono: la carta ha le sue. */
   function impostaNomi(accesi) {
     nomiAccesi = accesi;
     $('etichette').setAttribute('aria-pressed', String(accesi));
     quandoPronta(function () {
       STRATI_NOMI.forEach(function (id) {
-        if (mappa.getLayer(id)) mappa.setLayoutProperty(id, 'visibility', accesi && sfondoSatellite ? 'visible' : 'none');
+        var strada = id === 'ov-strade' || id === 'ov-strade-minori';
+        if (mappa.getLayer(id)) mappa.setLayoutProperty(id, 'visibility', accesi && (sfondoSatellite || !strada) ? 'visible' : 'none');
       });
     });
   }
@@ -497,9 +556,7 @@
       STRATI_NOMI.forEach(function (id) {
         var l = mappa.getLayer(id);
         if (!l || l.type !== 'symbol') return;
-        mappa.setLayoutProperty(id, 'text-field', id === 'ov-monti'
-          ? ['case', ['has', 'ele'], ['concat', nomeLuogo(), '\n', ['to-string', ['get', 'ele']], ' m'], nomeLuogo()]
-          : nomeLuogo());
+        mappa.setLayoutProperty(id, 'text-field', id === 'ov-monti' ? testoMonti() : nomeDoppio());
       });
     });
   }
