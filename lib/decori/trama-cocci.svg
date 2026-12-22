@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <!-- Trama per il fondo dei pannelli: cocci, anfore, monete, spirali e rocchi di colonna,
+       con gli attrezzi dell'esploratore (lente, lanterna, chiave antica, la X e il sentiero), appena accennati. Disegno originale dell'Atlante. -->
+  <defs>
+    <path id="anfora" d="M-3.5-18H3.5M-2.6-17.4C-2.6-14-2.2-12-2-10.6C-7.4-8.4-8.6-2.4-7.6 3.6C-6.6 9.6-2.6 15-0 19C2.6 15 6.6 9.6 7.6 3.6C8.6-2.4 7.4-8.4 2-10.6C2.2-12 2.6-14 2.6-17.4M-2.4-14.6C-6.4-14.6-7.4-11.4-6-9.2M2.4-14.6C6.4-14.6 7.4-11.4 6-9.2M-6.8 0.4H6.8"/>
+    <path id="coccio" d="M0 0L13-4L21 5L13 13L2 10ZM4 4.5L16 1.8M5 7.2L14 5.2"/>
+    <path id="coccio2" d="M0 0L9-6L19-2L17 9L5 10ZM4 1L15 0.5"/>
+    <g id="moneta"><circle r="7"/><circle r="4.6"/><path d="M-2 -1.5L0 1.8L2-1.5"/></g>
+    <path id="spirale" d="M0 0C0-2 3-2 3 0C3 3-2 4-3 0C-4-5 4-7 6-1C8 5 0 9-5 5"/>
+    <path id="rocchio" d="M0 0H16V9H0ZM4 0V9M8 0V9M12 0V9"/>
+    <g id="lente"><circle r="7"/><path d="M5 5L13 13"/></g>
+    <g id="lanterna"><path d="M-3-12H3M0-15V-12M-5-9H5L6 8H-6ZM-6 8H6V10H-6ZM-3-9V8M3-9V8"/><path d="M-5-9C-5-12 5-12 5-9"/></g>
+    <g id="chiave"><circle cx="-8" r="4"/><circle cx="-8" r="1.4"/><path d="M-4 0H12M8 0V4M11 0V5"/></g>
+    <path id="piramide" d="M-12 0H12L0-14ZM-6 0L0-14M-8-4H8M-4-9H4"/>
+  </defs>
+  <g fill="none" stroke="#7a5320" stroke-opacity=".16" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#anfora" transform="translate(38 46) rotate(-14)"/>
+    <use href="#coccio" transform="translate(160 26) rotate(18)"/>
+    <use href="#moneta" transform="translate(246 70)"/>
+    <use href="#spirale" transform="translate(100 112) scale(1.2)"/>
+    <use href="#rocchio" transform="translate(20 176) rotate(-8)"/>
+    <use href="#coccio2" transform="translate(206 168) rotate(-24)"/>
+    <use href="#anfora" transform="translate(150 250) rotate(22) scale(.9)"/>
+    <use href="#moneta" transform="translate(70 262) scale(.8)"/>
+    <use href="#coccio" transform="translate(256 248) rotate(64) scale(.8)"/>
+    <use href="#lente" transform="translate(176 104) rotate(-10)"/>
+    <use href="#lanterna" transform="translate(276 148) rotate(8)"/>
+    <use href="#chiave" transform="translate(100 196) rotate(-20)"/>
+    <use href="#piramide" transform="translate(54 120)"/>
+    <path d="M226 18c10 6 16 2 24 8s14 10 26 4" stroke-dasharray="3 4"/>
+    <path d="M281 26l6 6M287 26l-6 6" stroke="#9a2f1a" stroke-opacity=".22" stroke-width="1.6"/>
+  </g>
+  <g fill="#7a5320" fill-opacity=".13">
+    <circle cx="112" cy="44" r="1.4"/><circle cx="118" cy="47" r="1"/><circle cx="114" cy="51" r="1.2"/>
+    <circle cx="140" cy="160" r="1.1"/><circle cx="222" cy="120" r="1.3"/><circle cx="226" cy="125" r="0.9"/>
+    <circle cx="200" cy="220" r="1.2"/><circle cx="290" cy="200" r="1"/><circle cx="16" cy="96" r="1"/>
+  </g>
+</svg>

@@ -685,3 +685,31 @@ select { border-color: var(--bronzo) !important; }
 .autore-modello { font-size: 11.5px; color: var(--tenue); overflow-wrap: anywhere; }
 .chiudi-modello { display: none; justify-self: start; margin-top: 4px; }
 .modelli-3d li.aperto .chiudi-modello { display: inline-block; }
+
+/* ---------- Ornamenti a tema archeologia (v84): disegni originali in lib/decori ----------
+   trama di cocci, anfore, monete e attrezzi dell'esploratore sul fondo dei pannelli; scena di scavo in fondo al pannello;
+   mappa dell'esploratore in cima alle schede senza fotografia; anfora con alloro alla fine di ogni scheda;
+   rosa dei venti da atlante antico sulla mappa. */
+#pannello {
+  background-image: url("lib/decori/trama-cocci.svg"), radial-gradient(ellipse at 20% 0%, rgba(154, 74, 31, .07), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(120, 90, 40, .08), transparent 50%);
+  background-size: 300px 300px, auto, auto; background-attachment: local, scroll, scroll;
+}
+#scheda, #numeri {
+  background-image: url("lib/decori/trama-cocci.svg"), radial-gradient(ellipse at 100% 0%, rgba(154, 74, 31, .06), transparent 50%);
+  background-size: 300px 300px, auto; background-attachment: local, scroll;
+}
+.decoro-scavo { flex: none; height: 150px; margin: 6px -16px 0; pointer-events: none;
+  background: url("lib/decori/scavo.svg") center bottom / 320px 150px no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+#scheda .foto:not(.piena) { min-height: 130px; background: var(--carta-2) url("lib/decori/mappa-tesoro.svg") center / auto 130px no-repeat; }
+#scheda-corpo::after { content: ""; display: block; height: 56px; max-width: 240px; margin: 18px auto 8px;
+  background: url("lib/decori/finale.svg") center / contain no-repeat; }
+.decoro-rosa { position: absolute; right: 18px; bottom: 196px; width: 92px; height: 92px; z-index: 780; pointer-events: none;
+  background: url("lib/decori/rosa-venti.svg") center / contain no-repeat; opacity: .8; transition: opacity .25s;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }
+#app:has(#scheda:not([hidden])) .decoro-rosa, #app:has(#numeri:not([hidden])) .decoro-rosa { opacity: 0; }
+@media (max-width: 760px) { .decoro-rosa { display: none; } }
+@media (prefers-reduced-motion: reduce) { .decoro-rosa { transition: none; } }
+
