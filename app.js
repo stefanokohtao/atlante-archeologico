@@ -645,6 +645,106 @@
     });
   }
 
+  /* ----- modelli 3D del sito e degli oggetti trovati lì (strumenti/modelli3d.py: collegamenti di Wikidata, dati di Sketchfab e Commons).
+     Il visore di Sketchfab si carica solo quando si tocca un'anteprima, uno alla volta e senza tracciamento (dnt=1). ----- */
+  var MODELLI_SUBITO = 6, fileModelli = null;
+  function leggiModelli() {
+    if (!fileModelli) fileModelli = leggi('dati/modelli3d.json').catch(function () { fileModelli = null; return null; });
+    return fileModelli;
+  }
+  function modelli3d(s) {
+    var box = $('scheda-corpo').querySelector('.modelli-3d');
+    if (!box) return;
+    leggiModelli().then(function (d) {
+      var x = d && d.siti && d.siti[s.id];
+      if (!x || !x.modelli || !x.modelli.length || !box.isConnected || $('scheda').getAttribute('data-sito') !== s.id) return;
+      function el(tag, classe, testo) {
+        var e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (testo) e.textContent = testo;
+        return e;
+      }
+      function fuori(a, href, titolo) {
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        if (titolo) a.title = titolo;
+        return a;
+      }
+      box.appendChild(el('h3', '', tr(x.modelli.length > 1 ? 'Modelli 3D' : 'Modello 3D')));
+      box.appendChild(el('p', 'nota', tr('Tocca un\'anteprima per girare il modello con il dito o con il mouse: si carica da Sketchfab solo in quel momento.')));
+      var ul = el('ul', 'modelli');
+      function chiudiAperti() {
+        [].forEach.call(ul.querySelectorAll('li.aperto'), function (li) {
+          var f = li.querySelector('iframe');
+          if (f) f.remove();
+          li.classList.remove('aperto');
+        });
+      }
+      x.modelli.forEach(function (m, i) {
+        var li = el('li'), nome = m.p ? (nellaLingua(m.n) || m.t) : (m.t || nellaLingua(m.n));
+        var pagina = m.k === 's' ? 'https://sketchfab.com/models/' + m.u : 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(m.u.replace(/ /g, '_'));
+        if (i >= MODELLI_SUBITO) li.hidden = true;
+        var anteprima = el(m.k === 's' ? 'button' : 'a', 'anteprima-3d');
+        if (m.k === 's') anteprima.type = 'button';
+        else fuori(anteprima, pagina);
+        anteprima.setAttribute('aria-label', tr(m.k === 's' ? 'Guarda in 3D' : 'Apri su Wikimedia Commons') + ': ' + nome);
+        if (m.i) {
+          var img = el('img');
+          img.loading = 'lazy';
+          img.alt = '';
+          img.src = m.i;
+          img.addEventListener('error', function () { img.remove(); anteprima.classList.add('senza-anteprima'); });
+          anteprima.appendChild(img);
+        } else {
+          anteprima.classList.add('senza-anteprima');   // anteprima non ancora letta da Sketchfab: il visore funziona lo stesso
+        }
+        anteprima.appendChild(el('span', 'segno-3d', '3D'));
+        li.appendChild(anteprima);
+        if (m.k === 's') {
+          anteprima.addEventListener('click', function () {
+            if (li.classList.contains('aperto')) return;
+            chiudiAperti();
+            var f = el('iframe');
+            f.src = 'https://sketchfab.com/models/' + encodeURIComponent(m.u) + '/embed?autostart=1&dnt=1&ui_theme=dark';
+            f.title = tr('Modello 3D') + ': ' + nome;
+            f.allow = 'autoplay; fullscreen; xr-spatial-tracking';
+            f.setAttribute('allowfullscreen', '');
+            li.classList.add('aperto');
+            li.insertBefore(f, anteprima);
+            li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          });
+        }
+        var testo = el('div', 'testo-modello');
+        var titolo = fuori(el('a', 'nome-modello', nome), pagina, tr(m.k === 's' ? 'Apri su Sketchfab' : 'Apri su Wikimedia Commons'));
+        testo.appendChild(titolo);
+        var chi = [m.a ? tr('di {autore}', { autore: m.a }) : '', m.l].filter(Boolean).join(' · ');
+        if (chi) testo.appendChild(el('small', 'autore-modello', chi));
+        if (m.k === 's') {
+          var chiudi = el('button', 'chiudi-modello bottone-piccolo', tr('Chiudi il modello'));
+          chiudi.type = 'button';
+          chiudi.addEventListener('click', chiudiAperti);
+          testo.appendChild(chiudi);
+        }
+        li.appendChild(testo);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (x.modelli.length > MODELLI_SUBITO) {
+        var tutti = el('button', 'bottone-piccolo', tr('Mostra tutti ({n})', { n: L.numero(x.modelli.length) }));
+        tutti.type = 'button';
+        tutti.addEventListener('click', function () {
+          [].forEach.call(ul.children, function (li) { li.hidden = false; });
+          tutti.remove();
+        });
+        box.appendChild(tutti);
+      }
+      box.appendChild(el('p', 'fonte', (x.tutti > x.modelli.length ? tr('Ci sono {n} modelli 3D di questo sito: qui ne vedi {m}.', { n: L.numero(x.tutti), m: L.numero(x.modelli.length) }) + ' ' : '') +
+        tr('Fonte: Wikidata (CC0); modelli da Sketchfab e Wikimedia Commons, con autore e licenza.')));
+      box.hidden = false;
+    });
+  }
+
   /* ----- strade romane: Itiner-e (de Soto, Pažout, Brughmans et al. 2025, CC BY 4.0), preparate da strumenti/strade_romane.py.
      Il file (circa 1 MB compresso) si scarica solo la prima volta che si accende il livello. ----- */
   var stradeAccese = false, stradeCaricate = null;
@@ -1326,6 +1426,7 @@
         (d.altro || []).map(function (a) { return blocco(A.sicuro(a[0]), a[1], straniera, straniera); }).join('');
     }
     html += '<section class="reperti-musei" hidden></section>';   // riempita da repertiMusei(s) quando arriva il file
+    html += '<section class="modelli-3d" hidden></section>';       // riempita da modelli3d(s)
     html += sezioneAntichi(s) + sezioneStudiosi(s);
     html += '<section class="vicini"><h3>' + A.sicuro(tr('Siti vicini')) + '</h3><ul>' + A.vicini(siti, s, 6).map(function (v) {
         return '<li><button type="button" data-vicino="' + A.sicuro(v.sito.id) + '"><i style="background:' +
@@ -1338,6 +1439,7 @@
     descrizioneStudiosi(s);
     nomiAntichi(s);
     repertiMusei(s);
+    modelli3d(s);
     $('scheda').setAttribute('data-sito', s.id);
     mostraScheda();
     $('dall-alto').addEventListener('click', function () { if (mappa) voloRavvicinato(s); });

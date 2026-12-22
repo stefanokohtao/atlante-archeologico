@@ -661,3 +661,27 @@ select { border-color: var(--bronzo) !important; }
 .museo-reperto { font-size: 12.5px; font-weight: 600; color: var(--accento); }
 .data-reperto { font-size: 12px; color: var(--tenue); }
 
+/* ----- modelli 3D nella scheda ----- */
+.modelli-3d { margin-top: 18px; }
+#scheda .modelli-3d p::first-letter { float: none; font: inherit; color: inherit; padding: 0; }
+.modelli-3d .modelli { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.modelli-3d li { display: grid; gap: 6px; align-content: start; padding: 6px; border: 1px solid var(--riga); border-radius: 10px; background: var(--carta-2); min-width: 0; }
+.modelli-3d li[hidden] { display: none; }
+.modelli-3d li.aperto { grid-column: 1 / -1; }
+.anteprima-3d { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 7px; overflow: hidden;
+  background: var(--riga); cursor: pointer; }
+.anteprima-3d img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.anteprima-3d:hover img, .anteprima-3d:focus-visible img { filter: brightness(1.08); }
+.segno-3d { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 999px; font: 700 11px/1.4 "Cinzel", Georgia, serif;
+  letter-spacing: .5px; color: #fff; background: rgba(40, 16, 2, .78); }
+.anteprima-3d.senza-anteprima { background: radial-gradient(circle at 35% 30%, #6b4423, #2a1608 75%); }
+.anteprima-3d.senza-anteprima .segno-3d { right: 50%; bottom: 50%; transform: translate(50%, 50%); padding: 6px 16px; font-size: 18px;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .45); }
+.modelli-3d li.aperto .anteprima-3d { display: none; }
+.modelli-3d iframe { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 70vh; border: 0; border-radius: 7px; background: #111; }
+.testo-modello { display: grid; gap: 2px; min-width: 0; }
+.nome-modello { font: 700 13.5px/1.25 "Iowan Old Style", Palatino, Georgia, serif; color: var(--inchiostro); text-decoration: none; overflow-wrap: anywhere; }
+.nome-modello:hover, .nome-modello:focus-visible { color: var(--accento); text-decoration: underline; }
+.autore-modello { font-size: 11.5px; color: var(--tenue); overflow-wrap: anywhere; }
+.chiudi-modello { display: none; justify-self: start; margin-top: 4px; }
+.modelli-3d li.aperto .chiudi-modello { display: inline-block; }
