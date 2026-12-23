@@ -28,9 +28,12 @@ function conserva(c, chiave, risposta) {
   });
 }
 
+/* NOME non si alza mai: nella stessa copia stanno le schede salvate per l'uso senza rete, e un NOME nuovo le cancellerebbe.
+   Per far arrivare ai telefoni file nuovi (es. le icone nuove del 23/12/2026) basta che questo file cambi: il telefono
+   reinstalla, e «no-cache» chiede al server ogni file di BASE (se non è cambiato risponde «uguale», senza riscaricarlo). */
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(NOME).then(function (c) {
-    return Promise.all(BASE.map(function (f) { return c.add(f).catch(function () {}); })).then(function () {
+    return Promise.all(BASE.map(function (f) { return c.add(new Request(f, { cache: 'no-cache' })).catch(function () {}); })).then(function () {
       /* le bandierine dei paesi: piccole, le tengo tutte */
       return fetch('dati/bandiere.json').then(function (r) { return r.json(); }).then(function (b) {
         var sigle = {};
