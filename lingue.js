@@ -372,6 +372,8 @@ var Lingue = (function () {
     ['Foto successiva', 'Next photo', 'Foto siguiente', 'Photo suivante', 'Foto següent'],
     ['Autore e licenza', 'Author and licence', 'Autor y licencia', 'Auteur et licence', 'Autor i llicència'],
     ['Fotografia di {nome}', 'Photograph of {nome}', 'Fotografía de {nome}', 'Photographie de {nome}', 'Fotografia de {nome}'],
+    /* giochi.js: aspetta i dati se il gioco si apre subito (pezzo comune, 24/12/2026) */
+    ['Un attimo: sto caricando i dati…', 'Just a moment: loading the data…', 'Un momento: estoy cargando los datos…', 'Un instant : je charge les données…', 'Un moment: estic carregant les dades…'],
     /* «Con i mezzi pubblici» di portami.js (pezzo comune, punto 38, 24/12/2026) */
     ['Con i mezzi pubblici', 'By public transport', 'En transporte público', 'En transports en commun', 'En transport públic'],
     ['Indicazioni con i mezzi pubblici in {app}', 'Public transport directions in {app}', 'Indicaciones en transporte público en {app}', 'Itinéraire en transports en commun dans {app}', 'Indicacions en transport públic a {app}'],

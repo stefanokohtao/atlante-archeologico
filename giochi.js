@@ -362,8 +362,15 @@ var Giochi = (function () {
         (al.quante() ? ' <button type="button" class="testo" data-g="svuota">' + sicuro(tr('Svuota l\'album')) + '</button>' : '') + '</p>';
       evento('menu', { carte: t.perRarita.reduce(function (x, y) { return x + y; }, 0), totale: voci().length, paesi: t.paesi, fascia: fascia });
     }
-    function comincia(tipo, seme) {
+    function comincia(tipo, seme, attese) {
       seme = seme == null ? Math.floor(Math.random() * 4294967295) : seme;
+      /* dati non ancora arrivati (gioco aperto subito dopo l'apertura della pagina): si aspetta fino a 15 s invece di dire che mancano (Vino) */
+      attese = attese || 0;
+      if (!voci().length && attese < 30) {
+        fin.innerHTML = '<p role="status">' + sicuro(tr('Un attimo: sto caricando i dati…')) + '</p>';
+        setTimeout(function () { if (!fin.hidden) comincia(tipo, seme, attese + 1); }, 500);
+        return;
+      }
       var d;
       if (tipo === 'mistero') { var m = mistero(adatte(), come(), numeroDelGiorno(), fascia); d = m ? [m] : []; }
       else d = partita(adatte(), come(), { seme: seme, fascia: fascia, quante: Math.max(6, squadre * 3), tipi: tipo === 'misto' ? pronti().concat(Object.keys(o.extra || {})) : [tipo], extra: o.extra });
@@ -527,6 +534,7 @@ var Giochi = (function () {
     "Svuota l'album",
     "Vuoi davvero svuotare l'album? Le carte si perdono.",
     "Per questo gioco mancano i dati.",
+    "Un attimo: sto caricando i dati…",
     "Indietro",
     "Domanda {n} di {m}",
     "Tocca alla squadra {n}",
