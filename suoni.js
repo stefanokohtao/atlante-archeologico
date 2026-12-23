@@ -125,7 +125,7 @@ var Suoni = (function () {
   function crea(o) {
     o = o || {};
     var tema = TEMI[o.tema] ? o.tema : 'campane', chiave = (o.prefisso || 'atlante') + '-suoni', ac = null, uscita = null, si = true;
-    try { si = localStorage.getItem(chiave) !== '0'; } catch (e) {}
+    try { var v = localStorage.getItem(chiave); si = v !== '0' && v !== 'false'; } catch (e) {}   /* 'false': come salvavano gli atlanti i loro suoni fatti a mano */
     function contesto() {
       if (ac) return ac;
       var C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext); if (!C) return null;
