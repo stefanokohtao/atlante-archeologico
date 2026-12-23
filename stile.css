@@ -446,19 +446,17 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
 .azioni { align-items: stretch; }
 .azioni .bottone-piccolo { display: inline-flex; align-items: center; gap: 4px; }
 
-/* Vai a un luogo e siti vicino a me */
-.luogo { display: flex; gap: 6px; margin: 8px 0 6px; }
-.luogo input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--riga); border-radius: 8px; background: #fff; font: inherit; color: inherit; }
-.luogo button { border: 0; border-radius: 8px; padding: 8px 14px; background: var(--accento); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-.luoghi { list-style: none; margin: 0 0 6px; padding: 0; border: 1px solid var(--riga); border-radius: 8px; overflow: hidden; background: #fff; }
-.luoghi li + li { border-top: 1px solid var(--riga); }
-.luoghi button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 10px; font: inherit; font-size: 13px; color: inherit; cursor: pointer; }
-.luoghi button:hover, .luoghi button:focus-visible { background: var(--carta-2); }
+/* Siti vicino a me */
 #vicino-a-me { width: 100%; margin: 0 0 4px; }
 #luogo-stato:empty { display: none; }
-.sei-qui { width: 16px; height: 16px; border-radius: 50%; background: #2f7df6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47, 125, 246, .3), 0 2px 6px rgba(0, 0, 0, .5); }
+/* «Vicino a me» (vicino.js, pezzo comune del Metodo Atlanti): bottone occupato mentre cerca, distanza nell'elenco, pallino che pulsa */
+#vicino-a-me[aria-busy=true] { opacity: .7; cursor: progress; }
+.distanza { color: var(--accento); font-weight: 600; white-space: nowrap; }
+.sei-qui { width: 16px; height: 16px; border-radius: 50%; background: #2f7df6; border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(47, 125, 246, .6), 0 2px 6px rgba(0, 0, 0, .5);
+  animation: sei-qui 2s infinite; }
+@keyframes sei-qui { 70% { box-shadow: 0 0 0 14px rgba(47, 125, 246, 0), 0 2px 6px rgba(0, 0, 0, .5); } 100% { box-shadow: 0 0 0 0 rgba(47, 125, 246, 0), 0 2px 6px rgba(0, 0, 0, .5); } }
+@media (prefers-reduced-motion: reduce) { .sei-qui { animation: none; box-shadow: 0 0 0 6px rgba(47, 125, 246, .3), 0 2px 6px rgba(0, 0, 0, .5); } }
 #etichette[hidden] { display: none; }
-.luoghi .capo { padding: 6px 10px; font-size: 12px; color: var(--tenue); background: var(--carta-2); }
 
 /* Categorie */
 #categorie .chip .segno { margin-right: 5px; }
@@ -486,21 +484,23 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
 #scheda dl { border-top: 2px double var(--riga); border-bottom: 2px double var(--riga); }
 .bottone-largo, .bottone-piccolo.pieno { letter-spacing: .3px; }
 
-/* ---------- Tendina della ricerca per nome ---------- */
-.luogo[hidden] { display: none; }
-.suggerimenti { list-style: none; margin: -6px 0 0; padding: 0; border: 1px solid var(--riga); border-radius: 10px; overflow: hidden;
-  background: #fff; box-shadow: var(--ombra); position: relative; z-index: 4; max-height: 60vh; overflow-y: auto; }
-.suggerimenti li + li { border-top: 1px solid var(--riga); }
-.suggerimenti .capo { padding: 6px 10px; font-size: 12px; color: var(--tenue); background: var(--carta-2); }
-.suggerimenti button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent;
-  padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; }
-.suggerimenti button:hover, .suggerimenti button:focus-visible { background: var(--carta-2); outline: none; }
-.suggerimenti button:focus-visible { box-shadow: inset 3px 0 0 var(--accento), inset 0 0 0 1px var(--accento); }
-.suggerimenti .chi { min-width: 0; display: block; line-height: 1.3; }
-.suggerimenti .chi strong { font-weight: 600; }
-.suggerimenti .chi em { color: var(--tenue); font-size: 13px; }
-.suggerimenti .chi small { display: block; color: var(--tenue); font-size: 12px; }
-.suggerimenti .altrove { color: var(--accento); font-size: 13px; }
+/* ---------- Ricerca con bandierina: la tendina di ricerca.js (pezzo comune del Metodo Atlanti), con i colori dell'Atlante ---------- */
+.tendina { position: absolute; z-index: 1100; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 0; list-style: none; max-height: 60vh; overflow: auto;
+  background: #fff; border: 1px solid var(--riga); border-radius: 10px; box-shadow: var(--ombra); overscroll-behavior: contain; }
+.tendina[hidden] { display: none; }
+.tendina li[role=option] { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; border-top: 1px solid var(--riga); }
+.tendina li:first-child { border-top: 0; }
+.tendina li[aria-selected=true], .tendina li[role=option]:hover { background: var(--carta-2); box-shadow: inset 3px 0 0 var(--accento); }
+.tendina .capo { padding: 6px 10px; font-size: 12px; color: var(--tenue); background: var(--carta-2); border-top: 1px solid var(--riga); }
+.tendina .chi { min-width: 0; display: block; line-height: 1.3; }
+.tendina .chi strong { font-weight: 600; }
+.tendina .chi em { color: var(--tenue); font-size: 13px; }
+.tendina .chi small { display: block; color: var(--tenue); font-size: 12px; }
+.tendina .altrove { color: var(--accento); font-size: 13px; }
+.tendina mark { background: none; color: var(--accento); font-weight: 700; }
+/* nella tendina la bandierina è un carattere (ricerca.js), non il disegno della scheda */
+.tendina .bandiera { width: 22px; height: auto; box-shadow: none; border-radius: 0; text-align: center; font-size: 18px; line-height: 1; vertical-align: 0; }
+.tendina .bandiera.sigla { font-size: 10px; font-weight: 700; border: 1px solid var(--tenue); border-radius: 3px; padding: 2px 0; }
 .bandiera { flex: none; width: 20px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); object-fit: cover; vertical-align: -2px; }
 .bandiera.vuota { box-shadow: none; display: inline-block; text-align: center; line-height: 15px; font-size: 15px; }
 #musica[hidden] { display: none; }
@@ -518,7 +518,7 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
 .cerca input::placeholder { font-style: italic; }
 .chip { border-color: rgba(185, 138, 62, .55); transition: background .15s, box-shadow .15s, opacity .15s; }
 .chip.attivo { box-shadow: 0 1px 0 rgba(122, 83, 32, .35), inset 0 0 0 1px rgba(185, 138, 62, .35); }
-.bottone-largo:not(.chiaro), .bottone-piccolo.pieno, .luogo button {
+.bottone-largo:not(.chiaro), .bottone-piccolo.pieno {
   background: linear-gradient(180deg, #ad5524, #8a3f17); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 2px rgba(60, 30, 10, .3);
 }
 .bottone-largo.chiaro { border-color: var(--bronzo-scuro); }
@@ -619,7 +619,8 @@ select { border-color: var(--bronzo) !important; }
   #barra-telefono .cerca { position: static; margin: 0; padding: 0; background: none; z-index: auto; }
   /* 16 px: con caratteri più piccoli l'iPhone ingrandisce la pagina quando si tocca la casella */
   #barra-telefono .cerca input { height: 44px; font-size: 16px; box-shadow: var(--ombra); }
-  #barra-telefono .suggerimenti { grid-column: 1 / -1; margin: 0; max-height: 55vh; }
+  /* la casella sta in alto: la tendina si apre verso il basso, corta abbastanza da non finire sotto la tastiera */
+  #barra-telefono .tendina { margin: 6px 0 0; max-height: 40vh; }
   #barra-telefono #luogo-stato { display: none; }
   #barra-telefono #luogo-stato.nuovo:not(:empty) {
     display: block; grid-column: 1 / -1; justify-self: start; max-width: calc(100% - 52px); margin: 0; padding: 6px 12px; border-radius: 10px;
@@ -755,3 +756,97 @@ select { border-color: var(--bronzo) !important; }
 @media (max-width: 900px), (max-height: 500px) {
   #confini-anno { max-width: 100%; }
 }
+/* notizie dei ricercatori dell'Atlante, con le loro fonti (app.js, sezioneRicerche) */
+.ricerche-box { margin-top: 18px; }
+.ricerche-box dl { margin: 6px 0; }
+.ricerche-box .fonti-ricerche { margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+.ricerche-box .fonti-ricerche small { color: var(--tenue); }
+.ricerche-box a { color: var(--accento); }
+#scheda .ricerche-box p::first-letter { float: none; font-size: inherit; }
+
+/* ---------- «Portami lì» (portami.js, pezzo comune del Metodo Atlanti) con i colori dell'Atlante ---------- */
+.portami { margin: 12px 0; }
+.portami-va { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 22px; text-decoration: none;
+  background: linear-gradient(180deg, #ad5524, #8a3f17); color: #fff !important; font-weight: 700; min-height: 44px; box-sizing: border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 2px rgba(60, 30, 10, .3); }
+.portami-va:hover { filter: brightness(1.08); }
+.portami-va:focus-visible { outline: 2px solid var(--bronzo); outline-offset: 2px; }
+.portami-altre { margin-top: 6px; }
+.portami-altre a { color: var(--accento); }
+.portami-nota { color: #8a5a00; }
+
+/* ---------- Giochi e carte (giochi.js, pezzo comune del Metodo Atlanti) con i colori dell'Atlante ---------- */
+.giochi-e-novita { margin-top: -6px; }
+.giochi { position: fixed; z-index: 1040; top: 12px; right: 12px; bottom: 12px; width: 400px; overflow: auto; padding: 18px; box-sizing: border-box;
+  background: var(--carta); color: var(--inchiostro); border: 1px solid var(--bronzo); border-radius: 14px; box-shadow: var(--ombra); }
+.giochi[hidden] { display: none; }
+.giochi h2 { margin: 0 0 6px; }
+.giochi h3 { margin: 12px 0 6px; font-size: 1.05rem; }
+.giochi button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--bronzo); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.giochi button:hover { background: var(--carta-2); }
+.giochi button:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+.giochi button:disabled { opacity: .6; cursor: default; }
+.giochi.in-caccia { top: auto; bottom: 12px; max-height: 30vh; }
+.giochi-chiudi { float: right; width: 36px; height: 36px; padding: 0 !important; font-size: 20px !important; line-height: 1; border-radius: 50% !important; }
+.giochi-scelta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.giochi-scelta b { width: 100%; font-size: .85rem; color: var(--tenue); font-weight: 400; }
+.giochi-scelta button { min-height: 40px; }
+.giochi .giochi-scelta button[aria-pressed=true] { background: var(--accento); border-color: var(--accento); color: #fff; }
+.giochi-giorno { display: block; width: 100%; text-align: left; margin: 10px 0; padding: 10px 12px; border-color: var(--accento) !important; }
+.giochi-elenco, .giochi-scelte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.giochi-elenco button, .giochi-scelte button { min-height: 52px; text-align: left; }
+.giochi-scelte { grid-template-columns: 1fr; } .giochi-scelte button { font-size: 1.05rem; }
+.giochi-conto { color: var(--tenue); font-size: .85rem; margin: 0; }
+.giochi-conto .sq0 { color: #b23a1e; } .giochi-conto .sq1 { color: #1f5fa8; } .giochi-conto .sq2 { color: #2e7d32; } .giochi-conto .sq3 { color: #7a3fa0; }
+.giochi-aiuto { font-weight: 600; }
+.giochi-esito { font-size: 1.3rem; font-weight: 700; } .giochi-esito.si { color: #2e7d32; } .giochi-esito.no { color: #b23a1e; }
+.giochi-spiega { background: rgba(185, 138, 62, .12); border-left: 3px solid var(--bronzo); padding: 8px 10px; border-radius: 6px; }
+.giochi .indizi li { margin: 4px 0; }
+.giochi .album { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.giochi .testo { border: 0; background: none; text-decoration: underline; color: var(--accento); padding: 0; min-height: 0; }
+.giochi .testo:hover { background: none; }
+/* le quattro rarità si riconoscono dal colore del bordo e dello sfondo, e dalla scritta in alto */
+.giochi .carta { width: 112px; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+  border-radius: 10px; border: 2px solid #b5a88f; background: linear-gradient(160deg, #fffdf8, #efe7d6); padding: 8px; }
+.giochi .carta.piccola { width: 86px; min-height: 92px; font-size: .8rem; }
+.giochi .carta strong { overflow-wrap: anywhere; }
+.carta-rarita { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); }
+.carta-bandiera { font-size: 1.5rem; line-height: 1; }
+.giochi .carta.r1 { border-color: #2f7fc1; background: linear-gradient(160deg, #f4f9ff, #dcebfa); }
+.giochi .carta.r1 .carta-rarita { color: #1f5fa8; }
+.giochi .carta.r2 { border-color: #8a4fc4; background: linear-gradient(160deg, #faf5ff, #e9dcf7); box-shadow: 0 0 10px rgba(138, 79, 196, .35); }
+.giochi .carta.r2 .carta-rarita { color: #6b3399; }
+.giochi .carta.r3 { border: 3px solid #c9962b; background: linear-gradient(160deg, #fff6d8, #f0d27c); box-shadow: 0 0 14px rgba(201, 150, 43, .6); }
+.giochi .carta.r3 .carta-rarita { color: #7a5200; font-weight: 700; }
+@media (max-width: 900px), (max-height: 500px) {
+  .giochi { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 85vh; border-radius: 14px 14px 0 0; }
+  .giochi.in-caccia { max-height: 28vh; }
+}
+
+/* ---------- «Novità del mese» (novita.js, pezzo comune del Metodo Atlanti) con i colori dell'Atlante ---------- */
+.apri-novita { position: relative; }
+.apri-novita.con-novita::after { content: ''; position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--accento); box-shadow: 0 0 6px var(--accento); }
+.novita { position: fixed; z-index: 1040; top: 12px; right: 12px; bottom: 12px; width: 380px; overflow: auto; padding: 18px; box-sizing: border-box;
+  background: var(--carta); color: var(--inchiostro); border: 1px solid var(--bronzo); border-radius: 14px; box-shadow: var(--ombra); }
+.novita[hidden] { display: none; }
+.novita .chiudi { float: right; width: 36px; height: 36px; padding: 0; font-size: 20px; line-height: 1; border-radius: 50%; }
+.novita h2 { margin: 0 0 6px; }
+.novita h3 { margin: 16px 0 4px; }
+.novita h3::first-letter { text-transform: uppercase; }   /* solo la prima lettera: «capitalize» dava «Desembre Del 2026» */
+.novita h4 { margin: 10px 0 2px; font-size: .95rem; }
+.novita-voci { list-style: none; padding: 0; margin: 4px 0 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.novita-numeri { color: var(--tenue); margin: 2px 0 8px; }
+.novita-note { padding-left: 18px; }
+.novita-note li + li { margin-top: 8px; }
+/* i bottoni della finestra hanno colori propri: non dipendono dallo stile dei bottoni dell'Atlante */
+.novita button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--bronzo); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.novita button:hover { background: var(--carta-2); }
+.novita button.testo { background: none; border: 0; padding: 2px 0; color: var(--accento); text-decoration: underline; text-align: left; }
+.novita button:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+@media (max-width: 900px), (max-height: 500px) {
+  .novita { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 85vh; border-radius: 14px 14px 0 0; }
+}
+/* classi proprie dei pezzi comuni (non «nota» dell'Atlante) e bottoni che un tocco lento non trasforma in selezione del testo */
+.giochi-nota, .novita-piede { color: var(--tenue); font-size: .88rem; margin: 8px 0 0; }
+.novita-piede { margin-top: 14px; }
+.giochi button, .novita button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

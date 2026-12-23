@@ -14,24 +14,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Archeologia">
 <!-- Il riquadro che compare quando il link viene mandato su WhatsApp, Telegram, per mail o sui social -->
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="stile.css?v=91">
+<!-- anteprima del link: la scrive strumenti/anteprima_link.py, non a mano -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Atlante Archeologico">
 <meta property="og:title" content="Atlante Archeologico">
-<meta property="og:description" content="Una mappa del mondo con oltre 50.000 siti archeologici, templi e castelli, su un globo 3D. In italiano, inglese, spagnolo, francese e catalano.">
+<meta property="og:description" content="Mappa interattiva dei siti archeologici del mondo, dalla preistoria a oggi, in 3D o piana.">
 <meta property="og:url" content="https://stefanokohtao.github.io/atlante-archeologico/">
-<meta property="og:image" content="https://stefanokohtao.github.io/atlante-archeologico/anteprima.jpg">
+<meta property="og:image" content="https://stefanokohtao.github.io/atlante-archeologico/anteprima.jpg?i=8868cee1">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="La scritta Atlante Archeologico accanto a un globo su cui i siti archeologici brillano come luci dorate">
+<meta property="og:image:alt" content="La scritta Atlante Archeologico con l&#x27;icona dell&#x27;anfora, accanto a un globo notturno su cui brillano i veri siti archeologici dell&#x27;Atlante">
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="ca_ES">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=90">
+<!-- /anteprima del link -->
 </head>
 <body>
 <div id="app">
@@ -46,15 +48,8 @@
 
     <label class="cerca">
       <span class="nascosto">Cerca un sito o una città</span>
-      <input id="cerca" type="search" placeholder="Cerca un sito o una città…" autocomplete="off" role="combobox" aria-controls="suggerimenti" aria-expanded="false" enterkeyhint="search">
+      <input id="cerca" type="search" placeholder="Cerca un sito o una città…" autocomplete="off" enterkeyhint="search">
     </label>
-    <ul id="suggerimenti" class="suggerimenti" hidden></ul>
-
-    <form id="vai-luogo" class="luogo" role="search" hidden aria-label="Vai a una città, un paese o una nazione">
-      <input id="luogo" type="search" placeholder="Vai a città, paese, nazione…" autocomplete="off" aria-label="Vai a una città, un paese o una nazione">
-      <button id="luogo-vai" type="submit">Vai</button>
-    </form>
-    <ul id="luoghi" class="luoghi" hidden></ul>
     <button id="vicino-a-me" type="button" class="bottone-largo chiaro" title="Porta la mappa dove ti trovi ed elenca i siti dal più vicino">Siti vicino a me</button>
     <p id="luogo-stato" class="nota" role="status"></p>
 
@@ -71,6 +66,10 @@
     <div class="due-bottoni">
       <button id="apri-numeri" type="button" class="bottone-largo">Confronti e numeri</button>
       <button id="a-caso" type="button" class="bottone-largo chiaro" title="Apre la scheda di un sito scelto a caso fra quelli che stai vedendo">Sito a caso</button>
+    </div>
+    <div class="due-bottoni giochi-e-novita">
+      <button id="apri-giochi" type="button" class="bottone-largo chiaro apri-giochi">Giochi</button>
+      <button id="apri-novita" type="button" class="bottone-largo chiaro apri-novita" hidden>Novità</button>
     </div>
     <button id="azzera" type="button" class="bottone-testo" hidden>Togli tutti i filtri</button>
 
@@ -201,9 +200,14 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="musica.js?v=90"></script>
-<script src="lingue.js?v=90"></script>
-<script src="logica.js?v=90"></script>
-<script src="app.js?v=90"></script>
+<script src="musica.js?v=91"></script>
+<script src="lingue.js?v=91"></script>
+<script src="logica.js?v=91"></script>
+<script src="ricerca.js?v=91"></script>
+<script src="portami.js?v=91"></script>
+<script src="vicino.js?v=91"></script>
+<script src="giochi.js?v=91"></script>
+<script src="novita.js?v=91"></script>
+<script src="app.js?v=91"></script>
 </body>
 </html>

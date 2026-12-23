@@ -42,6 +42,8 @@ La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlan
 | Sketchfab (modelli 3D) | la licenza di ogni modello; 7 su 249 sono «non commerciali» e 166 senza licenza letta (Sketchfab frena le richieste) | autore e licenza accanto al modello (fatto); il visore incorporato segue le regole di Sketchfab | da chiedere |
 | Pausania, trad. W.H.S. Jones (1918), edizione digitale Perseus | testo di pubblico dominio; edizione Perseus CC BY-SA | citare Perseus, link al passo (fatto) | sì |
 | Natural Earth (paesi e continenti per gli strumenti) | pubblico dominio | nessuno | sì |
+| Siti delle ricerche (schede «Dalle ricerche», senza Wikipedia): fatti e coordinate da articoli scientifici, registri nazionali e banche dati citati nella scheda (es. Prümers et al. 2022, *Nature* 606, e la sua tabella supplementare; XRONOS; IPHAN; INAH) | i fatti e le coordinate non sono testi protetti; ogni fonte ha le sue condizioni; i testi sono riscritti per l'Atlante, niente copiato | citare le fonti in ogni scheda (fatto) | da chiedere |
+| Poche posizioni corrette a mano da OpenStreetMap (es. Pedra Pintada, Gran Pajatén, 23/12/2026) | ODbL | citare OpenStreetMap (fatto sulla mappa); sono singoli punti, non una parte sostanziale della banca dati | sì |
 
 ## Livelli della mappa
 
@@ -55,4 +57,5 @@ La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlan
 | Che cosa | Condizioni | Uso commerciale |
 |---|---|---|
 | MinT, traduttore di Wikimedia (traduzione delle schede) | servizio aperto di Wikimedia; i testi tradotti restano CC BY-SA come gli originali | da chiedere |
-| GitHub (bottone «Segnala un errore») | serve un account GitHub di chi scrive; la segnalazione è pubblica | sì |
+| Posta di chi scrive (bottone «Segnala un errore») | si apre l'app di posta di chi scrive, con una mail già pronta per l'indirizzo comune degli atlanti; nessun dato passa da altri servizi | sì |
+| GitHub (seconda strada di «Segnala un errore») | serve un account GitHub di chi scrive; la segnalazione è pubblica | sì |

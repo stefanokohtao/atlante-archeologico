@@ -4,6 +4,7 @@
    - Le foto: quelle salvate dal bottone «Salva per l'uso senza rete» (le mette da parte la pagina) si rivedono senza rete. */
 var NOME = 'atlante-2', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
 var BASE = ['./', 'index.html', 'stile.css', 'app.js', 'logica.js', 'lingue.js', 'musica.js', 'icona.svg',
+  'ricerca.js', 'portami.js', 'vicino.js', 'giochi.js', 'novita.js', 'dati/novita_mese.json',   /* pezzi comuni del Metodo Atlanti (23/12/2026) */
   'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png', 'icona-maskable-512.png',
   'lib/maplibre-gl.js', 'lib/scritture.js', 'lib/maplibre-gl.css', 'lib/caratteri/Cinzel.ttf',
   'lib/decori/trama-cocci.svg', 'lib/decori/scavo.svg', 'lib/decori/finale.svg', 'lib/decori/rosa-venti.svg', 'lib/decori/mappa-tesoro.svg',

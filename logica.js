@@ -170,33 +170,6 @@ var Atlante = (function () {
     { id: 'f', nome: 'Castelli e fortezze', segno: '🏰' },
     { id: 'u', nome: 'Altri luoghi UNESCO', segno: '★' }
   ];
-  /* Suggerimenti mentre scrivi un nome: prima i nomi uguali, poi quelli che iniziano così, poi quelli che lo contengono;
-     a parità, prima i più noti. Restituisce { siti: i primi «quanti», esatti: quanti hanno proprio quel nome }. */
-  function suggerisci(siti, testo, quanti) {
-    var q = semplifica(testo || '').trim();
-    if (q.length < 2) return { siti: [], esatti: 0 };
-    var trovati = [], esatti = 0;
-    for (var i = 0; i < siti.length; i++) {
-      var s = siti[i];
-      if (s._nomi === undefined) s._nomi = [s.nome, s.titolo].concat(s.altriNomi || []).map(function (x) { return semplifica(x || ''); }).filter(Boolean);
-      var voto = 9;
-      for (var j = 0; j < s._nomi.length; j++) {
-        var n = s._nomi[j], v = 9, k = n.indexOf(q);
-        if (k === -1) continue;
-        if (n === q || n.replace(/ *\(.*\)$/, '') === q) v = 0;
-        else if (k === 0) v = 1;
-        else if (n.charAt(k - 1) === ' ') v = 2;
-        else v = 3;
-        if (v < voto) voto = v;
-      }
-      if (voto === 9) continue;
-      if (voto === 0) esatti++;
-      trovati.push({ sito: s, voto: voto });
-    }
-    trovati.sort(function (a, b) { return a.voto - b.voto || (b.sito.fama || 0) - (a.sito.fama || 0); });
-    return { siti: trovati.slice(0, quanti || 7).map(function (x) { return x.sito; }), esatti: esatti };
-  }
-
   /* Sigla della bandiera di un paese («Grecia (Creta)» e «Italia / Austria» valgono per il primo nome). */
   function bandieraDi(paese, tabella) {
     var primo = String(paese || '').split(/\s*[,\/]\s*/)[0].replace(/\s*\(.*$/, '').trim();
@@ -255,12 +228,13 @@ var Atlante = (function () {
   /* L'elenco dei luoghi arriva «a colonne» (dati/indice.json, scritto da strumenti/prepara_app.py): ogni campo è una lista
      lunga quanto i luoghi; coordinate e numero del file sono scritti come differenze dal luogo precedente.
      Restituisce le stesse voci di prima ({id, n, la, lo, p, t…}), da passare a daIndice. */
+  var BASE_RICERCHE = 2000000000;   // come in strumenti/prepara_app.py: sotto ci sono i luoghi di Pleiades, sopra i siti delle ricerche
   function daColonne(c) {
     var fuori = [], la = 0, lo = 0, f = 0, sd = c.sd || {}, sc = c.sc || {};
     for (var i = 0; i < c.quanti; i++) {
       la += c.la[i]; lo += c.lo[i]; f += c.f[i];
       var n = c.id[i], lingua = c.lingue[c.l[i]];
-      var v = { id: n > 0 ? 'Q' + n : 'pl' + (-n), n: c.n[i], la: la / 100000, lo: lo / 100000, p: c.paesi[c.p[i]], t: c.tipi[c.t[i]], k: c.k[i], f: f };
+      var v = { id: n > 0 ? 'Q' + n : -n >= BASE_RICERCHE ? 'sc' + (-n - BASE_RICERCHE) : 'pl' + (-n), n: c.n[i], la: la / 100000, lo: lo / 100000, p: c.paesi[c.p[i]], t: c.tipi[c.t[i]], k: c.k[i], f: f };
       if (c.c.charAt(i) !== 'a') v.c = c.c.charAt(i);
       if (lingua !== 'it') v.l = lingua;
       if (c.w[i]) v.w = c.w[i];
@@ -327,6 +301,33 @@ var Atlante = (function () {
       .replace(/\b([ad])C\.\s*-?\s*C\.(?=$|[\s,;:)])/g, function (m, l, i, tutto) { return fine(l, i + m.length, tutto); })
       .replace(/\b([ad])\.\s?C\.(?=$|[\s,;:)])/g, function (m, l, i, tutto) { return fine(l, i + m.length, tutto); })
       .replace(/\b([ad])C\.(?=\s+[a-zà-ú(])/g, '$1C');
+  }
+
+  /* Nomi propri protetti dal traduttore automatico (Metodo Atlanti, punto 3; modello: proteggiNomi dell'Atlante dei Personaggi,
+     nato nella Fauna, dove «sterna» diventava «stern»). Il traduttore traduce anche i nomi dei luoghi come parole qualsiasi.
+     nomi: [[forma nel testo, forma da rimettere dopo]]. Ogni forma intera (mai dentro un'altra parola, maiuscole comprese)
+     diventa un segnaposto «XQZ1Z» che il traduttore lascia stare; rimettiNomi() poi lo sostituisce con il nome giusto.
+     Le forme più lunghe vanno prima: «Minareto di Jam» si protegge tutto intero, non solo «Jam». */
+  function proteggiNomi(testo, nomi) {
+    var segni = [], lettere = '0-9A-Za-z\u00C0-\u024F';
+    testo = String(testo || '');
+    (nomi || []).filter(function (n) { return n && n[0] && String(n[0]).length >= 3; })
+      .sort(function (a, b) { return b[0].length - a[0].length; }).forEach(function (n) {
+        var re = new RegExp('(^|[^' + lettere + '])' + String(n[0]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![' + lettere + '])', 'g');
+        var k = 'XQZ' + (segni.length + 1) + 'Z', usato = false;
+        testo = testo.replace(re, function (tutto, prima) { usato = true; return prima + k; });
+        if (usato) segni.push([k, String(n[1] || n[0])]);
+      });
+    return { testo: testo, segni: segni };
+  }
+  /* il traduttore a volte stacca il segnaposto («XQZ 1 Z») o lo scrive in minuscolo: si riconosce lo stesso */
+  function rimettiNomi(testo, segni) {
+    testo = String(testo || '');
+    (segni || []).forEach(function (s) {
+      var giusto = s[1];
+      testo = testo.replace(new RegExp(s[0].replace(/(\d+)/, '\\s*$1\\s*') + '(?!\\d)', 'gi'), function () { return giusto; });
+    });
+    return testo;
   }
 
   /* Divide un testo lungo in pezzi non più lunghi di «massimo», tagliando alla fine delle frasi:
@@ -410,12 +411,84 @@ var Atlante = (function () {
     catch (e) { return ''; }
   }
 
+  /* ---------- Giochi e carte (giochi.js, pezzo comune del Metodo Atlanti, 23/12/2026) ----------
+     Rarità di una carta, solo da dati veri: più alto = più raro. Le quote (60% comuni, 25% non comuni, 12% rare, 3% leggendarie)
+     le applica giochi.js mettendo in fila questi numeri.
+     - fama: in quante lingue di Wikipedia c'è la voce del sito (campo «fama» di dati/indice.json, preso da Wikidata);
+       le 117 schede scritte a mano contano come le più famose. Meno lingue = più raro (scala logaritmica, peso 0,6).
+     - antichità: gli anni dal campo «anno» del sito (data degli archivi o, se manca, stimata dall'epoca) fino a oggi,
+       in scala logaritmica da 50 anni (0) a 3,3 milioni di anni (1: gli strumenti di pietra più antichi, Lomekwi).
+     - UNESCO: i siti Patrimonio dell'umanità stanno sopra tutti gli altri (+1,5), così le leggendarie sono le meraviglie
+       UNESCO più antiche (DOTAZIONE.md del Metodo Atlanti, «Idee pronte» dell'Archeologico); fra gli altri, rari i poco noti e antichi.
+     Senza anno e senza UNESCO non c'è numero: il motore la fa comune. */
+  function raritaSito(s, oggi) {
+    oggi = oggi || new Date().getFullYear();
+    var k = s.curato ? 200 : Math.max(0, Math.min(Number(s.fama) || 0, 200));
+    var fama = 0.6 * (1 - Math.log(1 + k) / Math.log(201));
+    var eta = null;
+    if (typeof s.anno === 'number' && isFinite(s.anno)) {
+      eta = (Math.log(Math.max(50, oggi - s.anno)) - Math.log(50)) / (Math.log(3.3e6) - Math.log(50));
+      eta = Math.min(1, Math.max(0, eta));
+    }
+    if (s.unesco) return 1.5 + fama + (eta || 0);
+    return eta == null ? null : fama + eta;
+  }
+
+  /* Gioco proprio dell'Archeologico «Quale civiltà?» (idea pronta di DOTAZIONE.md: riconoscere la civiltà).
+     Solo dati veri: la civiltà scritta a mano nelle schede curate (campo «civilta» di dati/siti_*.json).
+     Le risposte sbagliate sono civiltà di altre schede senza nessuna parola importante in comune con quella giusta
+     (se la giusta è «Romani», «Greci, Romani» non esce: sarebbe giusta anche lei). Una civiltà compare una volta sola,
+     e nemmeno due sbagliate si somigliano («Paleolitico superiore» e «Paleolitico superiore (Aurignaziano)» insieme no).
+     Piccoli: civiltà di siti lontani almeno 3000 km (più facile); grandi: quelle dei siti più vicini (più difficile); ragazzi: a caso.
+     Non si chiede un sito che ha la civiltà nel nome (Teotihuacan → «Teotihuacan»).
+     o = { civilta: s => testo italiano o '', mostra: testo italiano => testo nella lingua scelta, nome: s => nome mostrato,
+           id: s => id, quante: 3 o 4, spiega: s => frase già tradotta (facoltativa) } */
+  var PAROLE_VUOTE = ['del', 'della', 'delle', 'dei', 'degli', 'di', 'ed', 'eta', 'cultura', 'civilta', 'dinastia', 'impero', 'regno',
+    'popoli', 'periodo', 'antico', 'antica', 'primi', 'tarda', 'media', 'valle'];
+  function paroleImportanti(t) {
+    return semplifica(t).split(/[^a-z0-9]+/).filter(function (p) { return p.length >= 3 && PAROLE_VUOTE.indexOf(p) < 0; });
+  }
+  function domandaCivilta(voci, fascia, rng, o) {
+    var quante = o.quante || (fascia === 'piccoli' ? 3 : 4);
+    function mescola(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
+    var con = voci.filter(function (s) { return o.civilta(s); });
+    var buone = con.filter(function (s) {
+      var nome = semplifica(o.nome(s));
+      return !paroleImportanti(o.civilta(s)).some(function (p) { return p.length >= 5 && nome.indexOf(p) >= 0; });
+    });
+    if (!buone.length) return null;
+    var v = buone[Math.floor(rng() * buone.length)], giusta = o.civilta(v), sue = paroleImportanti(giusta), lontano = {};
+    con.forEach(function (w) {
+      var c = o.civilta(w);
+      if (c === giusta || paroleImportanti(c).some(function (p) { return sue.indexOf(p) >= 0; })) return;
+      var d = distanzaKm(v, w);
+      if (!(c in lontano) || d < lontano[c]) lontano[c] = d;
+    });
+    var altre = Object.keys(lontano).sort().map(function (c) { return { c: c, d: lontano[c] }; });
+    if (fascia === 'piccoli') {
+      var lontane = altre.filter(function (x) { return x.d >= 3000; });
+      altre = mescola(lontane.length >= quante - 1 ? lontane : altre);
+    } else if (fascia === 'grandi') {
+      altre = altre.map(function (x) { return { c: x.c, d: x.d + rng() * 400 }; }).sort(function (a, b) { return a.d - b.d; });
+    } else altre = mescola(altre);
+    var prese = [], usate = sue.slice();
+    altre.forEach(function (x) {
+      var p = paroleImportanti(x.c);
+      if (prese.length >= quante - 1 || p.some(function (w) { return usate.indexOf(w) >= 0; })) return;
+      prese.push(x.c); usate = usate.concat(p);
+    });
+    if (prese.length < quante - 1) return null;
+    var scelte = mescola([{ testo: o.mostra(giusta), giusta: true }].concat(prese.map(function (c) { return { testo: o.mostra(c), giusta: false }; })));
+    return { tipo: 'civilta', testo: 'A quale civiltà o epoca appartiene {nome}?', dati: { nome: o.nome(v) }, soggetto: String(o.id(v)),
+      scelte: scelte, spiega: o.spiega ? o.spiega(v) : '' };
+  }
+
   return {
     EPOCHE: EPOCHE, TAPPE: TAPPE, epocaDi: epocaDi, formattaAnno: formattaAnno, filtra: filtra,
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
-    spezza: spezza, sigleCatalane: sigleCatalane, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
-    daIndice: daIndice, daColonne: daColonne, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, suggerisci: suggerisci, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
+    spezza: spezza, sigleCatalane: sigleCatalane, proteggiNomi: proteggiNomi, rimettiNomi: rimettiNomi, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
+    daIndice: daIndice, daColonne: daColonne, raritaSito: raritaSito, domandaCivilta: domandaCivilta, paroleImportanti: paroleImportanti, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();
 if (typeof module !== 'undefined') module.exports = Atlante;
