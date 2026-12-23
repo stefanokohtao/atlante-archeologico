@@ -67,7 +67,9 @@ h1, h2, h3, .scheda-titolo { font-family: "Iowan Old Style", "Palatino Linotype"
   padding: 9px 16px; border: 0; border-bottom: 1px solid var(--riga); background: transparent;
   font: inherit; color: inherit; cursor: pointer;
 }
-#elenco button:hover { background: var(--carta-2); }
+/* i :hover solo dove c'è un vero puntatore: sui telefoni resta acceso sul bottone toccato e nei giochi sembra un suggerimento
+   (trovato dal Personaggi su iPhone; lo controlla prove/prova_giochi.mjs). Il :focus-visible resta fuori, per la tastiera */
+@media (hover: hover) { #elenco button:hover { background: var(--carta-2); } }
 #elenco i { margin-top: 6px; }
 #elenco strong { display: block; font-weight: 600; }
 #elenco small { color: var(--tenue); font-size: 12px; }
@@ -149,7 +151,7 @@ main { position: relative; min-width: 0; }
   width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--accento);
   background: var(--accento); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
 }
-.bottone-largo:hover { filter: brightness(1.08); }
+@media (hover: hover) { .bottone-largo:hover { filter: brightness(1.08); } }
 .bottone-piccolo {
   padding: 7px 12px; border-radius: 8px; border: 1px solid var(--accento); background: transparent;
   color: var(--accento); font: inherit; font-weight: 600; cursor: pointer;
@@ -288,7 +290,8 @@ table.confronto thead th { font-size: 15px; }
   border-radius: 12px; overflow: hidden; cursor: pointer; background: #1b2338; scroll-snap-align: start;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .45); transition: transform .18s, border-color .18s;
 }
-.figurina:hover, .figurina:focus-visible { transform: translateY(-5px) scale(1.04); border-color: var(--colore, #fff); }
+.figurina:focus-visible { transform: translateY(-5px) scale(1.04); border-color: var(--colore, #fff); }
+@media (hover: hover) { .figurina:hover { transform: translateY(-5px) scale(1.04); border-color: var(--colore, #fff); } }
 .figurina img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .figurina span {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 6px; text-align: left; color: #fff;
@@ -302,7 +305,7 @@ table.confronto thead th { font-size: 15px; }
 .bottone-piccolo.pieno { background: var(--accento); color: #fff; }
 .azioni { display: flex; gap: 8px; flex-wrap: wrap; }
 #elenco button { transition: background .15s, padding-left .15s; }
-#elenco button:hover { padding-left: 21px; }
+@media (hover: hover) { #elenco button:hover { padding-left: 21px; } }
 @keyframes entra { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 @keyframes appare { from { opacity: 0; } to { opacity: 1; } }
 
@@ -326,13 +329,13 @@ table.confronto thead th { font-size: 15px; }
 .due-bottoni { display: flex; gap: 8px; }
 .due-bottoni .bottone-largo { flex: 1; margin: 0; }
 .bottone-largo.chiaro { background: transparent; color: var(--accento); border: 1.5px solid var(--accento); }
-.bottone-largo.chiaro:hover { background: rgba(160, 74, 30, .09); }
+@media (hover: hover) { .bottone-largo.chiaro:hover { background: rgba(160, 74, 30, .09); } }
 .bottone-testo { display: block; margin: 8px 0 0; padding: 2px 0; border: 0; background: none; color: var(--accento); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 #elenco button abbr { margin-left: auto; align-self: center; padding: 1px 5px; border: 1px solid var(--riga); border-radius: 5px; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: var(--tenue); }
 .originale { margin: -4px 0 4px; font-size: .88rem; color: var(--tenue); }
 .vicini ul { list-style: none; margin: 0; padding: 0; }
 .vicini button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 4px; border: 0; border-bottom: 1px solid var(--riga); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.vicini button:hover { background: var(--carta-2); }
+@media (hover: hover) { .vicini button:hover { background: var(--carta-2); } }
 .vicini button i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
 .vicini button span { flex: 1; min-width: 0; }
 .vicini button small { flex: none; color: var(--tenue); }
@@ -411,12 +414,13 @@ table.confronto thead th { font-size: 15px; }
 /* ---------- Sito ufficiale e frecce della galleria ---------- */
 a.bottone-piccolo { text-decoration: none; display: inline-block; }
 .bottone-piccolo.ufficiale { background: var(--carta-2); }
-.bottone-piccolo.ufficiale:hover { background: var(--accento); color: #fff; }
+@media (hover: hover) { .bottone-piccolo.ufficiale:hover { background: var(--accento); color: #fff; } }
 .foto { position: relative; }
 .foto img { transition: opacity .2s; }
 .freccia-foto { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 0;
   background: rgba(20, 15, 10, .55); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; opacity: .85; display: grid; place-items: center; padding: 0 0 3px; }
-.freccia-foto:hover, .freccia-foto:focus-visible { opacity: 1; background: rgba(20, 15, 10, .8); }
+.freccia-foto:focus-visible { opacity: 1; background: rgba(20, 15, 10, .8); }
+@media (hover: hover) { .freccia-foto:hover { opacity: 1; background: rgba(20, 15, 10, .8); } }
 .freccia-foto.prima { left: 8px; } .freccia-foto.dopo { right: 8px; }
 
 /* ---------- Siti UNESCO e più conosciuti; foto più curate ---------- */
@@ -432,11 +436,11 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
   background: linear-gradient(to top, rgba(20, 15, 10, .38), rgba(20, 15, 10, 0)); }
 .foto img { max-height: 300px; min-height: 180px; background: var(--carta-2); transition: opacity .25s ease; }
 .altre-foto button { transition: transform .15s ease, border-color .15s ease; box-shadow: 0 1px 4px rgba(40, 30, 20, .18); }
-.altre-foto button:hover { transform: translateY(-2px); }
+@media (hover: hover) { .altre-foto button:hover { transform: translateY(-2px); } }
 .altre-foto button[aria-pressed="true"] { transform: scale(1.06); }
 .altre-foto { padding-top: 4px; }
 #galleria img { transition: transform .35s ease; }
-#galleria button:hover img, #galleria a:hover img, #galleria .cartolina:hover img { transform: scale(1.07); }
+@media (hover: hover) { #galleria button:hover img, #galleria a:hover img, #galleria .cartolina:hover img { transform: scale(1.07); } }
 @media (max-width: 900px), (max-height: 500px) { .foto img { max-height: 230px; min-height: 150px; } }
 @media (prefers-reduced-motion: reduce) { .foto img, .altre-foto button, #galleria img { transition: none; } }
 
@@ -490,7 +494,8 @@ a.bottone-piccolo { text-decoration: none; display: inline-block; }
 .tendina[hidden] { display: none; }
 .tendina li[role=option] { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; border-top: 1px solid var(--riga); }
 .tendina li:first-child { border-top: 0; }
-.tendina li[aria-selected=true], .tendina li[role=option]:hover { background: var(--carta-2); box-shadow: inset 3px 0 0 var(--accento); }
+.tendina li[aria-selected=true] { background: var(--carta-2); box-shadow: inset 3px 0 0 var(--accento); }
+@media (hover: hover) { .tendina li[role=option]:hover { background: var(--carta-2); box-shadow: inset 3px 0 0 var(--accento); } }
 .tendina .capo { padding: 6px 10px; font-size: 12px; color: var(--tenue); background: var(--carta-2); border-top: 1px solid var(--riga); }
 .tendina .chi { min-width: 0; display: block; line-height: 1.3; }
 .tendina .chi strong { font-weight: 600; }
@@ -544,14 +549,15 @@ select { border-color: var(--bronzo) !important; }
 #scheda .vicini h3 + ul, #scheda .vicini h3 + p::first-letter { float: none; }
 .medaglia { border: 1px solid var(--bronzo); }
 .fonte { border-top: 1px solid var(--riga); padding-top: 10px; font-style: italic; }
-.vicini button:hover i { box-shadow: 0 0 0 3px rgba(185, 138, 62, .35); }
+@media (hover: hover) { .vicini button:hover i { box-shadow: 0 0 0 3px rgba(185, 138, 62, .35); } }
 
 /* cartoline in basso: cornice di bronzo e nome in maiuscoletto */
 #galleria-nastro button, #galleria-nastro a, #galleria .cartolina { outline: 1px solid rgba(185, 138, 62, .85); outline-offset: -1px; }
 #galleria-nastro span, #galleria .cartolina span { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: .4px; font-size: 11.5px; }
 
 /* elenco: il nome prende un filo di colore quando ci passi sopra */
-#elenco li button:hover, #elenco li button:focus-visible { box-shadow: inset 3px 0 0 var(--accento); }
+#elenco li button:focus-visible { box-shadow: inset 3px 0 0 var(--accento); }
+@media (hover: hover) { #elenco li button:hover { box-shadow: inset 3px 0 0 var(--accento); } }
 #numeri h2::after { content: ""; display: block; height: 10px; margin-top: 8px; background: var(--greca) repeat-x left center; background-size: 20px 10px; opacity: .45; }
 @media (prefers-reduced-motion: reduce) { #musica[aria-pressed="true"] { animation: none; } }
 
@@ -653,7 +659,8 @@ select { border-color: var(--bronzo) !important; }
 .pila li button { width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 7px; background: var(--carta-2); color: var(--inchiostro);
   font: 600 13px/1.25 system-ui, sans-serif; cursor: pointer; overflow-wrap: anywhere; }
 .pila li button small { display: block; font-size: 0.82em; opacity: 0.75; }
-.pila li button:hover, .pila li button:focus-visible { background: var(--riga); color: var(--accento); }
+.pila li button:focus-visible { background: var(--riga); color: var(--accento); }
+@media (hover: hover) { .pila li button:hover { background: var(--riga); color: var(--accento); } }
 
 /* ---------- Reperti trovati nel sito e museo dove sono oggi (Wikidata) ---------- */
 .reperti-musei { margin-top: 18px; }
@@ -667,7 +674,8 @@ select { border-color: var(--bronzo) !important; }
 .foto-reperto img { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 7px; background: var(--riga); }
 .testo-reperto { display: grid; gap: 2px; min-width: 0; }
 .nome-reperto { font: 700 14.5px/1.25 "Iowan Old Style", Palatino, Georgia, serif; color: var(--inchiostro); text-decoration: none; overflow-wrap: anywhere; }
-.nome-reperto:hover, .nome-reperto:focus-visible { color: var(--accento); text-decoration: underline; }
+.nome-reperto:focus-visible { color: var(--accento); text-decoration: underline; }
+@media (hover: hover) { .nome-reperto:hover { color: var(--accento); text-decoration: underline; } }
 .descr-reperto { font-size: 12.5px; color: var(--tenue); overflow-wrap: anywhere; }
 .museo-reperto { font-size: 12.5px; font-weight: 600; color: var(--accento); }
 .data-reperto { font-size: 12px; color: var(--tenue); }
@@ -682,7 +690,8 @@ select { border-color: var(--bronzo) !important; }
 .anteprima-3d { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 7px; overflow: hidden;
   background: var(--riga); cursor: pointer; }
 .anteprima-3d img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.anteprima-3d:hover img, .anteprima-3d:focus-visible img { filter: brightness(1.08); }
+.anteprima-3d:focus-visible img { filter: brightness(1.08); }
+@media (hover: hover) { .anteprima-3d:hover img { filter: brightness(1.08); } }
 .segno-3d { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 999px; font: 700 11px/1.4 "Cinzel", Georgia, serif;
   letter-spacing: .5px; color: #fff; background: rgba(40, 16, 2, .78); }
 .anteprima-3d.senza-anteprima { background: radial-gradient(circle at 35% 30%, #6b4423, #2a1608 75%); }
@@ -692,7 +701,8 @@ select { border-color: var(--bronzo) !important; }
 .modelli-3d iframe { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 70vh; border: 0; border-radius: 7px; background: #111; }
 .testo-modello { display: grid; gap: 2px; min-width: 0; }
 .nome-modello { font: 700 13.5px/1.25 "Iowan Old Style", Palatino, Georgia, serif; color: var(--inchiostro); text-decoration: none; overflow-wrap: anywhere; }
-.nome-modello:hover, .nome-modello:focus-visible { color: var(--accento); text-decoration: underline; }
+.nome-modello:focus-visible { color: var(--accento); text-decoration: underline; }
+@media (hover: hover) { .nome-modello:hover { color: var(--accento); text-decoration: underline; } }
 .autore-modello { font-size: 11.5px; color: var(--tenue); overflow-wrap: anywhere; }
 .chiudi-modello { display: none; justify-self: start; margin-top: 4px; }
 .modelli-3d li.aperto .chiudi-modello { display: inline-block; }
@@ -739,7 +749,7 @@ select { border-color: var(--bronzo) !important; }
 .nota.posizione-vaga { color: #8a5a00; background: #fbf1d8; border-left: 3px solid #d9a12b; padding: .35em .6em; border-radius: 4px; }
 .nota.da-pleiades { font-style: italic; }
 .bottone-piccolo.segnala { background: transparent; border-style: dashed; color: var(--tenue); }
-.bottone-piccolo.segnala:hover { background: var(--carta-2); color: var(--accento); }
+@media (hover: hover) { .bottone-piccolo.segnala:hover { background: var(--carta-2); color: var(--accento); } }
 
 /* imperi e regni: l'anno dei confini, sotto i comandi della mappa (resta in vista anche quando i comandi sono chiusi) */
 #confini-anno {
@@ -769,7 +779,7 @@ select { border-color: var(--bronzo) !important; }
 .portami-va { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 22px; text-decoration: none;
   background: linear-gradient(180deg, #ad5524, #8a3f17); color: #fff !important; font-weight: 700; min-height: 44px; box-sizing: border-box;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 2px rgba(60, 30, 10, .3); }
-.portami-va:hover { filter: brightness(1.08); }
+@media (hover: hover) { .portami-va:hover { filter: brightness(1.08); } }
 .portami-va:focus-visible { outline: 2px solid var(--bronzo); outline-offset: 2px; }
 .portami-altre { margin-top: 6px; }
 .portami-altre a { color: var(--accento); }
@@ -783,7 +793,7 @@ select { border-color: var(--bronzo) !important; }
 .giochi h2 { margin: 0 0 6px; }
 .giochi h3 { margin: 12px 0 6px; font-size: 1.05rem; }
 .giochi button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--bronzo); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
-.giochi button:hover { background: var(--carta-2); }
+@media (hover: hover) { .giochi button:hover { background: var(--carta-2); } }
 .giochi button:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
 .giochi button:disabled { opacity: .6; cursor: default; }
 .giochi.in-caccia { top: auto; bottom: 12px; max-height: 30vh; }
@@ -804,7 +814,7 @@ select { border-color: var(--bronzo) !important; }
 .giochi .indizi li { margin: 4px 0; }
 .giochi .album { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .giochi .testo { border: 0; background: none; text-decoration: underline; color: var(--accento); padding: 0; min-height: 0; }
-.giochi .testo:hover { background: none; }
+@media (hover: hover) { .giochi .testo:hover { background: none; } }
 /* le quattro rarità si riconoscono dal colore del bordo e dello sfondo, e dalla scritta in alto */
 .giochi .carta { width: 112px; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
   border-radius: 10px; border: 2px solid #b5a88f; background: linear-gradient(160deg, #fffdf8, #efe7d6); padding: 8px; }
@@ -840,7 +850,7 @@ select { border-color: var(--bronzo) !important; }
 .novita-note li + li { margin-top: 8px; }
 /* i bottoni della finestra hanno colori propri: non dipendono dallo stile dei bottoni dell'Atlante */
 .novita button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--bronzo); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-.novita button:hover { background: var(--carta-2); }
+@media (hover: hover) { .novita button:hover { background: var(--carta-2); } }
 .novita button.testo { background: none; border: 0; padding: 2px 0; color: var(--accento); text-decoration: underline; text-align: left; }
 .novita button:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
 @media (max-width: 900px), (max-height: 500px) {
