@@ -458,7 +458,8 @@ var Giochi = (function () {
     function fine() {
       var p = S.punti.slice(0, squadre), M = Math.max.apply(null, p), pari = p.filter(function (x) { return x === M; }).length > 1;
       var link = location.origin + location.pathname + '#' + sfida({ tipo: S.tipo === 'mistero' ? 'misto' : S.tipo, seme: S.seme, fascia: fascia });
-      fin.innerHTML = '<h3>' + sicuro(squadre > 1 ? (pari ? tr('Pareggio!') : f('Vince la squadra {n}!', { n: p.indexOf(M) + 1 })) : f('Hai fatto {p} punti.', { p: p[0] })) + '</h3>' +
+      fin.innerHTML = '<button type="button" class="giochi-chiudi" data-g="chiudi" aria-label="' + sicuro(tr('Chiudi')) + '">×</button>' + bottoneSuoni() +   /* anche alla fine: chiudere e spegnere i suoni (Personaggi) */
+        '<h3>' + sicuro(squadre > 1 ? (pari ? tr('Pareggio!') : f('Vince la squadra {n}!', { n: p.indexOf(M) + 1 })) : f('Hai fatto {p} punti.', { p: p[0] })) + '</h3>' +
         (squadre > 1 ? '<p>' + p.map(function (x, i) { return sicuro(f('Squadra {n}', { n: i + 1 })) + ': ' + x + ' ★'; }).join(' · ') + '</p>' : '') +
         (S.nuove.length ? '<p>' + sicuro(f('Carte nuove: {n}', { n: S.nuove.length })) + '</p><div class="album">' + S.nuove.map(function (id) { return cartaHTML(id, true); }).join('') + '</div>' : '') +
         '<p><button type="button" data-g="sfida" data-link="' + sicuro(link) + '">' + sicuro(tr('Sfida un amico')) + '</button> <button type="button" data-g="menu">' + sicuro(tr('Altri giochi')) + '</button></p>';
