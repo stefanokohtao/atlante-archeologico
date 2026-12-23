@@ -2,6 +2,7 @@
    Riunisce il meglio di Archeologico, Vino e Immersioni:
    - un bottone grande che apre le indicazioni stradali nell'app delle mappe del telefono:
      Mappe Apple su iPhone, iPad e Mac, Google Maps sugli altri (su Android si apre l'app);
+   - accanto, «Con i mezzi pubblici» (treno, bus, metro) nella stessa app (24/12/2026, punto 38);
    - sotto, «Apri questo posto in»: Google Maps, Mappe Apple, Waze, OpenStreetMap (semplici link, nessuna affiliazione);
    - se il punto è approssimato (un'area, un luogo storico incerto) lo dice, così nessuno parte alla cieca;
    - niente bottone se le coordinate mancano o non hanno senso, o se il punto è solo il centro di un paese o di una regione (soloZona).
@@ -33,6 +34,9 @@ var Portami = (function () {
       apple: 'https://maps.apple.com/?daddr=' + ll + (q ? '&q=' + q : '') + '&dirflg=d',
       google: 'https://www.google.com/maps/dir/?api=1&destination=' + ll,
       waze: 'https://waze.com/ul?ll=' + ll + '&navigate=yes',
+      /* trasporti pubblici (dotazione punto 38): Google con travelmode=transit, Apple con dirflg=r */
+      mezzi: { google: 'https://www.google.com/maps/dir/?api=1&destination=' + ll + '&travelmode=transit',
+        apple: 'https://maps.apple.com/?daddr=' + ll + (q ? '&q=' + q : '') + '&dirflg=r' },
       osm: 'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '#map=15/' + lat + '/' + lon,
       vedi: { 'Google Maps': 'https://www.google.com/maps/search/?api=1&query=' + ll, 'Mappe Apple': 'https://maps.apple.com/?ll=' + ll + (q ? '&q=' + q : '') }
     };
@@ -53,6 +57,8 @@ var Portami = (function () {
     return '<div class="portami">' +
       '<a class="bottone portami-va" href="' + sicuro(principale) + '" target="_blank" rel="noopener noreferrer" title="' +
         sicuro(tr('Apre le indicazioni stradali in {app}').replace('{app}', app)) + '"><span aria-hidden="true">🧭</span> ' + sicuro(tr('Portami lì')) + '</a>' +
+      ' <a class="bottone portami-mezzi" href="' + sicuro(sistema(nav) === 'apple' ? i.mezzi.apple : i.mezzi.google) + '" target="_blank" rel="noopener noreferrer" title="' +
+        sicuro(tr('Indicazioni con i mezzi pubblici in {app}').replace('{app}', app)) + '"><span aria-hidden="true">🚆</span> ' + sicuro(tr('Con i mezzi pubblici')) + '</a>' +
       (p.approssimato ? '<p class="nota portami-nota">' + sicuro(tr('Il punto sulla mappa è approssimativo: controlla prima di partire.')) + '</p>' : '') +
       '<p class="nota portami-altre">' + sicuro(tr('Apri questo posto in')) + ': ' + altri.map(function (x) {
         return '<a href="' + sicuro(x[1]) + '" target="_blank" rel="noopener noreferrer">' + sicuro(x[0]) + '</a>';

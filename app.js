@@ -18,7 +18,20 @@
       history.replaceState(history.state, '', senza.pathname + senza.search + senza.hash);
     }
   } catch (e) {}
-  try { L.imposta(linguaLink || localStorage.getItem('atlante-lingua') || 'it'); } catch (e) { if (linguaLink) L.imposta(linguaLink); }
+  /* alla prima apertura (nessuna lingua scelta prima e nessuna nel link) parte nella lingua del telefono o del computer,
+     la prima che l'Atlante conosce; altrimenti in italiano. Poi resta quella scelta (punto 1 del controllo dei 43 punti, come nel modello) */
+  function linguaDelTelefono() {
+    var elenco = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < elenco.length; i++) {
+      var codice = String(elenco[i] || '').slice(0, 2).toLowerCase();
+      if (L.CODICI.indexOf(codice) >= 0) return codice;
+    }
+    return 'it';
+  }
+  var linguaSalvata = '';
+  try { linguaSalvata = localStorage.getItem('atlante-lingua') || ''; } catch (e) {}
+  if (L.CODICI.indexOf(linguaSalvata) < 0) linguaSalvata = '';
+  L.imposta(linguaLink || linguaSalvata || linguaDelTelefono());
   /* Nome di un sito, data e nomi di lingua nella lingua scelta per l'app. */
   /* Il nome di un sito resta sempre quello originale: per i siti descritti in un'altra lingua è il titolo
      della pagina in quella lingua, per gli altri il nome italiano. Non viene mai tradotto. */
@@ -795,6 +808,16 @@
         var dove = el('span', 'museo-reperto', '🏛 ' + nellaLingua(m.n) + (citta && nellaLingua(m.n).indexOf(citta) === -1 ? ', ' + citta : ''));
         testo.appendChild(dove);
         if (quando) testo.appendChild(el('small', 'data-reperto', quando));
+        if (r.f) {
+          /* autore e licenza della foto scritti sotto (punto 16 del controllo dei 43 punti): arrivano da Commons, tutti in una domanda */
+          var credito = el('small', 'credito-reperto');
+          testo.appendChild(credito);
+          creditoFoto(fotoReperto(r.f, 250)).then(function (c) {
+            var pezzi = c ? [c.autore ? tr('Autore: {autore}', { autore: c.autore }) : '', c.licenza].filter(Boolean) : [];
+            if (pezzi.length && credito.isConnected) credito.textContent = pezzi.join(' · ');
+            else credito.remove();
+          });
+        }
         li.appendChild(testo);
         ul.appendChild(li);
       });
@@ -2130,9 +2153,91 @@
     img.src = d.thumbnail.source;
   }
 
+  /* ---------- Autore e licenza scritti sotto ogni foto (punto 16 del controllo dei 43 punti) ----------
+     Si leggono dalla pagina del file: su Wikimedia Commons, o sulla Wikipedia che lo ospita se la foto è caricata solo lì
+     (extmetadata: Artist, Attribution o Credit per l'autore, LicenseShortName per la licenza). Le richieste fatte insieme
+     partono in una sola domanda (fino a 50 file). Il testo che arriva è ripulito da ogni etichetta e messo con textContent. */
+  var creditiFoto = {}, codaCrediti = {}, attesaCrediti = null;
+  var decodifica = document.createElement('textarea');
+  function senzaEtichette(t) {
+    decodifica.innerHTML = String(t || '').replace(/<[^>]*>/g, ' ');   /* textarea: legge i codici (&amp;…) senza eseguire niente */
+    return decodifica.value.replace(/\s+/g, ' ').trim();
+  }
+  /* «https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Nome.jpg/640px-Nome.jpg» (o thumb.wikimedia.org) → commons.wikimedia.org, «Nome.jpg» */
+  function fileDellaFoto(u) {
+    var m = String(u || '').split('?')[0].match(/^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/([a-z]{2,3}(?:-[a-z]+)?|commons)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^\/]+)/);
+    if (!m) return null;
+    var nome = m[2];
+    try { nome = decodeURIComponent(nome); } catch (e) {}
+    nome = nome.replace(/_/g, ' ');
+    var sito = m[1] === 'commons' ? 'commons.wikimedia.org' : m[1] + '.wikipedia.org';
+    return { sito: sito, nome: nome, pagina: 'https://' + sito + '/wiki/' + encodeURIComponent('File:' + nome.replace(/ /g, '_')) };
+  }
+  function creditoFoto(u) {
+    var f = fileDellaFoto(u);
+    if (!f) return Promise.resolve(null);
+    var chiave = f.sito + '|' + f.nome;
+    if (!creditiFoto[chiave]) creditiFoto[chiave] = new Promise(function (fatto) {
+      (codaCrediti[f.sito] = codaCrediti[f.sito] || []).push({ nome: f.nome, chiave: chiave, fatto: fatto });
+      if (!attesaCrediti) attesaCrediti = setTimeout(mandaCrediti, 40);
+    });
+    return creditiFoto[chiave];
+  }
+  function mandaCrediti() {
+    attesaCrediti = null;
+    Object.keys(codaCrediti).forEach(function (sito) {
+      var coda = codaCrediti[sito];
+      delete codaCrediti[sito];
+      for (var i = 0; i < coda.length; i += 50) chiediCrediti(sito, coda.slice(i, i + 50));
+    });
+  }
+  function chiediCrediti(sito, gruppo) {
+    var titoli = gruppo.map(function (x) { return 'File:' + x.nome; });
+    conScadenza('https://' + sito + '/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=extmetadata' +
+      '&iiextmetadatafilter=Artist|Attribution|Credit|LicenseShortName&titles=' + encodeURIComponent(titoli.join('|')), {}, 12000)
+      .then(function (d) {
+        var q = d && d.query || {}, giusto = {}, pagine = {};
+        (q.normalized || []).forEach(function (n) { giusto[n.from] = n.to; });
+        (q.pages || []).forEach(function (p) { pagine[p.title] = p; });
+        gruppo.forEach(function (x, i) {
+          var p = pagine[giusto[titoli[i]] || titoli[i]], info = p && p.imageinfo && p.imageinfo[0], m = info && info.extmetadata || {};
+          var v = function (k) { return senzaEtichette(m[k] && m[k].value); };
+          var autore = [v('Artist'), v('Attribution'), v('Credit')].filter(function (a) {
+            /* «Own work» (Credit) dice solo che la foto è di chi l'ha caricata: non è un nome */
+            return a && a.length <= 100 && !/unknown|sconosciut|desconocid|inconnu|anonym|anonim|anónim|own work|opera propria|travail personnel|trabajo propio|treball propi|eigenes werk/i.test(a);
+          })[0] || '';
+          x.fatto({ autore: autore, licenza: v('LicenseShortName').slice(0, 60) });
+        });
+      }).catch(function () {
+        /* niente risposta: resta il collegamento alla pagina del file, e la prossima volta si riprova */
+        gruppo.forEach(function (x) { delete creditiFoto[x.chiave]; x.fatto(null); });
+      });
+  }
+  /* scrive in «riga» la didascalia (se c'è), poi «Autore: … · licenza · Wikimedia Commons» col collegamento alla pagina del file.
+     «Autore» e non «Foto»: per le foto di quadri e affreschi Commons mette in Artist il pittore, non il fotografo */
+  function scriviCredito(riga, u, didascalia) {
+    riga.textContent = '';
+    if (didascalia) riga.appendChild(document.createTextNode(didascalia + (/[.!?…:;]$/.test(didascalia) ? ' ' : '. ')));
+    var f = fileDellaFoto(u);
+    if (!f) return;
+    var credito = document.createElement('span'), a = document.createElement('a');
+    credito.className = 'credito-foto';
+    a.href = f.pagina; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = tr('Autore e licenza');
+    riga.appendChild(credito);
+    riga.appendChild(a);
+    creditoFoto(u).then(function (c) {
+      if (!c || !credito.isConnected) return;
+      var pezzi = [c.autore ? tr('Autore: {autore}', { autore: c.autore }) : '', c.licenza].filter(Boolean);
+      if (!pezzi.length) return;
+      credito.textContent = pezzi.join(' · ') + ' · ';
+      a.textContent = f.sito === 'commons.wikimedia.org' ? 'Wikimedia Commons' : 'Wikipedia';
+    });
+  }
+
   /* ---------- Altre fotografie della scheda ----------
      Prese al momento dalla pagina di Wikipedia del sito e, se non bastano, dalla sua raccolta su Wikimedia Commons.
-     Ogni foto rimanda alla sua pagina su Commons, dove sono scritti autore e licenza. */
+     Sotto la foto mostrata ci sono autore e licenza (scriviCredito) e il collegamento alla pagina del file. */
   var MAX_FOTO = 8, memoriaFoto = {};
   function chiaveFoto(u) {
     var nome = String(u).split('?')[0].split('/').pop();
@@ -2202,7 +2307,14 @@
         if (viste[k] || !fotoSicura(f.piccola) || !fotoSicura(f.grande)) return false;
         viste[k] = 1; return true;
       }).slice(0, principale ? MAX_FOTO - 1 : MAX_FOTO);
-      if (!foto.length) return;
+      /* anche una foto sola ha autore e licenza scritti sotto */
+      function rigaSotto(u) {
+        var r = document.createElement('p');
+        r.className = 'foto-nota';
+        box.parentNode.insertBefore(r, box.nextSibling);
+        scriviCredito(r, u, '');
+      }
+      if (!foto.length) { if (principale) rigaSotto(principale.src); return; }
       if (principale) foto.unshift({ grande: principale.src, piccola: principale.src, nota: '', titolo: '' });
       else {
         var prima = new Image();
@@ -2210,7 +2322,7 @@
         prima.src = foto[0].grande;
         box.textContent = ''; box.appendChild(prima); box.classList.add('piena');
       }
-      if (foto.length < 2) return;
+      if (foto.length < 2) { rigaSotto(foto[0].grande); return; }
       var striscia = document.createElement('div'), nota = document.createElement('p');
       striscia.className = 'altre-foto';
       striscia.setAttribute('role', 'group');
@@ -2228,15 +2340,7 @@
         [].forEach.call(striscia.children, function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
         var scelto = striscia.children[i];
         if (scelto && striscia.scrollTo) striscia.scrollTo({ left: scelto.offsetLeft - striscia.clientWidth / 2 + scelto.clientWidth / 2, behavior: 'smooth' });
-        nota.textContent = '';
-        if (f.nota) nota.appendChild(document.createTextNode(f.nota + ' '));
-        if (f.titolo) {
-          var a = document.createElement('a');
-          a.href = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(f.titolo.replace(/ /g, '_'));
-          a.target = '_blank'; a.rel = 'noopener';
-          a.textContent = tr('Autore e licenza');
-          nota.appendChild(a);
-        }
+        scriviCredito(nota, f.grande, f.nota);
       }
       foto.forEach(function (f, i) {
         var b = document.createElement('button'), m = new Image();
@@ -2964,6 +3068,59 @@
     this.textContent = tr(chiusa ? 'Mostra le foto' : 'Nascondi');
   });
   $('chiudi').addEventListener('click', chiudiScheda);
+
+  /* ---------- Fonti e licenze dentro l'app (punto 29 del controllo dei 43 punti, come apri-fonti del modello) ----------
+     Le stesse fonti di LICENZE.md (lì ci sono anche gli obblighi e l'uso commerciale): nome, indirizzo, a che cosa serve, licenza. */
+  function fontiELicenze() {
+    return [
+      ['Dati dei siti', [
+        ['Wikidata', 'https://www.wikidata.org', 'elenco dei siti, date, reperti e nomi tradotti', 'CC0'],
+        ['Wikipedia', 'https://www.wikipedia.org', 'testi delle schede', 'CC BY-SA 4.0'],
+        ['Wikimedia Commons', 'https://commons.wikimedia.org', 'fotografie', tr('la licenza di ogni foto, scritta sotto la foto')],
+        ['Pleiades', 'https://pleiades.stoa.org', 'luoghi antichi, nomi antichi e descrizioni', 'CC BY 3.0'],
+        ['Digital Atlas of the Roman Empire', 'https://imperium.ahlfeldt.se', 'posizioni e periodi dei luoghi romani', 'CC BY-SA'],
+        ['Geoportale Nazionale per l\'Archeologia (Ministero della Cultura)', 'https://gna.cultura.gov.it', 'siti archeologici in Italia', 'CC BY 4.0'],
+        ['Mérimée (Ministère de la Culture)', 'https://www.pop.culture.gouv.fr', 'monumenti storici in Francia', 'Licence Ouverte 2.0'],
+        ['UNESCO', 'https://whc.unesco.org', 'siti Patrimonio dell\'umanità', tr('condizioni d\'uso dell\'UNESCO')],
+        ['Perseus', 'https://scaife.perseus.org', 'passi di Pausania (traduzione di W.H.S. Jones, 1918)', tr('testo di pubblico dominio; edizione digitale CC BY-SA')],
+        ['Sketchfab', 'https://sketchfab.com', 'modelli 3D', tr('la licenza di ogni modello, scritta accanto al modello')],
+        [tr('Articoli scientifici e registri nazionali'), '', 'siti «Dalle ricerche»', tr('citati in ogni scheda')]
+      ]],
+      ['Mappa e livelli', [
+        ['OpenStreetMap (OpenFreeMap, Nominatim)', 'https://www.openstreetmap.org/copyright', 'nomi, confini, fiumi e ricerca dei luoghi', 'ODbL'],
+        ['Sentinel-2 cloudless (EOX)', 'https://s2maps.eu', 'immagini dal satellite', 'CC BY 4.0 (Copernicus Sentinel 2016–2017)'],
+        ['Esri, Maxar, Earthstar Geographics', 'https://www.esri.com', 'immagini ravvicinate', tr('condizioni d\'uso di Esri')],
+        ['Mapzen / AWS Terrain Tiles', 'https://registry.opendata.aws/terrain-tiles/', 'rilievi', tr('fonti aperte varie')],
+        ['Itiner-e (de Soto, Pažout, Brughmans et al. 2025)', 'https://itiner-e.org', 'strade romane', 'CC BY 4.0'],
+        ['Cliopatria (Seshat; Bennett et al. 2025)', 'https://github.com/Seshat-Global-History-Databank/cliopatria', 'imperi e regni', 'CC BY 4.0']
+      ]],
+      ['Servizi e programmi', [
+        ['MinT (Wikimedia)', 'https://www.mediawiki.org/wiki/MinT', 'traduzione automatica delle schede', tr('i testi tradotti restano CC BY-SA')],
+        ['MapLibre GL JS', 'https://maplibre.org', 'mappa e globo', 'BSD-3-Clause'],
+        ['mapbox-gl-rtl-text, maplibre-gl-complex-text', 'https://github.com/mapbox/mapbox-gl-rtl-text', 'nomi in arabo, ebraico e scritture dell\'India', 'BSD-2-Clause, MIT'],
+        ['Cinzel, Noto Sans', 'https://openfontlicense.org', 'caratteri', 'SIL OFL 1.1'],
+        ['flag-icons', 'https://github.com/lipis/flag-icons', 'bandierine dei paesi', 'MIT']
+      ]]
+    ];
+  }
+  function apriFonti() {
+    var html = '<h2>' + A.sicuro(tr('Fonti e licenze')) + '</h2>' +
+      '<p class="nota">' + A.sicuro(tr('Da dove vengono i dati, le immagini e i programmi dell\'Atlante, con la licenza di ciascuno.')) + '</p>';
+    fontiELicenze().forEach(function (gruppo) {
+      html += '<h3>' + A.sicuro(tr(gruppo[0])) + '</h3><ul class="crediti">' + gruppo[1].map(function (f) {
+        var nome = f[1] ? '<a href="' + A.sicuro(f[1]) + '" target="_blank" rel="noopener noreferrer">' + A.sicuro(f[0]) + '</a>' : A.sicuro(f[0]);
+        return '<li>' + nome + ' — ' + A.sicuro(tr(f[2])) + ' · <span class="licenza">' + A.sicuro(f[3]) + '</span></li>';
+      }).join('') + '</ul>';
+    });
+    $('scheda-corpo').innerHTML = html;
+    schedaAperta = null;
+    zonaAperta = null;
+    evidenzia(null);
+    ricorda('');
+    $('scheda').setAttribute('data-sito', 'fonti');
+    mostraScheda();
+  }
+  $('apri-fonti').addEventListener('click', function (e) { e.preventDefault(); apriFonti(); });
   $('apri-numeri').addEventListener('click', function () { $('scheda').hidden = true; $('scheda').removeAttribute('data-sito'); apriNumeri(true); });
   $('chiudi-numeri').addEventListener('click', function () { $('numeri').hidden = true; });
   document.addEventListener('keydown', function (e) {
@@ -3163,6 +3320,7 @@
     caricaZona();
     if (schedaAperta && !$('scheda').hidden) apriSito(schedaAperta, false);
     else if (zonaAperta && !$('scheda').hidden && $('scheda').getAttribute('data-sito') === zonaAperta.id) apriSchedaZona(zonaAperta);
+    else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'fonti') apriFonti();
   }
 
   /* la ricerca trova i siti con il nome italiano e con quelli inglese, castigliano, francese e catalano, in qualunque lingua sia l'app
@@ -3278,8 +3436,19 @@
   if (mappa) {
     mappa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     mappa.once('idle', caricaScritture);
-    mappa.on('load', function () {
+    /* i punti si disegnano appena lo stile della mappa è letto (style.load), senza aspettare tutte le tessere del satellite
+       (punto 9 del controllo dei 43 punti, come nel modello); styledata e load restano di riserva: la guardia prepara gli strati una volta sola */
+    var stratiAvviati = false;
+    var allaPartenza = function () {
+      if (stratiAvviati) return;
+      stratiAvviati = true;
       caricati.then(preparaStrati);
+    };
+    mappa.on('style.load', allaPartenza);
+    mappa.on('styledata', allaPartenza);
+    if (mappa.style && mappa.style._loaded) allaPartenza();   // stile già letto prima di arrivare qui
+    mappa.on('load', function () {
+      allaPartenza();
       /* Sui telefoni la riga dei crediti parte chiusa (si apre toccando la «i»), per non coprire le foto. */
       var crediti = document.querySelector('.maplibregl-ctrl-attrib');
       if (crediti && TELEFONO.matches) crediti.classList.remove('maplibregl-compact-show');
