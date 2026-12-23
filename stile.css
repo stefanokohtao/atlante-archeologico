@@ -798,6 +798,8 @@ select { border-color: var(--bronzo) !important; }
 .giochi button:disabled { opacity: .6; cursor: default; }
 .giochi.in-caccia { top: auto; bottom: 12px; max-height: 30vh; }
 .giochi-chiudi { float: right; width: 36px; height: 36px; padding: 0 !important; font-size: 20px !important; line-height: 1; border-radius: 50% !important; }
+.giochi-suoni { float: right; margin-right: 6px; min-width: 36px; height: 36px; border-radius: 50% !important; padding: 0 !important; }
+.giochi-suoni[aria-pressed=false] { opacity: .45; text-decoration: line-through; }
 .giochi-scelta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
 .giochi-scelta b { width: 100%; font-size: .85rem; color: var(--tenue); font-weight: 400; }
 .giochi-scelta button { min-height: 40px; }

@@ -216,6 +216,11 @@ var Giochi = (function () {
     var src = s.src.filter(function (x) { return x && /^https:\/\/[^\s"'<>]+$/.test(x.url || '') && /^audio\/[a-z0-9.+-]+$/.test(x.tipo || ''); });
     return src.length ? { src: src, credito: s.credito || '', link: /^https:\/\/[^\s"'<>]+$/.test(s.link || '') ? s.link : '' } : null;
   }
+  /* un verso di dati/versi.json (strumenti/versi_commons.py, uguale in tutti gli atlanti) come suono di una domanda */
+  function dalVerso(v) {
+    if (!v) return null;
+    return suonoValido({ src: v.src, credito: [v.autore, v.licenza, v.fonte || 'Wikimedia Commons'].filter(Boolean).join(' · '), link: v.pagina });
+  }
   function suonoHTML(d, tr, sicuro) {
     var s = suonoValido(d && d.suono); if (!s) return '';
     return '<div class="giochi-suono"><button type="button" class="giochi-ascolta" data-g="suono" aria-pressed="false">🔊 ' + sicuro(tr('Ascolta')) + '</button>' +
@@ -239,11 +244,13 @@ var Giochi = (function () {
            perPiccoli: v => true/false                      facoltativo: le voci che i piccoli conoscono (se sono almeno 30 si usano solo quelle)
            perRagazzi: v => true/false                      facoltativo: lo stesso per i ragazzi (es. Personaggi: i 1.200 più noti)
            come.paesi: v => ['it','fr']                     facoltativo: tutti i paesi della voce; in «In che paese?» non escono mai come risposte sbagliate
+           d.suono = Giochi.dalVerso(versi['Panthera leo'][0])   un verso di dati/versi.json (strumenti/versi_commons.py), uguale in tutti gli atlanti
            d.suono = { src: [{url,tipo}], credito, link }    facoltativo in una domanda: bottone «Ascolta» (cambialo con testi, es. «Ascolta il verso»), credito e link della licenza
            domande in fila: d.ordina = true, scelte [{ testo, bandiera?, posto: 0..n-1, dopo? }] (3 o 4, già nell'ordine in cui mostrarle): si toccano in ordine, l'ultimo va da solo; 3 tentativi
            evento: (tipo, dati) => …                         facoltativo: 'menu', 'giusta', 'sbagliata', 'tocco' {posto} (in fila), 'riprova' {sbagli} (fila sbagliata, si ricomincia), 'carta' {id, rarita}, 'caccia-inizio' e 'caccia-fine' (per nascondere i nomi sul globo, che svelerebbero la risposta), 'caccia' {caldo, km, verso}, 'fine' {punti, nuove, vince}
            menuExtra: () => '<div>…</div>'                  facoltativo: pezzo di pagina dell'atlante sotto il titolo dell'album (per esempio i gradi); scritto dall'atlante, non passa da sicuro
            come.luogo: v => 'Stagira'                       facoltativo: nome del posto della caccia, detto dopo 3 sbagli («Peccato! Era qui: Stagira.»)
+           suoni: 'legno'                                   facoltativo: timbro dei suoni (suoni.js): campane, legno, acqua, cristallo, lira; false = senza suoni
            come.gruppo: v => 'uccelli'                      facoltativo: nel mistero le risposte sbagliate sono dello stesso gruppo
            come.disegno: v => '<svg…>'                       disegno della carta, scritto dall'atlante (non dai dati: non passa da sicuro)
          Ogni domanda può avere «spiega»: una frase (già tradotta) mostrata e letta dopo la risposta.
@@ -252,6 +259,8 @@ var Giochi = (function () {
     var tr0 = o.tr || function (s) { return s; }, tr = function (s) { return tr0((o.testi || {})[s] || s); }, sicuro = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var f = function (s, d) { s = tr(s); Object.keys(d || {}).forEach(function (k) { s = s.split('{' + k + '}').join(d[k]); }); return s; };
     var al = album(o.prefisso), fascia = o.soloAdulti ? 'grandi' : ricorda() || 'ragazzi', squadre = 1, S = null, rar = null, voce = false, ascolto = null, aggancio = null;
+    /* suoni dei giochi: pezzo comune suoni.js (se c'è); l'atlante sceglie solo il timbro, o.suoni = false li toglie */
+    var sn = typeof Suoni !== 'undefined' && o.suoni !== false ? Suoni.crea({ tema: o.suoni, prefisso: o.prefisso }) : null;
     var fin = document.createElement('section');
     fin.id = 'giochi'; fin.className = 'giochi'; fin.hidden = true; fin.setAttribute('role', 'dialog'); fin.setAttribute('aria-label', tr('Giochi'));
     document.body.appendChild(fin);
@@ -283,7 +292,10 @@ var Giochi = (function () {
     var lettore = null;
     /* ganci per l'atlante (suoni, coriandoli, gradi…): o.evento(tipo, dati) e o.menuExtra() → pezzo di pagina sotto il titolo dell'album.
        Un errore dell'atlante non ferma mai il gioco. */
-    function evento(tipo, dati) { if (o.evento) try { o.evento(tipo, dati || {}); } catch (e) {} }
+    function evento(tipo, dati) { if (sn) sn.suona(tipo, dati || {}); if (o.evento) try { o.evento(tipo, dati || {}); } catch (e) {} }
+    function bottoneSuoni() {
+      return sn ? '<button type="button" class="giochi-suoni" data-g="suoni" aria-pressed="' + sn.acceso() + '" aria-label="' + sicuro(tr('Suoni')) + '" title="' + sicuro(tr('Suoni')) + '">♪</button>' : '';
+    }
     /* la caccia finisce (esito, menu, chiusura): niente più ascolto dei tocchi, e l'atlante può rimettere i nomi sul globo */
     function fineCaccia() {
       clearTimeout(aggancio);
@@ -331,7 +343,7 @@ var Giochi = (function () {
       try { fatto = localStorage.getItem(o.prefisso + '-mistero') === String(giorno); } catch (e) {}
       var tipi = pronti().concat(Object.keys(o.extra || {}));
       var t = traguardi(al, voci(), come(), rar || (rar = rarita(voci(), o.rarita || function () { return null; }, come().id)));
-      fin.innerHTML = '<button type="button" class="giochi-chiudi" data-g="chiudi" aria-label="' + sicuro(tr('Chiudi')) + '">×</button>' +
+      fin.innerHTML = '<button type="button" class="giochi-chiudi" data-g="chiudi" aria-label="' + sicuro(tr('Chiudi')) + '">×</button>' + bottoneSuoni() +
         '<h2>' + sicuro(tr('Giochi')) + '</h2>' +
         (o.soloAdulti ? '<p class="giochi-nota">' + sicuro(tr('Giochi per adulti.')) + '</p>' :
           '<div class="giochi-scelta" role="group" aria-label="' + sicuro(tr('Chi gioca?')) + '"><b>' + sicuro(tr('Chi gioca?')) + '</b>' +
@@ -362,7 +374,7 @@ var Giochi = (function () {
     }
     function testa() {
       var q = S.n % squadre;
-      return '<button type="button" class="giochi-chiudi" data-g="chiudi" aria-label="' + sicuro(tr('Chiudi')) + '">×</button><p class="giochi-conto">' + sicuro(f('Domanda {n} di {m}', { n: S.n + 1, m: S.d.length })) +
+      return '<button type="button" class="giochi-chiudi" data-g="chiudi" aria-label="' + sicuro(tr('Chiudi')) + '">×</button>' + bottoneSuoni() + '<p class="giochi-conto">' + sicuro(f('Domanda {n} di {m}', { n: S.n + 1, m: S.d.length })) +
         (squadre > 1 ? ' · <b class="sq' + q + '">' + sicuro(f('Tocca alla squadra {n}', { n: q + 1 })) + '</b>' : '') + '</p>';
     }
     function domanda() {
@@ -462,6 +474,7 @@ var Giochi = (function () {
       if (b.dataset.scelta != null && S) { var s = S.d[S.n].scelte[Number(b.dataset.scelta)]; return esito(s.giusta ? (S.d[S.n].tipo === 'mistero' ? 4 - S.indizio : 3) : 0); }
       var g = b.dataset.g;
       if (g === 'chiudi') return chiudi();
+      if (g === 'suoni' && sn) { sn.imposta(!sn.acceso()); fin.querySelectorAll('.giochi-suoni').forEach(function (x) { x.setAttribute('aria-pressed', String(sn.acceso())); }); sn.suona('tocco'); return; }
       if (g === 'suono') return ascolta(b);
       if (g === 'menu') { zitto(); fineCaccia(); return menu(); }
       if (g === 'indizio') { S.indizio++; return domanda(); }
@@ -537,6 +550,7 @@ var Giochi = (function () {
     "Giusto!",
     "No: era {r}.",
     "Peccato!",
+    "Suoni",
     "Peccato! Era qui: {luogo}.",
     "Carta nuova per l'album!",
     "Avanti",
@@ -560,6 +574,6 @@ var Giochi = (function () {
 
   return { caso: caso, mescola: mescola, numeroDelGiorno: numeroDelGiorno, rarita: rarita, RARITA: RARITA, emoji: emoji, nomePaese: nomePaese,
     km: km, direzione: direzione, FARE: FARE, mistero: mistero, partita: partita, caccia: caccia, album: album, traguardi: traguardi,
-    sfida: sfida, leggiSfida: leggiSfida, collega: collega, filaValida: filaValida, filaGiusta: filaGiusta, suonoValido: suonoValido, suonoHTML: suonoHTML, perFascia: perFascia, TITOLI: TITOLI, TESTI: TESTI };
+    sfida: sfida, leggiSfida: leggiSfida, collega: collega, filaValida: filaValida, filaGiusta: filaGiusta, suonoValido: suonoValido, dalVerso: dalVerso, suonoHTML: suonoHTML, perFascia: perFascia, TITOLI: TITOLI, TESTI: TESTI };
 })();
 if (typeof module !== 'undefined') module.exports = Giochi;

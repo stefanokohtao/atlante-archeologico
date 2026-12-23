@@ -2855,6 +2855,7 @@
   }
   giochi = Giochi.collega({
     bottone: $('apri-giochi'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); }, prefisso: 'atlante',
+    suoni: 'lira',   // suoni dei giochi: pezzo comune suoni.js, timbro «corda pizzicata antica» dell'Archeologico
     voci: perGiocare, mappa: function () { return mappa; },
     apri: function (id) { if (perId[id]) apriSito(perId[id], true); },
     come: {

@@ -493,6 +493,7 @@ var Lingue = (function () {
     ["Il suono non si carica: serve la rete.", "The sound won't load: you need a connection.", "El sonido no se carga: hace falta conexión.", "Le son ne se charge pas : il faut du réseau.", "El so no es carrega: cal connexió."],
     ["Peccato! Era qui: {luogo}.", "Too bad! It was here: {luogo}.", "¡Lástima! Estaba aquí: {luogo}.", "Dommage ! C'était ici : {luogo}.", "Llàstima! Era aquí: {luogo}."],
     ["Quasi! Riprova.", "So close! Try again.", "¡Casi! Prueba otra vez.", "Presque ! Essaie encore.", "Gairebé! Torna-ho a provar."],
+    ["Suoni", "Sounds", "Sonidos", "Sons", "Sons"],
     ["Tocca in ordine, dal primo all'ultimo.", "Tap them in order, from first to last.", "Toca en orden, del primero al último.", "Touche dans l'ordre, du premier au dernier.", "Toca en ordre, del primer a l'últim."],
     /* «Novità del mese» (novita.js, pezzo comune del Metodo Atlanti, 23/12/2026): i testi dell'elenco TESTI, poi le parole dell'Atlante */
     ['Novità', 'What\'s new', 'Novedades', 'Nouveautés', 'Novetats'],
