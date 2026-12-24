@@ -331,7 +331,7 @@ var Viaggio = (function () {
       var h = '<button type="button" class="chiudi vg-no-stampa" data-vg="chiudi" aria-label="' + sicuro(tr('Chiudi')) + '">×</button>';
       if (proposta) {
         h += '<h2>' + sicuro(tr('Un viaggio condiviso con te')) + '</h2><ol class="vg-tappe">' +
-          proposta.map(function (t) { return '<li><span class="vg-nome">' + sicuro(t.nome) + '</span></li>'; }).join('') + '</ol><p class="vg-comandi">' +
+          proposta.map(function (t) { return '<li><span class="vg-nome" translate="no">' + sicuro(t.nome) + '</span></li>'; }).join('') + '</ol><p class="vg-comandi">' +
           bott('prendi', tr('Usa questo viaggio')) + (tappe.length ? ' ' + bott('unisci', tr('Aggiungilo al mio viaggio')) : '') + ' ' + bott('rifiuta', tr('No, grazie')) + '</p>';
       } else {
         h += '<h2>' + sicuro(titolo()) + '</h2>';
@@ -339,7 +339,7 @@ var Viaggio = (function () {
         else {
           h += '<ol class="vg-tappe">' + tappe.map(function (t, i) {
             var salto = i ? '+' + scriviKm(distanza(tappe[i - 1], t), lingua()) : '';
-            return '<li><span class="vg-n">' + (i + 1) + '</span><span class="vg-nome"><button type="button" class="testo" data-vg="apri" data-i="' + i + '">' + sicuro(nomeDi(t)) + '</button>' +
+            return '<li><span class="vg-n">' + (i + 1) + '</span><span class="vg-nome"><button type="button" class="testo" data-vg="apri" data-i="' + i + '" translate="no">' + sicuro(nomeDi(t)) + '</button>' +
               (salto ? ' <small>' + sicuro(salto) + '</small>' : '') + ' <small class="vg-coord">' + t.lat.toFixed(5) + ', ' + t.lon.toFixed(5) + '</small></span>' +
               '<span class="vg-muovi vg-no-stampa">' +
               bott('su', '▲', ' data-i="' + i + '" aria-label="' + sicuro(tr('Sposta prima')) + '"' + (i ? '' : ' disabled')) +

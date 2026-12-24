@@ -125,14 +125,16 @@ var Ponte = (function () {
         var p = g.vicini[0], tot = g.totale || g.vicini.length;
         return '<div class="ponte-gruppo ponte-assaggio" style="--ponte-colore:' + esc(a.colore) + '">' + testa +
           '<p class="nota">' + esc((tot === 1 ? tr('1 voce entro {km} km') : tr('{n} voci entro {km} km')).replace('{n}', tot).replace('{km}', raggio)) + '</p>' +
-          '<p class="nota">' + esc(tr('La più vicina: {nome}, a {distanza}').replace('{nome}', nomeVoce(p.nome, lingua)).replace('{distanza}', decimali(p.km, lingua))) + '</p>' +
+          /* il nome proprio non passa dal traduttore del browser (translate="no"), il resto della frase sì (Immersioni) */
+          '<p class="nota">' + tr('La più vicina: {nome}, a {distanza}').replace('{distanza}', decimali(p.km, lingua)).split('{nome}').map(esc)
+            .join('<span translate="no">' + esc(nomeVoce(p.nome, lingua)) + '</span>') + '</p>' +
           '<p class="ponte-disponibile">' + esc(tr('Disponibile nell\'{atlante}').replace('{atlante}', na)) + '</p></div>';
       }
       var titolo = tr('Si apre nell\'{atlante}').replace('{atlante}', na);
       return '<div class="ponte-gruppo" style="--ponte-colore:' + esc(a.colore) + '">' + testa + '<ul class="ponte-voci">' +
         g.vicini.map(function (v) {
           var u = linkVoce(a, v.id, g.link);
-          return u ? '<li><a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + esc(titolo) + '">' + esc(nomeVoce(v.nome, lingua)) +
+          return u ? '<li><a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + esc(titolo) + '"><span translate="no">' + esc(nomeVoce(v.nome, lingua)) + '</span>' +
             '</a> <span class="ponte-km">' + esc(decimali(v.km, lingua)) + '</span></li>' : '';
         }).join('') + '</ul></div>';
     });

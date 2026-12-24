@@ -107,7 +107,7 @@ var Posto = (function () {
   var leggi = {
     /* risposta di Wikivoyage (per titolo o dai dintorni): la pagina più vicina al punto, con testo corto e link rifatto da noi.
        L'«index» di geosearch NON è in ordine di distanza (Pompei: Scafati prima di Pompei): si misura con le coordinate delle pagine */
-    guida: function (j, l, lat, lon) {
+    guida: function (j, l, lat, lon, nome) {
       var pagine = j && j.query && j.query.pages; if (!pagine || typeof pagine !== 'object') return null;
       var el = Object.keys(pagine).map(function (k) { return pagine[k]; }).filter(function (x) {
         return x && typeof x.title === 'string' && x.title && x.missing === undefined && x.invalid === undefined && (x.ns === 0 || x.ns === undefined);
@@ -119,7 +119,10 @@ var Posto = (function () {
         var dy = Number(c.lat) - Number(lat), dx = (Number(c.lon) - Number(lon)) * Math.cos(Number(lat) * Math.PI / 180);
         return dx * dx + dy * dy;
       };
-      el.sort(function (a, b) { return (dist(a) - dist(b)) || ((Number(a.index) || 0) - (Number(b.index) || 0)); });
+      /* la pagina che si chiama come il posto vince sulla più vicina (Firenze: «Firenze», non «Visita al Corridoio vasariano»; Personaggi) */
+      var piano = function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+      var cercato = piano(nome), altro = function (x) { return cercato && piano(x.title) === cercato ? 0 : 1; };
+      el.sort(function (a, b) { return (altro(a) - altro(b)) || (dist(a) - dist(b)) || ((Number(a.index) || 0) - (Number(b.index) || 0)); });
       var p = el[0];
       return { titolo: p.title, testo: corto(p.extract || ''), url: 'https://' + l + '.wikivoyage.org/wiki/' + titoloUrl(p.title), lingua: l };
     },
@@ -228,7 +231,9 @@ var Posto = (function () {
     natura: function (specie, p, o) {
       var tr = T(o); if (!specie || !specie.length || !valido(p)) return '';
       return sezione('natura', tr('Specie osservate nei dintorni') + ' (' + RAGGIO_KM + ' km)', '<ul class="posto-specie">' + specie.map(function (s) {
-        return '<li>' + link(url.specie(s.id), s.comune || s.scientifico) + (s.comune ? ' <i>' + sicuro(s.scientifico) + '</i>' : '') + '</li>';
+        /* i nomi scientifici non passano dal traduttore del browser (translate="no"): «Larus michahellis» resta com'è (Immersioni) */
+        return '<li>' + (s.comune ? link(url.specie(s.id), s.comune) + ' <i translate="no">' + sicuro(s.scientifico) + '</i>'
+          : '<i translate="no">' + link(url.specie(s.id), s.scientifico) + '</i>') + '</li>';
       }).join('') + '</ul><p class="posto-fonte">' + link(url.inaturalist(p.lat, p.lon), tr('Tutte le osservazioni su iNaturalist')) + '</p>');
     },
     strada: function (p, o) {
@@ -266,7 +271,7 @@ var Posto = (function () {
 
   /* ogni parte restituisce una promessa di html ('' se non c'è niente) */
   function guidaDaTitolo(l, titolo, o) { return prendi(url.guidaTitolo(l, titolo), o).then(function (j) { return leggi.guida(j, l); }); }
-  function guidaVicina(l, p, o) { return prendi(url.guidaVicino(l, p.lat, p.lon), o).then(function (j) { return leggi.guida(j, l, arrotonda(p.lat), arrotonda(p.lon)); }); }
+  function guidaVicina(l, p, o) { return prendi(url.guidaVicino(l, p.lat, p.lon), o).then(function (j) { return leggi.guida(j, l, arrotonda(p.lat), arrotonda(p.lon), p.nome); }); }
   var raccogli = {
     /* in ordine: la guida del luogo nella lingua (dal Qid), quella dei dintorni nella lingua, poi le stesse in inglese */
     guida: function (p, o) {
