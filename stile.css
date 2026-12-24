@@ -874,3 +874,101 @@ select { border-color: var(--bronzo) !important; }
 .giochi-nota, .novita-piede { color: var(--tenue); font-size: .88rem; margin: 8px 0 0; }
 .novita-piede { margin-top: 14px; }
 .giochi button, .novita button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* ---------- pezzi comuni nuovi del Metodo Atlanti (24/12/2026) con i colori dell'Atlante: carta chiara, terracotta e bronzo ---------- */
+/* «Affidabilità visibile» (affidabilita.js): il livello si dice anche a parole (per chi legge con lo schermo), non solo col colore */
+.affidabilita { margin: 2px 0 8px; font-size: 12.5px; color: var(--tenue); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.affidabilita-segno { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--tenue); border: 1px solid rgba(0, 0, 0, .15); }
+.affidabilita-alta .affidabilita-segno { background: #4f9a3c; } .affidabilita-media .affidabilita-segno { background: #d3a12a; } .affidabilita-bassa .affidabilita-segno { background: #c2552f; }
+/* «Scopri di più su» e «Correggi alla fonte» (collegamenti.js) */
+.collegamenti a, .correggi a { white-space: nowrap; color: var(--accento); }
+.correggi { margin: 10px 0; padding: 8px 10px; border-left: 3px solid var(--bronzo); background: rgba(185, 138, 62, .08); border-radius: 0 8px 8px 0; }
+#scheda .correggi p { margin: 2px 0; }
+/* «Il mio viaggio» (viaggio.js) */
+.apri-viaggio[data-n]::after { content: ' ' attr(data-n); color: var(--accento); font-weight: 700; }
+#scheda .viaggio-posto { margin: 8px 0; }
+/* come i bottoni piccoli della scheda (bordo terracotta); pieno quando la tappa è già nel viaggio */
+.viaggio-metti { font: inherit; font-weight: 600; color: var(--accento); background: transparent; border: 1px solid var(--accento); border-radius: 8px; padding: 7px 12px; min-height: 36px; cursor: pointer; }
+.viaggio-metti[aria-pressed=true] { background: var(--accento); color: #fff; font-weight: 700; }
+@media (hover: hover) { .viaggio-metti:hover { background: var(--carta-2); } .viaggio-metti[aria-pressed=true]:hover { background: #7f3c18; } }
+.viaggio-metti:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+.viaggio { position: fixed; z-index: 1040; top: 12px; right: 12px; bottom: 12px; width: 400px; max-width: calc(100vw - 24px); box-sizing: border-box; overflow: auto;
+  padding: 18px; background: var(--carta); color: var(--inchiostro); border: 1px solid var(--bronzo); border-radius: 14px; box-shadow: var(--ombra); }
+.viaggio[hidden] { display: none; }
+.viaggio h2 { margin: 0 0 6px; }
+.viaggio h3 { margin: 18px 0 6px; color: var(--accento); font-size: 1rem; }
+.viaggio button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--bronzo); border-radius: 8px; padding: 6px 12px; cursor: pointer;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (hover: hover) { .viaggio button:hover { background: var(--carta-2); } }
+.viaggio button:focus-visible, .viaggio a:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+.viaggio .chiudi { float: right; width: 36px; height: 36px; padding: 0; font-size: 20px; line-height: 1; border-radius: 50%; }
+.viaggio .nota { color: var(--tenue); font-size: 13px; }
+.vg-tappe { list-style: none; padding: 0; margin: 10px 0; }
+.vg-tappe li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--riga); }
+.vg-n { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--accento); color: #fff; }
+.vg-nome { flex: 1; min-width: 0; }
+.viaggio .vg-nome .testo { background: none; border: 0; padding: 0; color: var(--inchiostro); text-align: left; text-decoration: underline; text-decoration-color: var(--bronzo); }
+.vg-nome small { color: var(--tenue); }
+.vg-coord { display: none; }
+.vg-muovi { display: flex; gap: 4px; }
+.viaggio .vg-muovi button { min-width: 36px; min-height: 36px; padding: 0; }
+.vg-muovi button:disabled { opacity: .35; }
+.vg-somma { color: var(--tenue); }
+.vg-comandi, .vg-link, .vg-calendario { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vg-link a { display: inline-block; padding: 6px 10px; border: 1px solid var(--accento); border-radius: 8px; color: var(--accento); text-decoration: none; background: #fff; }
+.vg-scelta { display: block; margin: 4px 0 8px; }
+.vg-calendario input[type=number] { width: 4.5em; }
+.vg-stato:empty { display: none; }
+@media (max-width: 900px), (max-height: 500px) { .viaggio { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 85vh; border-radius: 14px 14px 0 0; } }
+@media print {
+  html.vg-stampa, html.vg-stampa body { height: auto !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
+  html.vg-stampa body > :not(.viaggio) { display: none !important; }
+  html.vg-stampa .viaggio { position: static; display: block !important; width: auto; max-width: none; max-height: none; overflow: visible; padding: 0; border: 0; box-shadow: none; background: #fff; color: #000; }
+  html.vg-stampa .vg-no-stampa { display: none !important; }
+  html.vg-stampa .viaggio h2 { color: #000; }
+  html.vg-stampa .vg-tappe li { border-bottom: 1px solid #ccc; break-inside: avoid; }
+  html.vg-stampa .vg-n { background: #fff; color: #000; border: 1px solid #000; }
+  html.vg-stampa .vg-nome .testo { color: #000; text-decoration: none; font: inherit; font-weight: 700; }
+  html.vg-stampa .vg-nome small, html.vg-stampa .vg-somma { color: #333; }
+  html.vg-stampa .vg-coord { display: inline; }
+}
+/* «Nei dintorni, dagli altri atlanti» (ponte.js): il colore di ogni atlante arriva da style="--ponte-colore:#…";
+   su carta chiara i colori al neon degli altri atlanti si leggono male, quindi colorano solo il filo a sinistra */
+.ponte-blocco { margin: 16px 0; padding-top: 10px; border-top: 1px solid var(--riga); }
+#scheda .ponte-blocco h3 { margin: 0 0 8px; }
+.ponte-gruppo { --ponte-colore: var(--bronzo); margin: 8px 0; padding: 6px 10px; background: var(--carta-2); border-left: 4px solid var(--ponte-colore); border-radius: 6px; }
+#scheda .ponte-atlante { margin: 0 0 4px; font-size: 13px; color: var(--bronzo-scuro); font-weight: 700; letter-spacing: .03em; }
+.ponte-voci { list-style: none; margin: 0; padding: 0; }
+.ponte-voci li { padding: 3px 0; }
+#scheda .ponte-voci a { color: var(--inchiostro); text-decoration-color: var(--accento); }
+.ponte-km { color: var(--tenue); font-size: 12px; white-space: nowrap; }
+.ponte-assaggio { opacity: .85; }
+#scheda .ponte-disponibile { margin: 4px 0 0; color: var(--bronzo-scuro); font-size: 13px; font-weight: 700; }
+#scheda .ponte-offerta { margin: 8px 0 0; color: var(--accento); font-size: 13px; text-align: center; }
+/* «Tutto su questo posto» (posto.js): sezione chiusa, si riempie solo quando la si apre */
+.posto { margin: 10px 0 12px; border: 1px solid var(--riga); border-radius: 10px; background: rgba(255, 255, 255, .45); }
+.posto > summary { cursor: pointer; padding: 10px 12px; font-family: "Cinzel", Georgia, serif; font-weight: 700; color: var(--accento); list-style: none; min-height: 44px;
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; }
+.posto > summary::-webkit-details-marker { display: none; }
+.posto > summary::before { content: '▸'; transition: transform .2s; }
+.posto[open] > summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .posto > summary::before { transition: none; } }
+.posto > summary:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+.posto-corpo { padding: 0 12px 10px; }
+.posto-parte { padding: 8px 0; border-top: 1px solid var(--riga); }
+#scheda .posto-titolo { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--bronzo-scuro); font-family: inherit; }
+#scheda .posto-testo { margin: 0 0 4px; font-size: 14px; line-height: 1.45; }
+#scheda .posto-link, #scheda .posto-sedia, #scheda .posto-fonte { margin: 2px 0; font-size: 14px; }
+#scheda .posto-fonte, .posto-attesa, .posto-vuoto { color: var(--tenue); font-size: 12px; }
+.posto a { color: var(--accento); }
+.posto-giorni { display: flex; gap: 6px; margin: 4px 0; padding: 0; list-style: none; overflow-x: auto; }
+.posto-giorno { flex: 1 0 52px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 8px; background: var(--carta-2); font-size: 13px; }
+.posto-quando { color: var(--tenue); text-transform: capitalize; }
+.posto-cielo { font-size: 20px; line-height: 1; }
+.posto-gradi small { color: var(--tenue); }
+.posto-pioggia { font-size: 11px; color: var(--tenue); }
+.posto-specie { margin: 2px 0; padding-left: 18px; font-size: 14px; }
+.posto-specie i { color: var(--tenue); font-size: 12px; }
+/* nella scheda i titoletti hanno la greca sotto e il primo paragrafo il capolettera: non dentro i pezzi comuni (come per studiosi e reperti) */
+#scheda .posto h3::after { content: none; }   /* «Nei dintorni, dagli altri atlanti» tiene la greca, come «Siti vicini» */
+#scheda .posto p::first-letter, #scheda .ponte-blocco p::first-letter, #scheda .correggi p::first-letter { float: none; font: inherit; color: inherit; padding: 0; }

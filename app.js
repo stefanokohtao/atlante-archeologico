@@ -70,6 +70,7 @@
   var MAX_DA_LONTANO = 7000;   // quanti punti "dal mondo" si disegnano al massimo guardando da lontano
   var giochi = null;         // giochi e carte (giochi.js): durante la caccia sul globo il tocco sulla mappa è del gioco
   var novita = null;         // «Novità del mese» (novita.js)
+  var viaggio = null;        // «Il mio viaggio» (viaggio.js)
   var centroVicino = null;   // città scelta nella ricerca o la tua posizione («Siti vicino a me»): l'elenco va dal più vicino
   var sogliaFama = 0, sogliaNoti = 0;   // sogliaNoti: da quante lingue di Wikipedia in su un sito è «fra i più noti»
   var ORO = '#ffc93c', QUANTI_NOTI = 200;
@@ -1960,6 +1961,56 @@
       tr('Posizione approssimata: gli archivi danno le coordinate solo a grandi linee (circa {km} km).', { km: L.numero(s.vagaKm || 1) })) + '</p>';
   }
 
+  /* ---------- pezzi comuni del Metodo Atlanti nella scheda (24/12/2026) ---------- */
+  /* «Affidabilità visibile» (affidabilita.js): quanto è completa la scheda e da quante fonti viene. Per un sito archeologico
+     contano un testo (vale doppio), la datazione, la civiltà, la scoperta (chi o quando), una foto e la posizione precisa.
+     Le fonti sono gli archivi che hanno davvero questo sito (Wikidata, Wikipedia, gli archivi degli studiosi, le fonti delle ricerche).
+     Niente «controllata il» né «riletta a mano»: le letture uno per uno le fanno programmi, non persone, e la data non è nei dati. */
+  function fontiDelSito(s, d) {
+    var x = (ESPERTI.siti || {})[s.id] || {}, r = RICERCHE[s.id], f = {};
+    if (/^Q[1-9]\d*$/.test(s.id)) f.wikidata = 1;
+    if (d.wiki) f.wikipedia = 1;
+    if (d.fonte === 'pleiades' || /^pl\d/.test(s.id)) f.pl = 1;
+    Object.keys(x.l || {}).forEach(function (k) { f[k] = 1; });
+    ['pl', 'da', 'fr', 'un', 'gn'].forEach(function (k) { if (x[k]) f[k] = 1; });
+    ((r && r.f) || []).forEach(function (_, i) { f['ricerca' + i] = 1; });
+    return Object.keys(f).length;
+  }
+  function affidabilitaScheda(s, d, datazione, testo) {
+    if (typeof Affidabilita === 'undefined') return '';
+    var voce = { testo: testo, datazione: datazione, civilta: d.civilta, scoperta: d.scopritori || s.annoScoperta || d.scoperta,
+      foto: d.foto || s.foto, posizione: s.vaga ? '' : 'sì' };
+    return Affidabilita.blocco(voce, { campi: [['testo', 2], 'datazione', 'civilta', 'scoperta', 'foto', 'posizione'], fonti: fontiDelSito(s, d) },
+      function (t) { return tr(t); }, L.attuale());
+  }
+  /* «Il mio viaggio» (viaggio.js), «Tutto su questo posto» (posto.js) e «Nei dintorni, dagli altri atlanti» (ponte.js):
+     come per «Portami lì», niente se gli archivi danno il punto solo a gradi interi (circa 100 km) */
+  var PARTI_POSTO = ['guida', 'meteo', 'sito', 'strada', 'musei', 'webcam'];   // Open-Meteo: gratis solo per uso non commerciale (LICENZE.md)
+  function soloZona(s) { return !!s.vaga && s.vagaKm >= 100; }
+  function qidDi(s) { return /^Q[1-9]\d*$/.test(s.id) ? s.id : ''; }
+  function datiPosto(s) { return { lat: s.lat, lon: s.lon, nome: nomeDi(s), qid: qidDi(s), sito: sitoUfficiale(s) }; }
+  function opzioniPosto() { return { tr: function (t) { return tr(t); }, lingua: L.attuale(), parti: PARTI_POSTO }; }
+  function viaggioEPosto(s) {
+    if (soloZona(s)) return '';
+    return (typeof Viaggio !== 'undefined' ? Viaggio.bottone({ id: s.id, nome: nomeDi(s), lat: s.lat, lon: s.lon }, { tr: function (t) { return tr(t); }, prefisso: 'archeologico' }) : '') +
+      (typeof Posto !== 'undefined' ? Posto.blocco(datiPosto(s), opzioniPosto()) : '');
+  }
+  function collegaPostoEPonte(s) {
+    if (soloZona(s)) return;
+    if (typeof Posto !== 'undefined') Posto.collega($('scheda-corpo'), datiPosto(s), opzioniPosto());
+    if (typeof Ponte !== 'undefined' && $('ponte')) Ponte.collega({ contenitore: $('ponte'), tr: function (t) { return tr(t); }, lingua: L.attuale(),
+      atlante: 'archeologico', raggio: 30, lat: s.lat, lon: s.lon });
+  }
+  /* «Scopri di più su» e «Correggi alla fonte» (collegamenti.js): Wikipedia nella lingua dell'app e Wikidata; la correzione si fa
+     su Wikidata, e al giro mensile torna da sola nell'Atlante. Se la pagina che gli archivi collegavano parlava di un altro luogo
+     (senzaPagina) niente «Scopri di più»: porterebbe a quella pagina sbagliata; resta «Correggi alla fonte», dove la si sistema. */
+  function collegamentiDi(s, d, linguaPagina, senzaPagina) {
+    if (typeof Collegamenti === 'undefined') return '';
+    var w = {}; if (d.wiki) w[linguaPagina] = d.wiki;
+    return Collegamenti.app({ qid: senzaPagina ? '' : qidDi(s), wikipedia: w, lat: s.lat, lon: s.lon, temi: [] }, function (t) { return tr(t); }, L.attuale()) +
+      Collegamenti.correggi({ qid: qidDi(s) }, function (t) { return tr(t); });
+  }
+
   function disegnaScheda(s, d) {
     var e = A.epocaDi(s.anno);
     var lingua = /^[a-z][a-z-]{1,11}$/.test(d.wikiLingua || '') ? d.wikiLingua : 'it';
@@ -1979,6 +2030,7 @@
       '<h2>' + A.sicuro(nomeDi(s)) + '</h2>' +
       rigaAltroNome(s) +
       '<p class="dove">' + (A.bandieraDi(s.paese, BANDIERE) ? bandierina(A.bandieraDi(s.paese, BANDIERE)) + ' ' : '') + A.sicuro(L.nome(s.paese)) + '</p>' +
+      affidabilitaScheda(s, d, datazione, s.curato ? d.storia : daRicerca ? (d.testi && d.testi[L.attuale()]) || d.intro : d.esteso || d.intro || d.storia) +
       (s.unesco || (!s.curato && sogliaNoti && s.fama >= sogliaNoti) ? '<p class="medaglie">' +
         (s.unesco ? '<span class="medaglia oro">' + A.sicuro(tr('Patrimonio UNESCO')) + '</span>' : '') +
         (!s.curato && sogliaNoti && s.fama >= sogliaNoti ? '<span class="medaglia" title="' + A.sicuro(tr('Ha una pagina di Wikipedia in {n} lingue', { n: s.fama })) + '">★ ' +
@@ -2007,7 +2059,7 @@
         A.sicuro(tr('Si apre la tua app di posta con una mail già pronta per chi cura l\'Atlante. Grazie!')) + '">⚑ ' + A.sicuro(tr('Segnala un errore')) + '</a>' +
       ' <a class="bottone-piccolo segnala" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(indirizzoSegnalazione(s)) + '" title="' +
         A.sicuro(tr('Si apre GitHub: serve un account gratuito e la segnalazione sarà pubblica. Grazie!')) + '">' + A.sicuro(tr('Segnala su GitHub')) + '</a></p>' +
-      '<p class="nota stato-confronto" role="status"></p>';
+      '<p class="nota stato-confronto" role="status"></p>' + viaggioEPosto(s);
     var straniera = lingua !== 'it';
     var barra = '<div class="avviso-lingua' + (straniera ? '' : ' quieta') + '"><div class="lingue" role="group" aria-label="' + A.sicuro(tr('Lingua in cui leggere la scheda')) + '">' +
       '<span>' + A.sicuro(tr('Leggi in:')) + '</span>' + LINGUE_TRAD.map(function (l) {
@@ -2043,12 +2095,16 @@
           A.epocaDi(v.sito.anno).colore + '"></i><span>' + A.sicuro(nomeDi(v.sito)) + (altroNome(v.sito) ? ' <em>(' + A.sicuro(altroNome(v.sito)) + ')</em>' : '') + '</span><small>' +
           (v.km < 1 ? A.sicuro(tr('meno di 1')) : L.numero(v.km)) + ' km</small></button></li>';
       }).join('') + '</ul></section>' +
+      /* «Nei dintorni, dagli altri atlanti» (ponte.js): si riempie dopo, con i dati/ponte.json degli altri atlanti */
+      (soloZona(s) ? '' : '<div id="ponte" class="ponte"></div>') +
       (daRicerca ? '<p class="fonte">' + A.sicuro(tr('Testo scritto per l\'Atlante da un programma di intelligenza artificiale, a partire dalle fonti citate.')) + '</p>' :
       daPleiades ? '<p class="fonte">' + A.sicuro(tr('Scheda breve con i dati di Pleiades (licenza CC BY 3.0).')) +
         ' <a target="_blank" rel="noopener" href="https://pleiades.stoa.org/places/' + encodeURIComponent(s.id.slice(2)) + '">' + A.sicuro(tr('Apri su Pleiades')) + '</a></p>' :
       '<p class="fonte">' + A.sicuro(s.curato || senzaPagina ? tr('Scheda scritta per l\'Atlante.') : tr('Testo tratto da Wikipedia in {lingua} (licenza CC BY-SA), dati da Wikidata.', { lingua: inLingua })) +
-      (senzaPagina ? '' : ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a>') + '</p>');
+      (senzaPagina ? '' : ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a>') + '</p>') +
+      collegamentiDi(s, d, linguaPagina, senzaPagina);
     $('scheda-corpo').innerHTML = html;
+    collegaPostoEPonte(s);
     descrizioneStudiosi(s);
     nomiAntichi(s);
     repertiMusei(s);
@@ -2991,6 +3047,15 @@
     testi: { 'Nuovi': 'Luoghi nuovi', 'Corretti': 'Luoghi corretti', 'Nuovi: {n}': 'Luoghi nuovi: {n}',
       'Corretti: {n}': 'Luoghi corretti: {n}', 'Tolti: {n}': 'Luoghi tolti: {n}' }
   });
+  /* «Il mio viaggio»: pezzo comune del Metodo Atlanti (viaggio.js). Le tappe restano solo su questo telefono
+     (localStorage «archeologico-viaggio»: allo stesso indirizzo vivono anche gli altri atlanti, ognuno con la sua sigla) */
+  if (typeof Viaggio !== 'undefined') viaggio = Viaggio.collega({
+    bottone: $('apri-viaggio'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); }, prefisso: 'archeologico',
+    voci: function () { return siti; }, come: { nome: nomeDi },
+    apri: function (id) { if (perId[id]) apriSito(perId[id], true); }
+  });
+  /* sul telefono il pannello dei filtri coprirebbe quello del viaggio */
+  if ($('apri-viaggio')) $('apri-viaggio').addEventListener('click', function () { document.body.classList.remove('pannello-aperto'); });
   /* sul telefono il pannello dei filtri e la scheda coprirebbero la mappa della caccia */
   $('apri-giochi').addEventListener('click', function () {
     document.body.classList.remove('pannello-aperto');
@@ -3099,7 +3164,11 @@
         ['MapLibre GL JS', 'https://maplibre.org', 'mappa e globo', 'BSD-3-Clause'],
         ['mapbox-gl-rtl-text, maplibre-gl-complex-text', 'https://github.com/mapbox/mapbox-gl-rtl-text', 'nomi in arabo, ebraico e scritture dell\'India', 'BSD-2-Clause, MIT'],
         ['Cinzel, Noto Sans', 'https://openfontlicense.org', 'caratteri', 'SIL OFL 1.1'],
-        ['flag-icons', 'https://github.com/lipis/flag-icons', 'bandierine dei paesi', 'MIT']
+        ['flag-icons', 'https://github.com/lipis/flag-icons', 'bandierine dei paesi', 'MIT'],
+        ['Wikivoyage', 'https://www.wikivoyage.org', 'guide di viaggio in «Tutto su questo posto»', 'CC BY-SA 4.0'],
+        ['Open-Meteo', 'https://open-meteo.com', 'previsioni del tempo in «Tutto su questo posto»', tr('CC BY 4.0; gratuito solo per uso non commerciale')],
+        ['Mapillary, Panoramax, Europeana, Windy', '', 'solo collegamenti in «Tutto su questo posto»', tr('nessun contenuto ripreso')],
+        [tr('Gli altri atlanti della serie'), '', 'luoghi «Nei dintorni, dagli altri atlanti»', tr('dati propri della serie')]
       ]]
     ];
   }
@@ -3305,6 +3374,7 @@
     document.title = tr('Atlante Archeologico');
     traduciPagina($('app'));
     if (novita) novita.carica();     // il pallino e l'etichetta del bottone «Novità» nella lingua nuova
+    if (viaggio) viaggio.aggiorna();  // il pannello e il bottone «Il mio viaggio» nella lingua nuova
     [].forEach.call($('lingua-app').children, function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-app-lingua') === L.attuale()));
     });
@@ -3420,6 +3490,7 @@
     /* senza mappa (dispositivo che non la disegna) il link condiviso apre lo stesso la sua scheda */
     if (!mappa) apriDaIndirizzo();
     if (giochi) giochi.sfidaPronta();   // arrivo da un link «Sfida un amico» (…/#sfida=…)
+    if (viaggio) viaggio.controllaLink();   // arrivo da un link «Condividi il viaggio» (…/#viaggio=…)
     /* subito dopo, senza far aspettare: i nomi nelle altre lingue (la ricerca trova «Knossos» o «Pompéi» in ogni lingua) */
     setTimeout(function () {
       Promise.all(L.ALTRE.map(nomiPronti).concat([leggi('dati/nomi/inglese.json').then(L.caricaInglese).catch(function () {})]))

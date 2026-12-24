@@ -59,3 +59,8 @@ La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlan
 | MinT, traduttore di Wikimedia (traduzione delle schede) | servizio aperto di Wikimedia; i testi tradotti restano CC BY-SA come gli originali | da chiedere |
 | Posta di chi scrive (bottone «Segnala un errore») | si apre l'app di posta di chi scrive, con una mail già pronta per l'indirizzo comune degli atlanti; nessun dato passa da altri servizi | sì |
 | GitHub (seconda strada di «Segnala un errore») | serve un account GitHub di chi scrive; la segnalazione è pubblica | sì |
+| Wikivoyage (riassunto della guida di viaggio, letto al momento solo quando si apre «Tutto su questo posto», `posto.js`) | CC BY-SA 4.0; c'è sempre il link alla pagina della guida | sì |
+| Wikidata letto al momento (sito ufficiale e accessibilità in sedia a rotelle, «Tutto su questo posto») | CC0 | sì |
+| Open-Meteo (previsioni dei prossimi giorni, lette al momento in «Tutto su questo posto») | dati CC BY 4.0, citato sotto le previsioni; **servizio gratuito solo per uso non commerciale**: prima di vendere l'Atlante togliere `meteo` da `PARTI_POSTO` in `app.js` o prendere il piano a pagamento | no |
+| Mapillary, Panoramax, Europeana, Windy (solo collegamenti in «Tutto su questo posto»); Google Maps, Mappe Apple, Waze (solo collegamenti in «Portami lì» e «Il mio viaggio») | nessun contenuto ripreso: si apre la loro pagina | sì |
+| Gli altri atlanti della serie (`dati/ponte.json` di ognuno, letto da `ponte.js` per «Nei dintorni, dagli altri atlanti») | dati propri della serie; il nostro `dati/ponte.json` (nomi e posizioni dei 6.000 siti più noti) lo scrive `strumenti/ponte.py` | sì |
