@@ -483,11 +483,37 @@ var Atlante = (function () {
       scelte: scelte, spiega: o.spiega ? o.spiega(v) : '' };
   }
 
+  /* ----- note personali sui siti, solo sul dispositivo (localStorage «atlante-note», 25/12/2026) -----
+     forma: { id: { t: 'testo', d: 'AAAA-MM-GG' } }. Si legge anche la forma semplice { id: 'testo' };
+     ciò che non si capisce si salta senza buttare le altre note. */
+  var MAX_NOTA = 2000;
+  function leggiNote(testo) {
+    var o;
+    try { o = JSON.parse(testo || '{}'); } catch (e) { return {}; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return {};
+    var r = {};
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (typeof v === 'string') v = { t: v, d: '' };
+      if (!v || typeof v !== 'object' || typeof v.t !== 'string' || !v.t.trim()) return;
+      r[k] = { t: v.t.slice(0, MAX_NOTA), d: /^\d{4}-\d{2}-\d{2}$/.test(v.d || '') ? v.d : '' };
+    });
+    return r;
+  }
+  /* scrive (o cancella, se il testo è vuoto) la nota di un sito; rende vero se il sito ha una nota */
+  function scriviNota(note, id, testo, oggi) {
+    var t = String(testo == null ? '' : testo).slice(0, MAX_NOTA);
+    if (!t.trim()) { delete note[id]; return false; }
+    note[id] = { t: t, d: /^\d{4}-\d{2}-\d{2}$/.test(oggi || '') ? oggi : '' };
+    return true;
+  }
+
   return {
     EPOCHE: EPOCHE, TAPPE: TAPPE, epocaDi: epocaDi, formattaAnno: formattaAnno, filtra: filtra,
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, sigleCatalane: sigleCatalane, proteggiNomi: proteggiNomi, rimettiNomi: rimettiNomi, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
+    leggiNote: leggiNote, scriviNota: scriviNota, MAX_NOTA: MAX_NOTA,
     daIndice: daIndice, daColonne: daColonne, raritaSito: raritaSito, domandaCivilta: domandaCivilta, paroleImportanti: paroleImportanti, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();

@@ -1,6 +1,7 @@
 /* «Collegamenti» e «Correggi alla fonte»: pezzo comune a tutti gli atlanti (Metodo Atlanti, quarta fase, 24/12/2026; dotazione punti 38 e 43).
    - Collegamenti.app(...): i link alle app migliori, uguali in ogni scheda: Wikipedia nella lingua scelta (anche solo dal codice Wikidata,
-     con Special:GoToLinkedPage, se manca il titolo), Wikidata, iNaturalist (animali e piante osservati lì intorno), secondo il tema.
+     con Special:GoToLinkedPage, se manca il titolo), Wikidata, iNaturalist (animali e piante osservati lì intorno), secondo il tema;
+     eBird per gli uccelli, se l'atlante dà il codice della specie (ebird: 'eurrob1', da Wikidata P3444).
      Le mappe (Google, Apple, Waze, OpenStreetMap, trasporti pubblici) sono già in «Portami lì» (portami.js): qui non si ripetono.
    - Collegamenti.correggi(...): accanto a «Segnala un errore», il link per correggere il dato DOVE NASCE (Wikidata, OpenStreetMap,
      iNaturalist), con la nota che al giro mensile la correzione torna da sola nell'atlante. Niente link se l'identificativo non è valido.
@@ -24,6 +25,8 @@ var Collegamenti = (function () {
     return /^(node|way|relation)$/.test(tipo) && /^[1-9]\d{0,11}$/.test(id) ? { tipo: tipo, id: id } : null;
   }
   function taxonValido(t) { return /^[1-9]\d{0,9}$/.test(String(t == null ? '' : t)); }
+  /* codice eBird della specie (Wikidata P3444, licenza CC0): lettere minuscole e numeri, es. «eurrob1» */
+  function ebirdValido(c) { return typeof c === 'string' && /^[a-z][a-z0-9-]{2,14}$/.test(c); }
   function coordinate(p) {
     var lat = Number(p && p.lat), lon = Number(p && p.lon);
     return p && p.lat != null && p.lon != null && p.lat !== '' && p.lon !== '' && isFinite(lat) && isFinite(lon) &&
@@ -46,6 +49,7 @@ var Collegamenti = (function () {
     if (p && qidValido(p.qid)) r.push(['Wikidata', 'https://www.wikidata.org/wiki/' + p.qid]);
     if (c && temi.indexOf('inaturalist') >= 0) r.push([tr('Natura intorno (iNaturalist)'), 'https://www.inaturalist.org/observations?lat=' + c.lat + '&lng=' + c.lon + '&radius=5&subview=grid']);
     if (p && taxonValido(p.inaturalist) && temi.indexOf('specie') >= 0) r.push(['iNaturalist', 'https://www.inaturalist.org/taxa/' + p.inaturalist]);
+    if (p && ebirdValido(p.ebird)) r.push(['eBird', 'https://ebird.org/species/' + p.ebird]);
     return r;
   }
   function app(p, tr, lingua) {
@@ -74,7 +78,7 @@ var Collegamenti = (function () {
   }
   var TESTI = ['Scopri di più su', 'Natura intorno (iNaturalist)', 'Correggi alla fonte',
     'Chiunque può migliorare questi archivi liberi: al prossimo aggiornamento mensile la correzione arriva anche qui.'];
-  var Collegamenti = { qidValido: qidValido, osmValido: osmValido, wikipedia: wikipedia, indirizziApp: indirizziApp, app: app,
+  var Collegamenti = { qidValido: qidValido, osmValido: osmValido, ebirdValido: ebirdValido, wikipedia: wikipedia, indirizziApp: indirizziApp, app: app,
     indirizziCorreggi: indirizziCorreggi, correggi: correggi, TESTI: TESTI };
   if (typeof module !== 'undefined' && module.exports) module.exports = Collegamenti;
   return Collegamenti;

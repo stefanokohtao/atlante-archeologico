@@ -582,6 +582,7 @@ select { border-color: var(--bronzo) !important; }
 #tempo-via { margin-top: 8px; }
 .chip.mio-p.attivo { border-color: #ff7ab6; }
 .chip.mio-v.attivo { border-color: #7ad1ff; }
+.chip.mio-n.attivo { border-color: #ffd166; }
 .bottone-piccolo.mio[aria-pressed="true"] { background: var(--accento); color: #fff; }
 #senza-rete-box { margin: 10px 0 4px; }
 #senza-rete[disabled] { opacity: .6; cursor: progress; }
@@ -972,3 +973,15 @@ select { border-color: var(--bronzo) !important; }
 /* nella scheda i titoletti hanno la greca sotto e il primo paragrafo il capolettera: non dentro i pezzi comuni (come per studiosi e reperti) */
 #scheda .posto h3::after { content: none; }   /* «Nei dintorni, dagli altri atlanti» tiene la greca, come «Siti vicini» */
 #scheda .posto p::first-letter, #scheda .ponte-blocco p::first-letter, #scheda .correggi p::first-letter { float: none; font: inherit; color: inherit; padding: 0; }
+
+/* ----- le mie note sui siti (25/12/2026): solo su questo apparecchio ----- */
+.nota-mia { margin: .4em 0 .8em; }
+.nota-mia label { display: block; font-weight: 600; margin-bottom: .25em; }
+.nota-mia label small { font-weight: normal; color: var(--tenue); }
+.nota-mia textarea { box-sizing: border-box; width: 100%; min-height: 4.5em; resize: vertical; font: inherit; color: var(--inchiostro);
+  background: #fffdf7; border: 1px solid var(--riga); border-radius: 6px; padding: .5em .6em; }
+.nota-mia textarea:focus { outline: 2px solid var(--accento); outline-offset: 1px; }
+.nota-mia .nota { margin: .2em 0 0; }
+/* gruppi col numero sulla mappa: la cartolina dice solo quanti siti ci sono */
+.cartolina-gruppo { padding: .45em .7em; font-size: .9em; }
+

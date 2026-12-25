@@ -54,6 +54,18 @@ var Giochi = (function () {
     c = sigla(c); if (!c) return '';
     try { nomi[lingua] = nomi[lingua] || new Intl.DisplayNames([lingua], { type: 'region' }); return nomi[lingua].of(c.toUpperCase()); } catch (e) { return c.toUpperCase(); }
   }
+  /* continente di un paese (codice ISO), per il traguardo «tutti i continenti». Centro America e Caraibi stanno col Nord America;
+     i paesi a cavallo stanno dove li mette l'ONU (Russia in Europa; Turchia, Cipro e Caucaso in Asia). L'Antartide non conta. */
+  var CONTINENTI = {
+    africa: 'dz ao bj bw bf bi cv cm cf td km cg cd ci dj eg gq er sz et ga gm gh gn gw ke ls lr ly mg mw ml mr mu yt ma mz na ne ng re rw sh st sn sc sl so za ss sd tz tg tn ug eh zm zw io',
+    asia: 'af am az bh bd bt bn kh cn cy ge hk in id ir iq il jp jo kz kw kg la lb mo my mv mn mm np kp om pk ps ph qa sa sg kr lk sy tw tj th tl tr tm ae uz vn ye',
+    europa: 'al ad at by be ba bg hr cz dk ee fo fi fr de gi gr gg hu is ie im it je lv li lt lu mt md mc me nl mk no pl pt ro ru sm rs sk si es sj se ch ua gb va ax xk',
+    nordamerica: 'ai ag aw bs bb bz bm bq vg ca ky cr cu cw dm do sv gl gd gp gt ht hn jm mq mx ms ni pa pr bl kn lc mf pm vc sx tt tc us vi',
+    sudamerica: 'ar bo br cl co ec fk gf gy py pe sr uy ve gs',
+    oceania: 'as au ck fj pf gu ki mh fm nr nc nz nu nf mp pw pg pn ws sb tk to tv vu wf um cx cc'
+  }, DOVE = {};
+  Object.keys(CONTINENTI).forEach(function (k) { CONTINENTI[k].split(' ').forEach(function (s) { DOVE[s] = k; }); });
+  function continente(c) { return DOVE[sigla(c)] || ''; }
   function km(a, b) {
     var r = Math.PI / 180, x = Math.pow(Math.sin((b.lat - a.lat) * r / 2), 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.pow(Math.sin((b.lon - a.lon) * r / 2), 2);
     return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(x)));
@@ -189,14 +201,16 @@ var Giochi = (function () {
       svuota: function () { carte = {}; salva(); }
     };
   }
-  /* Traguardi: paesi visti con le carte, collezione completa per ogni rarità. */
+  /* Traguardi: paesi e continenti visti con le carte, collezione completa per ogni rarità.
+     I continenti possibili sono quelli che hanno almeno una voce nell'atlante: il traguardo si può sempre raggiungere. */
   function traguardi(a, voci, come, rar) {
-    var paesi = {}, per = [0, 0, 0, 0], tot = [0, 0, 0, 0];
+    var paesi = {}, cont = {}, contTutti = {}, per = [0, 0, 0, 0], tot = [0, 0, 0, 0];
     voci.forEach(function (v) {
-      var id = campo(come, 'id', v), r = rar ? rar[id] || 0 : 0; tot[r]++;
-      if (a.ha(id)) { per[r]++; var s = sigla(campo(come, 'sigla', v)); if (s) paesi[s] = 1; }
+      var id = campo(come, 'id', v), r = rar ? rar[id] || 0 : 0, s = sigla(campo(come, 'sigla', v)), k = continente(s); tot[r]++;
+      if (k) contTutti[k] = 1;
+      if (a.ha(id)) { per[r]++; if (s) paesi[s] = 1; if (k) cont[k] = 1; }
     });
-    return { paesi: Object.keys(paesi).length, perRarita: per, totRarita: tot,
+    return { paesi: Object.keys(paesi).length, continenti: Object.keys(cont).length, totContinenti: Object.keys(contTutti).length, perRarita: per, totRarita: tot,
       completa: per.map(function (n, i) { return tot[i] > 0 && n === tot[i]; }) };
   }
   /* Domande «in fila» (d.ordina = true): le scelte hanno posto 0..n-1 (il loro posto nella fila giusta) e, facoltativo, «dopo»
@@ -355,12 +369,13 @@ var Giochi = (function () {
         '<div class="giochi-elenco"><button type="button" data-g="misto"><strong>' + sicuro(tr('Un po\' di tutto')) + '</strong></button>' +
           tipi.map(function (x) { return '<button type="button" data-g="' + sicuro(x) + '"><strong>' + sicuro(tr((o.titoli || {})[x] || TITOLI[x] || x)) + '</strong></button>'; }).join('') + '</div>' +
         '<h3>' + sicuro(f('Album: {n} carte su {m}', { n: t.perRarita.reduce(function (x, y) { return x + y; }, 0), m: voci().length })) + '</h3>' + menuExtra() +
-        '<p class="giochi-nota">' + sicuro(f('Paesi raccolti: {n}', { n: t.paesi })) + ' · ' + RARITA.map(function (r, i) { return sicuro(tr(r)) + ' ' + t.perRarita[i] + '/' + t.totRarita[i] + (t.completa[i] ? ' ★' : ''); }).join(' · ') + '</p>' +
+        '<p class="giochi-nota">' + sicuro(f('Paesi raccolti: {n}', { n: t.paesi })) + (t.paesi >= 50 ? ' ★' : '') + ' · ' +
+          (t.totContinenti > 1 ? sicuro(f('Continenti: {n} su {m}', { n: t.continenti, m: t.totContinenti })) + (t.continenti === t.totContinenti ? ' ★' : '') + ' · ' : '') + RARITA.map(function (r, i) { return sicuro(tr(r)) + ' ' + t.perRarita[i] + '/' + t.totRarita[i] + (t.completa[i] ? ' ★' : ''); }).join(' · ') + '</p>' +
         '<div class="album">' + al.tutte().slice(-60).reverse().map(function (id) { return cartaHTML(id, true); }).join('') + '</div>'   /* carte di voci tolte dai dati: restano salvate ma non si contano né si mostrano */ +
         (o.riletto ? '' : '<p class="giochi-nota">' + sicuro(tr('Domande scritte con l\'aiuto dell\'IA, non ancora rilette da un insegnante.')) + '</p>') +
         '<p class="giochi-nota">' + sicuro(tr('Punti e album restano su questo dispositivo: niente acquisti, niente pubblicità, niente classifiche online.')) +
         (al.quante() ? ' <button type="button" class="testo" data-g="svuota">' + sicuro(tr('Svuota l\'album')) + '</button>' : '') + '</p>';
-      evento('menu', { carte: t.perRarita.reduce(function (x, y) { return x + y; }, 0), totale: voci().length, paesi: t.paesi, fascia: fascia });
+      evento('menu', { carte: t.perRarita.reduce(function (x, y) { return x + y; }, 0), totale: voci().length, paesi: t.paesi, continenti: t.continenti, fascia: fascia });
     }
     function comincia(tipo, seme, attese) {
       seme = seme == null ? Math.floor(Math.random() * 4294967295) : seme;
@@ -526,6 +541,7 @@ var Giochi = (function () {
     "Caccia sul globo",
     "Album: {n} carte su {m}",
     "Paesi raccolti: {n}",
+    "Continenti: {n} su {m}",
     "Comune",
     "Non comune",
     "Rara",
@@ -581,7 +597,7 @@ var Giochi = (function () {
     "Quasi! Riprova."];
   var TITOLI = { paese: 'In che paese?', nord: 'Più a nord', tempo: 'Il più antico', caccia: 'Caccia sul globo' };
 
-  return { caso: caso, mescola: mescola, numeroDelGiorno: numeroDelGiorno, rarita: rarita, RARITA: RARITA, emoji: emoji, nomePaese: nomePaese,
+  return { caso: caso, mescola: mescola, numeroDelGiorno: numeroDelGiorno, rarita: rarita, RARITA: RARITA, emoji: emoji, nomePaese: nomePaese, continente: continente, CONTINENTI: CONTINENTI,
     km: km, direzione: direzione, FARE: FARE, mistero: mistero, partita: partita, caccia: caccia, album: album, traguardi: traguardi,
     sfida: sfida, leggiSfida: leggiSfida, collega: collega, filaValida: filaValida, filaGiusta: filaGiusta, suonoValido: suonoValido, dalVerso: dalVerso, suonoHTML: suonoHTML, perFascia: perFascia, TITOLI: TITOLI, TESTI: TESTI };
 })();

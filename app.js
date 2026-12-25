@@ -67,6 +67,7 @@
   var ZOOM_ZONA = 8;           // da questo ingrandimento si cercano anche i siti minori della zona
   var MAX_ELENCO = 150;
   var ZOOM_TUTTI = 3.2;        // da questo ingrandimento si vedono tutti i punti, anche i meno noti
+  var GRUPPI_FINO_A = 3;       // fin qui i siti meno noti, ancora nascosti, stanno in gruppi col numero (punto 8 della dotazione)
   var MAX_DA_LONTANO = 7000;   // quanti punti "dal mondo" si disegnano al massimo guardando da lontano
   var giochi = null;         // giochi e carte (giochi.js): durante la caccia sul globo il tocco sulla mappa è del gioco
   var novita = null;         // «Novità del mese» (novita.js)
@@ -350,9 +351,13 @@
     };
   }
 
+  /* il numero dei gruppi, scritto come si usa nella lingua scelta (1.234, 1,234, 1 234) */
+  function numeroGruppi() { return ['number-format', ['get', 'point_count'], { locale: L.locale() }]; }
+
   function preparaStrati() {
     mappa.addSource('mondo', { type: 'geojson', data: vuoto() });
-    mappa.addSource('mondo2', { type: 'geojson', data: vuoto() });
+    /* i siti meno noti: da lontano stanno in gruppi col numero, avvicinando tornano uno per uno */
+    mappa.addSource('mondo2', { type: 'geojson', data: vuoto(), cluster: true, clusterMaxZoom: GRUPPI_FINO_A, clusterRadius: 44, clusterMinPoints: 3 });
     mappa.addSource('curati', { type: 'geojson', data: vuoto() });
     mappa.addSource('zona', { type: 'geojson', data: vuoto() });
     mappa.addSource('scelto', { type: 'geojson', data: vuoto() });
@@ -395,8 +400,21 @@
       'circle-color': ['get', 'colore'], 'circle-stroke-color': ['case', ['==', ['get', 'unesco'], 1], ORO, '#fff'],
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, ['*', BORDO, 0.4], 6, ['*', BORDO, 1.2]]
     };
-    mappa.addLayer({ id: 'mondo2', type: 'circle', source: 'mondo2', minzoom: ZOOM_TUTTI, paint: pittura });
+    /* gruppi col numero: sotto i siti più noti, che da lontano restano punti colorati per epoca */
+    mappa.addLayer({
+      id: 'gruppi', type: 'circle', source: 'mondo2', filter: ['has', 'point_count'], maxzoom: GRUPPI_FINO_A + 1,
+      paint: {
+        'circle-color': 'rgba(122, 83, 32, .8)', 'circle-stroke-color': '#ffe3a3', 'circle-stroke-width': 1.4,
+        'circle-radius': ['step', ['get', 'point_count'], 11, 50, 14, 500, 18, 5000, 23]
+      }
+    });
+    mappa.addLayer({ id: 'mondo2', type: 'circle', source: 'mondo2', minzoom: ZOOM_TUTTI, filter: ['!', ['has', 'point_count']], paint: pittura });
     mappa.addLayer({ id: 'mondo', type: 'circle', source: 'mondo', paint: pittura });
+    mappa.addLayer({
+      id: 'gruppi-numero', type: 'symbol', source: 'mondo2', filter: ['has', 'point_count'], maxzoom: GRUPPI_FINO_A + 1,
+      layout: { 'text-field': numeroGruppi(), 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-allow-overlap': true, 'text-ignore-placement': true },
+      paint: { 'text-color': '#fffaf0', 'text-halo-color': 'rgba(42, 36, 32, .6)', 'text-halo-width': 1 }
+    });
     mappa.addLayer({
       id: 'curati', type: 'circle', source: 'curati',
       paint: {
@@ -448,6 +466,32 @@
         fumetto.remove();
       });
     });
+    /* passando su un gruppo: quanti siti ci sono; un punto sopra il gruppo vince (ha già la sua cartolina) */
+    mappa.on('mousemove', 'gruppi', function (e) {
+      if (giochi && giochi.inCaccia()) return;
+      if (mappa.queryRenderedFeatures(e.point, { layers: ['curati', 'mondo', 'mondo2'] }).length) return;
+      mappa.getCanvas().style.cursor = 'pointer';
+      var f = e.features[0], chiave = 'gruppo-' + f.properties.cluster_id;
+      if (sottoIlMouse === chiave) return;
+      sottoIlMouse = chiave;
+      var box = document.createElement('div');
+      box.className = 'cartolina cartolina-gruppo';
+      box.textContent = tr('Qui ci sono altri {n} siti: tocca per avvicinarti', { n: L.numero(f.properties.point_count) });
+      fumetto.setLngLat(f.geometry.coordinates.slice()).setDOMContent(box).addTo(mappa);
+    });
+    mappa.on('mouseleave', 'gruppi', function () {
+      mappa.getCanvas().style.cursor = '';
+      sottoIlMouse = null;
+      fumetto.remove();
+    });
+    /* toccando un gruppo la mappa si avvicina fin dove il gruppo si apre */
+    function apriGruppo(f) {
+      fumetto.remove();
+      var centro = f.geometry.coordinates.slice();
+      Promise.resolve(mappa.getSource('mondo2').getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) {
+        mappa.easeTo({ center: centro, zoom: Math.max(z, ZOOM_TUTTI + 0.4), duration: 700 });
+      }).catch(function () { mappa.easeTo({ center: centro, zoom: mappa.getZoom() + 2, duration: 700 }); });
+    }
     ['mousedown', 'wheel', 'touchstart', 'dragstart'].forEach(function (ev) { mappa.on(ev, fermaGiro); });
     /* Se i rilievi 3D danno problemi su questo dispositivo, li spengo e l'atlante continua a funzionare.
        Un solo pezzo che non arriva (rete lenta per un attimo) non basta: servono più errori in poco tempo. */
@@ -470,7 +514,12 @@
       var trovati = mappa.queryRenderedFeatures(
         [[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]], { layers: ['curati', 'mondo', 'mondo2', 'zona'] });
       if (pila) pila.remove();
-      if (!trovati.length) { if (!mostraStrada(e)) mostraConfine(e); return; }
+      if (!trovati.length) {
+        var gruppo = mappa.queryRenderedFeatures([[e.point.x - 3, e.point.y - 3], [e.point.x + 3, e.point.y + 3]], { layers: ['gruppi'] });
+        if (gruppo.length) { apriGruppo(gruppo[0]); return; }
+        if (!mostraStrada(e)) mostraConfine(e);
+        return;
+      }
       if (fumettoStrada) fumettoStrada.remove();
       if (fumettoConfine) fumettoConfine.remove();
       var f = trovati[0];
@@ -669,7 +718,22 @@
   var miei = {};
   try { miei = JSON.parse(localStorage.getItem('atlante-miei') || '{}') || {}; } catch (e) { miei = {}; }
   if (typeof miei !== 'object' || Array.isArray(miei)) miei = {};
-  function eMio(s, cosa) { return !!((miei[s.id] || 0) & (cosa === 'v' ? 2 : 1)); }
+  /* le mie note sui siti (25/12/2026): solo su questo apparecchio, in «atlante-note», a parte da preferiti e visitati */
+  var note = {};
+  try { note = A.leggiNote(localStorage.getItem('atlante-note')); } catch (e) { note = {}; }
+  function eMio(s, cosa) { return cosa === 'n' ? !!note[s.id] : !!((miei[s.id] || 0) & (cosa === 'v' ? 2 : 1)); }
+  function oggi() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dataNota(d) {
+    try { return new Date(d + 'T12:00:00').toLocaleDateString(L.attuale(), { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d; }
+  }
+  /* rende falso se il telefono non lascia salvare (memoria piena o navigazione privata) */
+  function salvaNota(s, testo) {
+    var cera = !!note[s.id];
+    var c = A.scriviNota(note, s.id, testo, oggi());
+    try { localStorage.setItem('atlante-note', JSON.stringify(note)); } catch (e) { return false; }
+    if (c !== cera) { disegnaMiei(); if (filtri.miei === 'n') aggiorna(); }
+    return true;
+  }
   function segnaMio(s, cosa) {
     var v = (miei[s.id] || 0) ^ (cosa === 'v' ? 2 : 1);
     if (v) miei[s.id] = v; else delete miei[s.id];
@@ -680,7 +744,7 @@
   function disegnaMiei() {
     var box = $('miei');
     box.innerHTML = '';
-    [['p', '★', tr('Preferiti')], ['v', '✓', tr('Ci sono stato')]].forEach(function (x) {
+    [['p', '★', tr('Preferiti')], ['v', '✓', tr('Ci sono stato')], ['n', '✎', tr('Con una nota')]].forEach(function (x) {
       var n = siti.filter(function (s) { return eMio(s, x[0]); }).length;
       var b = document.createElement('button');
       b.type = 'button';
@@ -693,7 +757,24 @@
       });
       box.appendChild(b);
     });
-    $('miei-nota').hidden = Object.keys(miei).length > 0;
+    $('miei-nota').hidden = Object.keys(miei).length > 0 || Object.keys(note).length > 0;
+  }
+  /* la nota del sito nella scheda: si salva a ogni lettera, solo su questo apparecchio; vuota si cancella */
+  function collegaNota(s) {
+    var b = $('nota-mia'), box = $('nota-box'), campo = $('nota-testo'), stato = $('nota-stato');
+    if (!b || !box || !campo) return;
+    campo.value = note[s.id] ? note[s.id].t : '';
+    if (note[s.id] && note[s.id].d) stato.textContent = tr('Scritta il {data}', { data: dataNota(note[s.id].d) });
+    b.addEventListener('click', function () {
+      box.hidden = !box.hidden;
+      b.setAttribute('aria-expanded', String(!box.hidden));
+      if (!box.hidden) campo.focus();
+    });
+    campo.addEventListener('input', function () {
+      if (!salvaNota(s, campo.value)) { stato.textContent = tr('Non riesco a salvare la nota su questo dispositivo'); return; }
+      b.setAttribute('aria-pressed', String(eMio(s, 'n')));
+      stato.textContent = note[s.id] ? tr('Salvata il {data}', { data: dataNota(note[s.id].d) }) : tr('Nota cancellata');
+    });
   }
   function disegnaPuntiMiei() {
     quandoPronta(function () {
@@ -723,6 +804,8 @@
       /* con la densità accesa i punti compaiono solo avvicinando, altrimenti coprirebbero i colori */
       ['alone', 'mondo', 'curati'].forEach(function (id) { mappa.setLayerZoomRange(id, densitaAccesa ? 5 : 0, 24); });
       mappa.setLayerZoomRange('mondo2', densitaAccesa ? Math.max(5, ZOOM_TUTTI) : ZOOM_TUTTI, 24);
+      /* con la densità accesa i gruppi col numero si spengono: i colori dicono già dove i siti sono fitti */
+      ['gruppi', 'gruppi-numero'].forEach(function (id) { mappa.setLayoutProperty(id, 'visibility', densitaAccesa ? 'none' : 'visible'); });
       aggiornaDensita();
     });
   }
@@ -2054,12 +2137,17 @@
         A.sicuro(tr('Pagina UNESCO')) + ' <span aria-hidden="true">↗</span></a>' : '') +
       ' <button type="button" id="preferito" class="bottone-piccolo mio" aria-pressed="' + eMio(s, 'p') + '">★ ' + A.sicuro(tr('Preferito')) + '</button>' +
       ' <button type="button" id="visitato" class="bottone-piccolo mio" aria-pressed="' + eMio(s, 'v') + '">✓ ' + A.sicuro(tr('Ci sono stato')) + '</button>' +
+      ' <button type="button" id="nota-mia" class="bottone-piccolo mio" aria-pressed="' + eMio(s, 'n') + '" aria-controls="nota-box" aria-expanded="' + eMio(s, 'n') + '">✎ ' +
+        A.sicuro(tr('La mia nota')) + '</button>' +
       ' <button type="button" id="condividi" class="bottone-piccolo">' + A.sicuro(tr('Condividi')) + '</button>' +
       ' <a id="segnala" class="bottone-piccolo segnala" href="' + A.sicuro(mailSegnalazione(s)) + '" title="' +
         A.sicuro(tr('Si apre la tua app di posta con una mail già pronta per chi cura l\'Atlante. Grazie!')) + '">⚑ ' + A.sicuro(tr('Segnala un errore')) + '</a>' +
       ' <a class="bottone-piccolo segnala" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(indirizzoSegnalazione(s)) + '" title="' +
         A.sicuro(tr('Si apre GitHub: serve un account gratuito e la segnalazione sarà pubblica. Grazie!')) + '">' + A.sicuro(tr('Segnala su GitHub')) + '</a></p>' +
-      '<p class="nota stato-confronto" role="status"></p>' + viaggioEPosto(s);
+      '<p class="nota stato-confronto" role="status"></p>' +
+      '<div id="nota-box" class="nota-mia"' + (note[s.id] ? '' : ' hidden') + '><label for="nota-testo">' + A.sicuro(tr('La mia nota')) + ' <small>' +
+        A.sicuro(tr('(resta solo su questo dispositivo)')) + '</small></label><textarea id="nota-testo" rows="3" maxlength="' + A.MAX_NOTA + '" translate="no"></textarea>' +
+        '<p id="nota-stato" class="nota" role="status"></p></div>' + viaggioEPosto(s);
     var straniera = lingua !== 'it';
     var barra = '<div class="avviso-lingua' + (straniera ? '' : ' quieta') + '"><div class="lingue" role="group" aria-label="' + A.sicuro(tr('Lingua in cui leggere la scheda')) + '">' +
       '<span>' + A.sicuro(tr('Leggi in:')) + '</span>' + LINGUE_TRAD.map(function (l) {
@@ -2118,6 +2206,7 @@
         this.setAttribute('aria-pressed', String(eMio(s, x[1])));
       });
     });
+    collegaNota(s);
     if ($('tr-stato')) {
       [].forEach.call($('scheda-corpo').querySelectorAll('[data-lingua]'), function (b) {
         b.addEventListener('click', function () {
@@ -3380,6 +3469,7 @@
     });
     $('galleria-chiudi').textContent = tr($('galleria').classList.contains('chiusa') ? 'Mostra le foto' : 'Nascondi');
     mappaNellaLingua();
+    if (pronta && mappa.getLayer('gruppi-numero')) mappa.setLayoutProperty('gruppi-numero', 'text-field', numeroGruppi());
     scriviTempo();
     disegnaCategorie(); riempiTipi();
     disegnaEpoche();
