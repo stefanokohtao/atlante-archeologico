@@ -4,6 +4,7 @@
   "description": "Mappa del mondo con oltre 50.000 siti archeologici, templi e castelli, su un globo 3D.",
   "lang": "it",
   "dir": "ltr",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

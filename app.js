@@ -31,7 +31,11 @@
   var linguaSalvata = '';
   try { linguaSalvata = localStorage.getItem('atlante-lingua') || ''; } catch (e) {}
   if (L.CODICI.indexOf(linguaSalvata) < 0) linguaSalvata = '';
-  L.imposta(linguaLink || linguaSalvata || linguaDelTelefono());
+  /* l'icona installata dalla versione catalana parte con ./?avvio=ca (app.ca.webmanifest): sull'iPhone l'app installata ha una memoria
+     separata da Safari, quindi senza questo si aprirebbe nella lingua del telefono. Vale solo se non c'è una lingua scelta prima. */
+  var linguaAvvio = '';
+  try { linguaAvvio = new URLSearchParams(location.search).get('avvio') || ''; } catch (e) {}
+  L.imposta(A.primaLingua([linguaLink, linguaSalvata, linguaAvvio, linguaDelTelefono()], L.CODICI));
   /* Nome di un sito, data e nomi di lingua nella lingua scelta per l'app. */
   /* Il nome di un sito resta sempre quello originale: per i siti descritti in un'altra lingua è il titolo
      della pagina in quella lingua, per gli altri il nome italiano. Non viene mai tradotto. */
@@ -760,20 +764,41 @@
     $('miei-nota').hidden = Object.keys(miei).length > 0 || Object.keys(note).length > 0;
   }
   /* la nota del sito nella scheda: si salva a ogni lettera, solo su questo apparecchio; vuota si cancella */
+  /* la scheda aperta da un link si ridisegna una volta quando arrivano i nomi nelle altre lingue (circa un secondo dopo):
+     chi sta già scrivendo la nota non deve perdere il riquadro aperto, il cursore e il messaggio (provato in prova_app_vera.py) */
+  var notaInScrittura = null;
   function collegaNota(s) {
     var b = $('nota-mia'), box = $('nota-box'), campo = $('nota-testo'), stato = $('nota-stato');
     if (!b || !box || !campo) return;
     campo.value = note[s.id] ? note[s.id].t : '';
     if (note[s.id] && note[s.id].d) stato.textContent = tr('Scritta il {data}', { data: dataNota(note[s.id].d) });
+    var w = notaInScrittura;
+    if (w && w.id === s.id && Date.now() - w.t < 10000 && (!document.activeElement || document.activeElement === document.body)) {
+      box.hidden = false;
+      b.setAttribute('aria-expanded', 'true');
+      if (w.stato) stato.textContent = w.stato;
+      campo.focus();
+      try { campo.setSelectionRange(Math.min(w.da, campo.value.length), Math.min(w.a, campo.value.length)); } catch (e) {}
+    }
+    function ricorda() { notaInScrittura = { id: s.id, da: campo.selectionStart, a: campo.selectionEnd, stato: stato.textContent, t: Date.now() }; }
+    campo.addEventListener('focus', ricorda);
+    campo.addEventListener('keyup', ricorda);
+    /* uscire davvero dalla nota la chiude; il ridisegno della scheda no (Chrome manda «blur» anche al campo che sta per sparire) */
+    campo.addEventListener('blur', function () {
+      setTimeout(function () { if (campo.isConnected && document.activeElement !== campo) notaInScrittura = null; }, 0);
+    });
     b.addEventListener('click', function () {
       box.hidden = !box.hidden;
       b.setAttribute('aria-expanded', String(!box.hidden));
       if (!box.hidden) campo.focus();
     });
     campo.addEventListener('input', function () {
-      if (!salvaNota(s, campo.value)) { stato.textContent = tr('Non riesco a salvare la nota su questo dispositivo'); return; }
-      b.setAttribute('aria-pressed', String(eMio(s, 'n')));
-      stato.textContent = note[s.id] ? tr('Salvata il {data}', { data: dataNota(note[s.id].d) }) : tr('Nota cancellata');
+      if (!salvaNota(s, campo.value)) stato.textContent = tr('Non riesco a salvare la nota su questo dispositivo');
+      else {
+        b.setAttribute('aria-pressed', String(eMio(s, 'n')));
+        stato.textContent = note[s.id] ? tr('Salvata il {data}', { data: dataNota(note[s.id].d) }) : tr('Nota cancellata');
+      }
+      ricorda();
     });
   }
   function disegnaPuntiMiei() {
@@ -1769,9 +1794,14 @@
     ricorda(s.id);
     document.body.classList.remove('pannello-aperto');
     $('numeri').hidden = true;
+    /* la stessa scheda già aperta che si ridisegna (arrivo dei nomi, lingua cambiata): resta dov'era chi legge, senza «Carico la scheda…» */
+    var giaAperta = schedaAperta === s && !$('scheda').hidden && $('scheda').getAttribute('data-sito') === s.id;
+    ridisegno = giaAperta ? { id: s.id, alto: $('scheda').scrollTop } : null;
     schedaAperta = s;
-    $('scheda-corpo').innerHTML = '<h2 class="solo">' + A.sicuro(nomeDi(s)) + '</h2><p class="nota">' + A.sicuro(tr('Carico la scheda…')) + '</p>';
-    mostraScheda();
+    if (!giaAperta) {
+      $('scheda-corpo').innerHTML = '<h2 class="solo">' + A.sicuro(nomeDi(s)) + '</h2><p class="nota">' + A.sicuro(tr('Carico la scheda…')) + '</p>';
+      mostraScheda();
+    }
     $('scheda').setAttribute('data-sito', s.id);
     Promise.all([dettaglio(s), leggiExtra(s.id).catch(function () {})]).then(function (r) {
       var d = r[0];
@@ -2269,6 +2299,7 @@
     altreFoto(linguaPagina, d.wiki || s.nome, s.id, nomeDi(s));
   }
 
+  var ridisegno = null;   // { id, alto }: la scheda aperta si ridisegna; restano la posizione e il punto in cui si scriveva (nota)
   function mostraScheda() {
     var nome = $('scheda-corpo').querySelector('[data-nome-da]');
     if (nome) {
@@ -2285,6 +2316,14 @@
       }).catch(function () {});
     }
     $('scheda').hidden = false;
+    var r = ridisegno;
+    ridisegno = null;
+    if (r && r.id === $('scheda').getAttribute('data-sito')) {
+      $('scheda').scrollTop = r.alto;
+      /* dopo collegaNota (che rimette il cursore nella nota): se il punto attivo è sparito col vecchio disegno, va su «chiudi» */
+      setTimeout(function () { if (!document.activeElement || document.activeElement === document.body) $('chiudi').focus({ preventScroll: true }); }, 0);
+      return;
+    }
     $('scheda').scrollTop = 0;
     $('chiudi').focus();
   }
@@ -3455,12 +3494,27 @@
   }
 
   /* Ridisegna tutto ciò che contiene parole nella lingua scelta. */
+  /* chi installa l'Atlante mentre legge in catalano ha nome e avvio in catalano (app.ca.webmanifest: stesso id, è la stessa app).
+     Sull'iPhone «Aggiungi alla schermata Home» può prendere l'indirizzo della pagina: in catalano l'indirizzo tiene ?avvio=ca,
+     sempre con il #sito aperto (chi ha già un link con # non lo perde). I link da condividere non lo portano (origin + pathname + #). */
+  function appNellaLingua() {
+    var ca = L.attuale() === 'ca', man = document.querySelector('link[rel="manifest"]'), nome = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (man) man.setAttribute('href', ca ? 'app.ca.webmanifest' : 'manifest.webmanifest');
+    if (nome) nome.setAttribute('content', ca ? 'Arqueologia' : 'Archeologia');
+    try {
+      var u = new URL(location.href);
+      if (ca === (u.searchParams.get('avvio') === 'ca')) return;
+      if (ca) u.searchParams.set('avvio', 'ca'); else u.searchParams.delete('avvio');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
   function applicaLingua() {
     /* anche mentre i secoli scorrono: il testo «■ Ferma» scritto nella lingua di prima non si ritradurrebbe più */
     $('tempo-via').textContent = tr(giroTempo ? '■ Ferma' : '▶ Fai scorrere i secoli');
     disegnaMiei(); disegnaPuntiMiei();
     document.documentElement.lang = L.attuale();
     document.title = tr('Atlante Archeologico');
+    appNellaLingua();
     traduciPagina($('app'));
     if (novita) novita.carica();     // il pallino e l'etichetta del bottone «Novità» nella lingua nuova
     if (viaggio) viaggio.aggiorna();  // il pannello e il bottone «Il mio viaggio» nella lingua nuova
@@ -3522,7 +3576,9 @@
     b.addEventListener('click', function () { cambiaLingua(codice); });
     $('lingua-app').appendChild(b);
   });
-  if (L.attuale() !== 'it') { document.documentElement.lang = L.attuale(); traduciPagina($('app')); }
+  /* anche il titolo della pagina (prima restava in italiano finché non si cambiava lingua) */
+  if (L.attuale() !== 'it') { document.documentElement.lang = L.attuale(); document.title = tr('Atlante Archeologico'); traduciPagina($('app')); }
+  appNellaLingua();
 
   function leggi(f) {
     return fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f); return r.json(); });

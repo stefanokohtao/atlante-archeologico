@@ -483,6 +483,17 @@ var Atlante = (function () {
       scelte: scelte, spiega: o.spiega ? o.spiega(v) : '' };
   }
 
+  /* ----- lingua d'apertura (25/12/2026, COMPITO-CATALA del Metodo, come linguaIniziale del modello) -----
+     candidati in ordine: la lingua del link (?lingua=ca), quella scelta prima e salvata, quella dell'icona installata (?avvio=ca),
+     poi le lingue del telefono («ca-ES» vale «ca»). Vince la prima che l'Atlante conosce; se nessuna, l'italiano. */
+  function primaLingua(candidati, codici) {
+    for (var i = 0; i < (candidati || []).length; i++) {
+      var c = String(candidati[i] || '').slice(0, 2).toLowerCase();
+      if (codici.indexOf(c) >= 0) return c;
+    }
+    return 'it';
+  }
+
   /* ----- note personali sui siti, solo sul dispositivo (localStorage «atlante-note», 25/12/2026) -----
      forma: { id: { t: 'testo', d: 'AAAA-MM-GG' } }. Si legge anche la forma semplice { id: 'testo' };
      ciò che non si capisce si salta senza buttare le altre note. */
@@ -513,7 +524,7 @@ var Atlante = (function () {
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, sigleCatalane: sigleCatalane, proteggiNomi: proteggiNomi, rimettiNomi: rimettiNomi, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
-    leggiNote: leggiNote, scriviNota: scriviNota, MAX_NOTA: MAX_NOTA,
+    leggiNote: leggiNote, scriviNota: scriviNota, MAX_NOTA: MAX_NOTA, primaLingua: primaLingua,
     daIndice: daIndice, daColonne: daColonne, raritaSito: raritaSito, domandaCivilta: domandaCivilta, paroleImportanti: paroleImportanti, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();

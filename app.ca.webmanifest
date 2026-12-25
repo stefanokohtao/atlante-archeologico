@@ -1,0 +1,43 @@
+{
+  "name": "Atles Arqueològic",
+  "short_name": "Arqueologia",
+  "description": "Mapa del món amb més de 50.000 jaciments arqueològics, temples i castells, en un globus 3D.",
+  "lang": "ca",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./?avvio=ca",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1020",
+  "theme_color": "#0a1020",
+  "categories": [
+    "education",
+    "travel"
+  ],
+  "icons": [
+    {
+      "src": "icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icona.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
