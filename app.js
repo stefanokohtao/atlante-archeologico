@@ -3429,7 +3429,7 @@
   /* ----- uso senza rete: un «service worker» tiene una copia dell'app e delle schede già lette o salvate ----- */
   var puoSenzaRete = 'serviceWorker' in navigator && 'caches' in window && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   var MAX_FOTO_SALVATE = 150;
-  var COPIA_APP = 'atlante-2';                 // lo stesso nome di NOME in sw.js
+  var COPIA_APP = 'atlante-2';                 // lo stesso nome di SALVATE in sw.js: non cambia mai (le schede salvate)
   function statoRete(testo) { $('rete-stato').textContent = testo; }
   /* se il browser rifiuta il service worker (dati dei siti bloccati, certe navigazioni private) il salvataggio non può
      partire: «ready» non arriverebbe mai e il bottone resterebbe fermo per sempre */

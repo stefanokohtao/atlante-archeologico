@@ -243,6 +243,11 @@ var Giochi = (function () {
   }
   /* Sfida a un amico: il link contiene solo il gioco, il seme e la fascia */
   function sfida(o) { return 'sfida=' + [o.tipo || 'misto', o.seme >>> 0, o.fascia || 'ragazzi'].join('.'); }
+  /* che cosa dice la voce: domanda e risposte; il punto si mette solo se la domanda non ha già il suo segno («…Seneca?. Mongolia» no) */
+  function daLeggere(testo, scelte) {
+    if (!scelte || !scelte.length) return testo;
+    return testo + (/[.?!…:。？！؟]["'»”’)]*\s*$/.test(testo) ? ' ' : '. ') + scelte.map(function (s) { return s.testo; }).join(', ');
+  }
   function leggiSfida(h) {
     var m = String(h || '').match(/sfida=([a-z]+)\.(\d{1,10})\.(piccoli|ragazzi|grandi)/);
     return m ? { tipo: m[1], seme: Number(m[2]) >>> 0, fascia: m[3] } : null;
@@ -419,7 +424,7 @@ var Giochi = (function () {
           '<div class="giochi-scelte">' + d.scelte.map(function (s, i) { return '<button type="button" data-scelta="' + i + '">' + (s.bandiera ? '<span class="carta-bandiera">' + s.bandiera + '</span> ' : '') + sicuro(s.testo) + '</button>'; }).join('') + '</div>') +
           '<button type="button" class="testo" data-g="menu">' + sicuro(tr('Basta così')) + '</button>';
       }
-      leggi(testo + (d.scelte.length ? '. ' + d.scelte.map(function (s) { return s.testo; }).join(', ') : ''));
+      leggi(daLeggere(testo, d.scelte));
       var primo = fin.querySelector('[data-scelta], [data-fila]'); if (primo) primo.focus();
     }
     function tocco(p) {
@@ -599,6 +604,6 @@ var Giochi = (function () {
 
   return { caso: caso, mescola: mescola, numeroDelGiorno: numeroDelGiorno, rarita: rarita, RARITA: RARITA, emoji: emoji, nomePaese: nomePaese, continente: continente, CONTINENTI: CONTINENTI,
     km: km, direzione: direzione, FARE: FARE, mistero: mistero, partita: partita, caccia: caccia, album: album, traguardi: traguardi,
-    sfida: sfida, leggiSfida: leggiSfida, collega: collega, filaValida: filaValida, filaGiusta: filaGiusta, suonoValido: suonoValido, dalVerso: dalVerso, suonoHTML: suonoHTML, perFascia: perFascia, TITOLI: TITOLI, TESTI: TESTI };
+    sfida: sfida, daLeggere: daLeggere, leggiSfida: leggiSfida, collega: collega, filaValida: filaValida, filaGiusta: filaGiusta, suonoValido: suonoValido, dalVerso: dalVerso, suonoHTML: suonoHTML, perFascia: perFascia, TITOLI: TITOLI, TESTI: TESTI };
 })();
 if (typeof module !== 'undefined') module.exports = Giochi;
