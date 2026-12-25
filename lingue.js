@@ -332,10 +332,10 @@ var Lingue = (function () {
     ['Siti archeologici', 'Archaeological sites', 'Sitios arqueológicos', 'Sites archéologiques', 'Jaciments arqueològics'],
     ['Templi e luoghi sacri', 'Temples and sacred places', 'Templos y lugares sagrados', 'Temples et lieux sacrés', 'Temples i llocs sagrats'],
     ['Castelli e fortezze', 'Castles and fortresses', 'Castillos y fortalezas', 'Châteaux et forteresses', 'Castells i fortaleses'],
-    ['Altri luoghi UNESCO', 'Other UNESCO places', 'Otros lugares UNESCO', 'Autres lieux UNESCO', 'Altres llocs UNESCO'],
+    ['Altri luoghi UNESCO', 'Other UNESCO places', 'Otros lugares UNESCO', 'Autres lieux UNESCO', 'Altres llocs de la UNESCO'],
     ['L\'archeologia del mondo: siti, scavi e monumenti antichi', 'The archaeology of the world: sites, excavations and ancient monuments', 'La arqueología del mundo: yacimientos, excavaciones y monumentos antiguos', 'L\'archéologie du monde : sites, fouilles et monuments anciens', 'L\'arqueologia del món: jaciments, excavacions i monuments antics'],
     ['L\'atlante parte dall\'archeologia: i templi e le fortezze dell\'antichità sono già fra i siti archeologici. Tocca una categoria per aggiungere alla mappa i luoghi più recenti, fino al 1700.', 'The atlas starts from archaeology: temples and fortresses of antiquity are already among the archaeological sites. Tap a category to add later places, up to 1700, to the map.', 'El atlas parte de la arqueología: los templos y fortalezas de la Antigüedad ya están entre los sitios arqueológicos. Toca una categoría para añadir al mapa los lugares más recientes, hasta 1700.', 'L\'atlas part de l\'archéologie : les temples et forteresses de l\'Antiquité figurent déjà parmi les sites archéologiques. Touchez une catégorie pour ajouter à la carte les lieux plus récents, jusqu\'en 1700.', 'L\'atles parteix de l\'arqueologia: els temples i les fortaleses de l\'antiguitat ja són entre els jaciments arqueològics. Toca una categoria per afegir al mapa els llocs més recents, fins al 1700.'],
-    ['Siti archeologici, templi, castelli e luoghi UNESCO del mondo', 'Archaeological sites, temples, castles and UNESCO places of the world', 'Sitios arqueológicos, templos, castillos y lugares UNESCO del mundo', 'Sites archéologiques, temples, châteaux et lieux UNESCO du monde', 'Jaciments arqueològics, temples, castells i llocs UNESCO del món'],
+    ['Siti archeologici, templi, castelli e luoghi UNESCO del mondo', 'Archaeological sites, temples, castles and UNESCO places of the world', 'Sitios arqueológicos, templos, castillos y lugares UNESCO del mundo', 'Sites archéologiques, temples, châteaux et lieux UNESCO du monde', 'Jaciments arqueològics, temples, castells i llocs de la UNESCO de tot el món'],
     ['Vai a una città, un paese o una nazione', 'Go to a city, a village or a country', 'Ir a una ciudad, un pueblo o un país', 'Aller à une ville, un village ou un pays', 'Ves a una ciutat, un poble o un país'],
     ['Vai a città, paese, nazione…', 'Go to city, village, country…', 'Ir a ciudad, pueblo, país…', 'Aller à ville, village, pays…', 'Ves a ciutat, poble, país…'],
     ['Vai', 'Go', 'Ir', 'Aller', 'Ves-hi'],
@@ -365,8 +365,8 @@ var Lingue = (function () {
     ['Per quest\'anno l\'archivio non ha confini.', 'The database has no borders for this year.', 'Para este año el archivo no tiene fronteras.', 'Pour cette année, la base n\'a pas de frontières.', 'Per a aquest any l\'arxiu no té fronteres.'],
     ['Non riesco a scaricare i confini: controlla la rete e riprova.', 'I can\'t download the borders: check your connection and try again.', 'No consigo descargar las fronteras: comprueba la conexión y vuelve a intentarlo.', 'Impossible de télécharger les frontières : vérifiez la connexion et réessayez.', 'No s\'han pogut baixar les fronteres: comprova la connexió i torna-ho a provar.'],
     ['Nome nell\'archivio: {nome}', 'Name in the database: {nome}', 'Nombre en el archivo: {nome}', 'Nom dans la base : {nome}', 'Nom a l\'arxiu: {nome}'],
-    ['Nell\'archivio dal {da} al {a}', 'In the database from {da} to {a}', 'En el archivo desde {da} hasta {a}', 'Dans la base de {da} à {a}', 'A l\'arxiu des de {da} fins a {a}'],
-    ['Questi confini: dal {da} al {a}', 'These borders: from {da} to {a}', 'Estas fronteras: desde {da} hasta {a}', 'Ces frontières : de {da} à {a}', 'Aquestes fronteres: des de {da} fins a {a}'],
+    ['Nell\'archivio dal {da} al {a}', 'In the database from {da} to {a}', 'En el archivo desde {da} hasta {a}', 'Dans la base de {da} à {a}', 'A l\'arxiu des del {da} fins al {a}'],
+    ['Questi confini: dal {da} al {a}', 'These borders: from {da} to {a}', 'Estas fronteras: desde {da} hasta {a}', 'Ces frontières : de {da} à {a}', 'Aquestes fronteres: des del {da} fins al {a}'],
     ['Confini approssimati, una delle ricostruzioni possibili. Fonte: Cliopatria (Seshat, CC BY 4.0)', 'Approximate borders, one of the possible reconstructions. Source: Cliopatria (Seshat, CC BY 4.0)', 'Fronteras aproximadas, una de las reconstrucciones posibles. Fuente: Cliopatria (Seshat, CC BY 4.0)', 'Frontières approximatives, une des reconstitutions possibles. Source : Cliopatria (Seshat, CC BY 4.0)', 'Fronteres aproximades, una de les reconstruccions possibles. Font: Cliopatria (Seshat, CC BY 4.0)'],
     ['Imperi e regni: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), disegno semplificato', 'Empires and kingdoms: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), simplified drawing', 'Imperios y reinos: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), dibujo simplificado', 'Empires et royaumes : {fonte} (Seshat ; Bennett et al. 2025, CC BY 4.0), tracé simplifié', 'Imperis i regnes: {fonte} (Seshat; Bennett et al. 2025, CC BY 4.0), dibuix simplificat'],
     ['Si apre GitHub: serve un account gratuito e la segnalazione sarà pubblica. Grazie!', 'Opens GitHub: you need a free account and the report will be public. Thank you!', 'Se abre GitHub: hace falta una cuenta gratuita y el aviso será público. ¡Gracias!', 'Ouvre GitHub : il faut un compte gratuit et le signalement sera public. Merci !', 'S\'obre GitHub: cal un compte gratuït i l\'avís serà públic. Gràcies!'],
@@ -435,7 +435,7 @@ var Lingue = (function () {
     ["Svuota", "Clear", "Vaciar", "Vider", "Buida"],
     ["Togliere tutte le tappe dal viaggio?", "Remove all stops from the trip?", "¿Quitar todas las paradas del viaje?", "Retirer toutes les étapes du voyage ?", "Vols treure totes les parades del viatge?"],
     ["Navigatore", "Navigation", "Navegador", "Navigation", "Navegador GPS"],
-    ["Parti da dove sono", "Start from where I am", "Salir desde donde estoy", "Partir d'où je suis", "Surt des d'on soc"],
+    ["Parti da dove sono", "Start from where I am", "Salir desde donde estoy", "Partir d'où je suis", "Surt des de la teva ubicació"],
     ["Google Maps: tratto {n} (tappe {da}–{a})", "Google Maps: leg {n} (stops {da}–{a})", "Google Maps: tramo {n} (paradas {da}–{a})", "Google Maps : tronçon {n} (étapes {da}–{a})", "Google Maps: tram {n} (parades {da}–{a})"],
     ["qui", "here", "aquí", "ici", "aquí"],
     ["Apri in {app}", "Open in {app}", "Abrir en {app}", "Ouvrir dans {app}", "Obre a {app}"],
@@ -450,7 +450,7 @@ var Lingue = (function () {
     ["Giorni", "Days", "Días", "Jours", "Dies"],
     ["Aggiungi al calendario (.ics)", "Add to calendar (.ics)", "Añadir al calendario (.ics)", "Ajouter au calendrier (.ics)", "Afegeix al calendari (.ics)"],
     ["Con un giorno solo, le tappe stanno tutte nella descrizione; con più giorni, un evento per giorno.", "With a single day, all stops go in the description; with more days, one event per day.", "Con un solo día, todas las paradas van en la descripción; con más días, un evento por día.", "Avec un seul jour, toutes les étapes sont dans la description ; avec plusieurs jours, un événement par jour.", "Amb un sol dia, totes les parades van a la descripció; amb més dies, un esdeveniment per dia."],
-    ["Giorno {n} di {tot}", "Day {n} of {tot}", "Día {n} de {tot}", "Jour {n} sur {tot}", "Dia {n} de {tot}"],
+    ["Giorno {n} di {tot}", "Day {n} of {tot}", "Día {n} de {tot}", "Jour {n} sur {tot}", "Dia {n}/{tot}"],
     ["File pronto: lo trovi tra i download.", "File ready: you'll find it in your downloads.", "Archivo listo: lo encontrarás en las descargas.", "Fichier prêt : vous le trouverez dans les téléchargements.", "Fitxer a punt: el trobaràs a les baixades."],
     ["Un viaggio condiviso con te", "A trip shared with you", "Un viaje compartido contigo", "Un voyage partagé avec vous", "Un viatge compartit amb tu"],
     ["Usa questo viaggio", "Use this trip", "Usar este viaje", "Utiliser ce voyage", "Fes servir aquest viatge"],
@@ -1084,6 +1084,8 @@ var Lingue = (function () {
       .replace(/\bcirca /g, { en: 'about ', es: 'unos ', fr: 'environ ', ca: 'cap al ' }[L])
       .replace(/a\.C\./g, { en: 'BC', es: 'a. C.', fr: 'av. J.-C.', ca: 'aC' }[L])
       .replace(/d\.C\./g, { en: 'AD', es: 'd. C.', fr: 'apr. J.-C.', ca: 'dC' }[L]);
+    /* in catalano gli anni non hanno il punto delle migliaia: «el 3000 aC» (IEC), ma «fa 14.000 anys» sì (misura vera, 25/12/2026) */
+    if (L === 'ca') x = x.replace(/(^|[^\d.,])(\d)\.(\d{3})(?= [ad]C\b)/g, '$1$2$3');
     return cifre(L === 'ca' ? preposizioni(x) : x);
   }
 
