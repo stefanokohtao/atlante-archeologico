@@ -102,18 +102,11 @@
 
   /* ---------- Nomi, confini, fiumi e monti su satellite e carta ----------
      Disegnati dai dati di OpenStreetMap (OpenFreeMap): il nome nella lingua dell'app e, se diverso, quello originale
-     più piccolo sotto (come in Ocean Atlas). */
-  function nomeLuogo() {
-    return ['coalesce', ['get', 'name:' + L.attuale()], ['get', 'name:latin'], ['get', 'name']];
-  }
-  /* coda: una riga in più sotto i nomi (l'altezza dei monti) */
+     più piccolo sotto (come in Ocean Atlas). La regola è il pezzo comune nomi_mappa.js (COMPITO-LINGUE, 25/12/2026):
+     dove manca il nome nella lingua traduce il ripiego inglese («Kagawa Prefecture» → «prefectura de Kagawa»).
+     coda: una riga in più sotto i nomi (l'altezza dei monti); il nome originale sotto è chiaro sul satellite e scuro sulla carta. */
   function nomeDoppio(coda) {
-    var sotto = { 'font-scale': 0.7, 'text-color': sfondoSatellite ? '#cfe6f5' : '#4f6170' };
-    var uno = ['format', ['var', 'tradotto'], {}], due = ['format', ['var', 'tradotto'], {}, '\n', {}, ['var', 'originale'], sotto];
-    if (coda) { uno = uno.concat(['\n', {}, coda, { 'font-scale': 0.8 }]); due = due.concat(['\n', {}, coda, { 'font-scale': 0.8 }]); }
-    /* l'originale non si ripete se contiene già il nome tradotto («Mar Tirreno / Mer Tyrrhénienne» sotto «Mar Tirreno») */
-    return ['let', 'tradotto', nomeLuogo(), 'originale', ['coalesce', ['get', 'name'], ''],
-      ['case', ['any', ['==', ['var', 'originale'], ''], ['==', ['var', 'tradotto'], ['var', 'originale']], ['in', ['var', 'tradotto'], ['var', 'originale']]], uno, due]];
+    return NomiMappa.doppio(L.attuale(), { colore: sfondoSatellite ? '#cfe6f5' : '#4f6170', coda: coda });
   }
   function testoMonti() {
     return ['case', ['has', 'ele'], nomeDoppio(['concat', ['to-string', ['get', 'ele']], ' m']), nomeDoppio()];
@@ -551,6 +544,7 @@
     /* i nomi dei luoghi sopra i punti, così non restano coperti; sotto i nomi e i segni propri dell'atlante */
     mappa.getStyle().layers.map(function (x) { return x.id; }).filter(function (id) { return STRATI_NOMI.indexOf(id) >= 0; }).forEach(function (id) { var l = mappa.getLayer(id); if (l && l.type === 'symbol' && mappa.getLayer('omonimi-alone')) mappa.moveLayer(id, 'omonimi-alone'); });
     pronta = true;
+    linguaNomi();   // i nomi nella lingua di adesso: può essere stata scelta dopo che la mappa è nata (COMPITO-LINGUE)
     /* ora gli strati ci sono: eseguo ciò che era in attesa (dopo il resto della preparazione) */
     setTimeout(function () { inAttesaMappa.splice(0).forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }, 0);
     aggiorna();
