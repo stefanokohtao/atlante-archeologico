@@ -46,7 +46,7 @@ var Novita = (function () {
 
   function collega(o) {
     var tr0 = o.tr || function (s) { return s; }, tr = function (s) { return tr0((o.testi || {})[s] || s); };
-    var f = function (s, d) { s = tr(s); Object.keys(d || {}).forEach(function (k) { s = s.split('{' + k + '}').join(typeof d[k] === 'number' ? numero(d[k], lingua()) : d[k]); }); return s; };
+    var f = function (s, d) { s = tr(s); if (typeof Elisione !== 'undefined') s = Elisione.prima(s, d, lingua()); Object.keys(d || {}).forEach(function (k) { s = s.split('{' + k + '}').join(typeof d[k] === 'number' ? numero(d[k], lingua()) : d[k]); }); return s; };
     var sicuro = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var elenco = [], chiave = o.prefisso + '-novita', fin = document.createElement('section');
     fin.id = 'novita'; fin.className = 'novita'; fin.hidden = true; fin.setAttribute('role', 'dialog'); fin.setAttribute('aria-label', tr('Novità del mese'));

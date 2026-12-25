@@ -894,26 +894,15 @@ var Lingue = (function () {
 
   function imposta(codice) { attuale = CODICI.indexOf(codice) !== -1 ? codice : 'it'; return attuale; }
 
-  /* In catalano «de» davanti a vocale (o h muta) diventa «d'»: «Més fotografies d'Empúries», «1 d'11».
-     Non davanti a i e u che fanno da consonante («de Iowa», «de Huelva», «de Uaxactún»).
-     In francese lo stesso davanti a vocale («Autres photographies d'Ostie»), ma non davanti a h e numeri. */
-  function elideix(valore, lingua) {
-    var v = String(valore);
-    if (lingua === 'fr') return /^[aeiouàâéèêëîïôöûüAEIOUÀÂÉÈÊËÎÏÔÖÛÜ]/.test(v);   // «d'Iéna», «d'Ionie»
-    if (/^[hH]?[iuIUïü][aeiouàèéíòóúAEIOU]/.test(v)) return false;
-    if (/^[hH]?[aeiouàèéíïòóúüAEIOUÀÈÉÍÒÓÚ]/.test(v)) return true;
-    // «u», «un», «onze», «onze mil» sì; «dotze», «mil» («1.000») no
-    return /^(1|11)(?!\d)(?![.\u00a0 ]\d{3})/.test(v) || /^11[.\u00a0 ]\d{3}(?!\d)/.test(v);
-  }
+  /* «d'» davanti a vocale in catalano e francese: lo decide il pezzo comune elisione.js (Metodo Atlanti, 25/12/2026), caricato
+     prima di questo file. Catalano: «Més fotografies d'Empúries», «1 d'11», ma «de Iowa», «de Huelva», «de Stuttgart» e
+     «de Hiroshima» (h aspirata dei nomi stranieri non adattati, IEC 4.1.2c); «d'Hondarribia», «d'Hammurabi» (h muta). */
+  function elideix(valore, lingua) { return Elisione.serve(valore, lingua); }
 
   /* Traduce un testo dell'interfaccia; {nome} viene sostituito con il valore dato. */
   function t(testo, valori) {
     var r = (attuale !== 'it' && T[attuale][testo]) || testo;
-    if (valori && (attuale === 'ca' || attuale === 'fr')) {
-      r = r.replace(/(^|[^\wÀ-ÿ])([Dd])e \{(\w+)\}/g, function (m, prima, d, k) {
-        return valori[k] !== undefined && elideix(valori[k], attuale) ? prima + d + '\'{' + k + '}' : m;
-      });
-    }
+    if (valori && (attuale === 'ca' || attuale === 'fr')) r = Elisione.prima(r, valori, attuale);
     if (valori) r = r.replace(/\{(\w+)\}/g, function (m, k) { return valori[k] !== undefined ? valori[k] : m; });
     return r;
   }

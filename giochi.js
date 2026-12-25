@@ -271,7 +271,7 @@ var Giochi = (function () {
          «soggetto» null = domanda senza carta in palio. */
   function collega(o) {
     var tr0 = o.tr || function (s) { return s; }, tr = function (s) { return tr0((o.testi || {})[s] || s); }, sicuro = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-    var f = function (s, d) { s = tr(s); Object.keys(d || {}).forEach(function (k) { s = s.split('{' + k + '}').join(d[k]); }); return s; };
+    var f = function (s, d) { s = tr(s); if (typeof Elisione !== 'undefined') s = Elisione.prima(s, d, o.lingua ? o.lingua() : 'it'); Object.keys(d || {}).forEach(function (k) { s = s.split('{' + k + '}').join(d[k]); }); return s; };
     var al = album(o.prefisso), fascia = o.soloAdulti ? 'grandi' : ricorda() || 'ragazzi', squadre = 1, S = null, rar = null, voce = false, ascolto = null, aggancio = null;
     /* suoni dei giochi: pezzo comune suoni.js (se c'è); l'atlante sceglie solo il timbro, o.suoni = false li toglie */
     var sn = typeof Suoni !== 'undefined' && o.suoni !== false ? Suoni.crea({ tema: o.suoni, prefisso: o.prefisso }) : null;
