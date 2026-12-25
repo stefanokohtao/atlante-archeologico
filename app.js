@@ -38,8 +38,14 @@
   L.imposta(A.primaLingua([linguaLink, linguaSalvata, linguaAvvio, linguaDelTelefono()], L.CODICI));
   /* Nome di un sito, data e nomi di lingua nella lingua scelta per l'app. */
   /* Il nome di un sito resta sempre quello originale: per i siti descritti in un'altra lingua è il titolo
-     della pagina in quella lingua, per gli altri il nome italiano. Non viene mai tradotto. */
-  function nomeDi(s) { return !s.curato && s.lingua !== 'it' && s.titolo ? s.titolo : s.nome; }
+     della pagina in quella lingua, per gli altri il nome italiano. Non viene mai tradotto.
+     Le 117 schede scritte per l'Atlante hanno invece un nome nostro, in italiano: in catalano mostrano il nome catalano scelto a mano
+     (strumenti/nomi_curati_a_mano.json, per esempio «Acròpolis d'Atenes»; COMPITO-CATALA, 25/12/2026: nomi dei luoghi in forma catalana).
+     Nelle altre lingue resta il nome italiano con la riga «Traduzione:», perché i titoli di Wikipedia a volte parlano d'altro («Lucy» per Hadar). */
+  function nomeDi(s) {
+    if (s.curato) return L.attuale() === 'ca' ? String(L.nomeSito(s.id, s.nome) || s.nome) : s.nome;
+    return s.lingua !== 'it' && s.titolo ? s.titolo : s.nome;
+  }
   /* Traduzione (o trascrizione in lettere latine) da mostrare accanto al nome, solo quando esiste ed è diversa. */
   function altroNome(s) {
     var altro = L.nomeSito(s.id, s.nome);
@@ -1414,6 +1420,8 @@
      di Pleiades, sito ufficiale, pagina UNESCO, passi degli autori antichi) stanno in 64 pezzi (dati/extra/NN.json,
      preparati da strumenti/prepara_app.py con lo stesso conto): aprendo una scheda si scarica solo il suo pezzo. */
   var FILE_EXTRA = 64, fileExtra = {}, extraMancanti = {}, baseExtra = null, TESTI_STUDIOSI = { testi: {}, nomi: {} }, QUALI = null, qualiInArrivo = null;
+  var PREPARATI = {};   // testi catalani preparati per l'Atlante: { id: { testo italiano: testo catalano } } (dati/extra, chiave «c»)
+  var VIQUIPEDIA = {};  // inizio della voce della Viquipèdia per i siti dei Països Catalans: { id: { t: titolo, x: testo } } (chiave «v»)
   function fileExtraDi(id) {
     var h = 0;
     for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
@@ -1438,6 +1446,8 @@
           if (x.u) LINK_UNESCO[q] = x.u;
           if (x.a) ANTICHI[q] = x.a;
           if (x.r) RICERCHE[q] = x.r;
+          if (x.c) PREPARATI[q] = x.c;
+          if (x.v) VIQUIPEDIA[q] = x.v;
         });
       }).then(function () { delete extraMancanti[nome]; })
         .catch(function () { delete fileExtra[nome]; extraMancanti[nome] = 1; });   /* rete caduta un momento: alla prossima scheda si riprova */
@@ -1870,6 +1880,16 @@
   function nomeLingua(lingua) { return LINGUE[lingua] ? tr(LINGUE[lingua]) : tr('un\'altra lingua ({codice})', { codice: lingua }); }
 
   /* «traducibile»: il testo (e, per le sezioni libere, anche il titolo) può essere tradotto sul momento. */
+  /* l'inizio della voce della Viquipèdia per i siti dei Països Catalans la cui scheda viene da un'altra Wikipedia (strumenti/viquipedia.py,
+     dati/extra «v»): solo per chi legge in catalano; testo scritto da persone in catalano, con il link e la licenza (COMPITO-CATALA) */
+  function sezioneViquipedia(s, linguaPagina) {
+    var v = VIQUIPEDIA[s.id];
+    if (L.attuale() !== 'ca' || linguaPagina === 'ca' || !v || !v.t || !v.x) return '';
+    var link = 'https://ca.wikipedia.org/wiki/' + encodeURIComponent(String(v.t).replace(/ /g, '_'));
+    return '<section class="viquipedia" lang="ca"><h3>' + A.sicuro(tr('Dalla Viquipèdia')) + '</h3><p translate="no">' + A.sicuro(v.x) + '</p>' +
+      '<p class="fonte">' + A.sicuro(tr('Inizio della voce della Viquipèdia (licenza CC BY-SA 4.0).')) + ' <a target="_blank" rel="noopener" href="' +
+      A.sicuro(link) + '">' + A.sicuro(tr('Leggi tutto sulla Viquipèdia')) + '</a></p></section>';
+  }
   function blocco(titolo, testo, traducibile, ancheTitolo) {
     return testo ? '<h3' + (ancheTitolo ? ' data-tr' : '') + '>' + titolo + '</h3><p' + (traducibile ? ' data-tr' : '') + '>' +
       A.sicuro(testo) + '</p>' : '';
@@ -1988,6 +2008,15 @@
       { a: nomeScelta, da: nomeLingua(lingua) });
     /* Qualche riga (la descrizione breve) può essere in una lingua diversa dal resto della scheda. */
     function linguaDi(el) { return el.getAttribute('data-da') || lingua; }
+    /* testi catalani preparati per l'Atlante (le schede scritte da noi: strumenti/traduzioni_ca_a_mano.json → dati/extra, chiave «c»):
+       valgono solo per il testo italiano da cui sono stati tradotti; gli altri pezzi passano dal traduttore automatico (COMPITO-CATALA) */
+    var pronti = scelta === 'ca' ? PREPARATI[s.id] || null : null;
+    function preparato(el) { return (pronti && linguaDi(el) === 'it' && pronti[el.originale]) || ''; }
+    if (pronti && pezzi.length && pezzi.every(preparato)) {
+      pezzi.forEach(function (el) { el.textContent = preparato(el); });
+      statoTr.textContent = tr('Traduzione catalana preparata per l\'Atlante con l\'intelligenza artificiale, non ancora riletta da un madrelingua.');
+      return;
+    }
     if (Array.isArray(salvati) && salvati.length === pezzi.length) {
       pezzi.forEach(function (el, i) { el.textContent = salvati[i]; });
       pezzi.forEach(function (el) { el.classList.remove('in-attesa'); });
@@ -2000,7 +2029,7 @@
       return prima.then(function () {
         if (!qui()) throw new Error('cambiata');
         statoTr.textContent = tr('Traduco in {a}… (parte {i} di {n})', { a: nomeScelta, i: i + 1, n: pezzi.length });
-        return linguaDi(el) === scelta ? el.originale : traduciTesto(el.originale, linguaDi(el), scelta, nomiDaProteggere(s, linguaDi(el), scelta));
+        return linguaDi(el) === scelta ? el.originale : preparato(el) || traduciTesto(el.originale, linguaDi(el), scelta, nomiDaProteggere(s, linguaDi(el), scelta));
       }).then(function (t) {
         if (!qui()) throw new Error('cambiata');
         tradotti.push(t);
@@ -2199,7 +2228,7 @@
         blocco(tr('Reperti e cose da vedere'), d.reperti, true);
     } else {
       straniera = true;   // da qui in poi: tutti i testi si possono tradurre
-      html += barra +
+      html += sezioneViquipedia(s, linguaPagina) + barra +
         (d.descr ? '<p class="dove" data-tr data-da="' + (d.descrEn ? 'en' : 'it') + '">' + A.sicuro(d.descr) + '</p>' : '') +
         blocco(tr('In breve'), d.esteso || d.intro, straniera) + blocco(tr('Storia del sito'), d.storia, straniera) +
         blocco(tr('La scoperta e gli scavi'), d.scoperta, straniera) + blocco(tr('Reperti e monumenti'), d.reperti, straniera) +

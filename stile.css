@@ -985,3 +985,7 @@ select { border-color: var(--bronzo) !important; }
 /* gruppi col numero sulla mappa: la cartolina dice solo quanti siti ci sono */
 .cartolina-gruppo { padding: .45em .7em; font-size: .9em; }
 
+
+/* «De la Viquipèdia»: l'inizio della voce catalana per i siti dei Països Catalans (solo in catalano, COMPITO-CATALA 25/12/2026) */
+.viquipedia { border-left: 3px solid var(--accento); padding-left: .7rem; margin: .4rem 0 .8rem; }
+.viquipedia .fonte { margin-top: .3rem; }

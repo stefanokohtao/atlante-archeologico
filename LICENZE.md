@@ -33,6 +33,7 @@ La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlan
 |---|---|---|---|
 | Wikidata (elenco dei siti, tipi, date, collegamenti, reperti, modelli 3D, nomi tradotti) | CC0 | nessuno; lo citiamo lo stesso | sì |
 | Wikipedia (testi delle schede) | CC BY-SA 4.0 | autore = Wikipedia, link alla pagina in ogni scheda (fatto) | sì |
+| Viquipèdia (Wikipedia in catalano): inizio delle voci per i siti dei Països Catalans, solo per chi legge in catalano (`strumenti/viquipedia.py`, 25/12/2026) | CC BY-SA 4.0 | «Inici de l'article de la Viquipèdia (llicència CC BY-SA 4.0)» e link alla voce sotto il testo (fatto) | sì |
 | Wikimedia Commons (foto, file 3D) | la licenza di ogni file | autore e licenza sulla pagina del file, raggiungibile da ogni foto (fatto) | sì |
 | Pleiades (luoghi antichi fuori dall'Europa, descrizioni, nomi antichi, periodi) | CC BY 3.0 | citare Pleiades e gli autori: in ogni scheda (fatto) | sì |
 | Digital Atlas of the Roman Empire (posizioni e periodi) | CC BY-SA | citare nella scheda (fatto) | sì |
