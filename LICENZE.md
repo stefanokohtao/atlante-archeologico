@@ -35,7 +35,7 @@ La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlan
 | Wikipedia (testi delle schede) | CC BY-SA 4.0 | autore = Wikipedia, link alla pagina in ogni scheda (fatto) | sì |
 | Viquipèdia (Wikipedia in catalano): inizio delle voci per i siti dei Països Catalans, solo per chi legge in catalano (`strumenti/viquipedia.py`, 25/12/2026) | CC BY-SA 4.0 | «Inici de l'article de la Viquipèdia (llicència CC BY-SA 4.0)» e link alla voce sotto il testo (fatto) | sì |
 | Wikimedia Commons (foto, file 3D) | la licenza di ogni file | autore e licenza sulla pagina del file, raggiungibile da ogni foto (fatto) | sì |
-| Pleiades (luoghi antichi fuori dall'Europa, descrizioni, nomi antichi, periodi) | CC BY 3.0 | citare Pleiades e gli autori: in ogni scheda (fatto) | sì |
+| Pleiades (luoghi antichi fuori dall'Europa, descrizioni, nomi antichi, periodi) | CC BY 3.0 | citare Pleiades e gli autori: in ogni scheda (fatto); nel gioco «Come si chiamava?» ogni risposta dice «Nome antico secondo Pleiades» (dal 25/12/2026, `dati/nomi_antichi.json`) | sì |
 | Digital Atlas of the Roman Empire (posizioni e periodi) | CC BY-SA | citare nella scheda (fatto) | sì |
 | Mérimée, Ministère de la Culture (Francia) | Licence Ouverte 2.0 | citare la fonte (fatto) | sì |
 | Geoportale Nazionale per l'Archeologia, Ministero della Cultura (Italia) | CC BY 4.0 | citare la fonte e il codice della scheda (fatto) | sì |

@@ -21,7 +21,7 @@ var Ponte = (function () {
     { sigla: 'vino', colore: '#ff4a80', url: 'https://stefanokohtao.github.io/atlante-del-vino/',
       nome: { it: 'Atlante del Vino', en: 'Wine Atlas', es: 'Atlas del Vino', fr: 'Atlas du vin', ca: 'Atles del Vi' } },
     { sigla: 'personaggi', colore: '#5fa8ff', url: 'https://stefanokohtao.github.io/atlante-personaggi/',
-      nome: { it: 'Atlante dei Personaggi Storici', en: 'Atlas of Historical Figures', es: 'Atlas de Personajes Históricos', fr: 'Atlas des personnages historiques', ca: 'Atles de Personatges Històrics' } },
+      nome: { it: 'Atlante dei Personaggi Storici', en: 'Atlas of Historical Figures', es: 'Atlas de Personajes Históricos', fr: 'Atlas des personnages historiques', ca: 'Atles dels Personatges Històrics' } },
     { sigla: 'immersioni', colore: '#27d6e8', url: 'https://stefanokohtao.github.io/atlante-immersioni/',
       nome: { it: 'Atlante delle Immersioni', en: 'Diving Atlas', es: 'Atlas del Buceo', fr: 'Atlas de la plongée', ca: 'Atles del Busseig' } }
   ];

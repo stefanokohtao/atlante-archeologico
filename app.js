@@ -2118,11 +2118,19 @@
     ((r && r.f) || []).forEach(function (_, i) { f['ricerca' + i] = 1; });
     return Object.keys(f).length;
   }
+  /* una scheda è «riletta a mano» solo se una persona l'ha riletta davvero: in dati/siti_*.json «riletta»: { chi, quando: 'AAAA-MM-GG' }.
+     Le letture uno per uno dei revisori dell'Atlante le fanno programmi: non contano (punto 15, regola di COMPITO-GIALLI) */
+  function rilettaDaPersona(d) {
+    var r = d && d.riletta;
+    return !!(r && typeof r.chi === 'string' && r.chi.trim() && /^\d{4}-\d{2}-\d{2}$/.test(r.quando || ''));
+  }
   function affidabilitaScheda(s, d, datazione, testo) {
     if (typeof Affidabilita === 'undefined') return '';
     var voce = { testo: testo, datazione: datazione, civilta: d.civilta, scoperta: d.scopritori || s.annoScoperta || d.scoperta,
       foto: d.foto || s.foto, posizione: s.vaga ? '' : 'sì' };
-    return Affidabilita.blocco(voce, { campi: [['testo', 2], 'datazione', 'civilta', 'scoperta', 'foto', 'posizione'], fonti: fontiDelSito(s, d) },
+    var riletta = !!s.curato && rilettaDaPersona(d);
+    return Affidabilita.blocco(voce, { campi: [['testo', 2], 'datazione', 'civilta', 'scoperta', 'foto', 'posizione'], fonti: fontiDelSito(s, d),
+      manoDiPersona: riletta, controllata: riletta ? d.riletta.quando : '' },
       function (t) { return tr(t); }, L.attuale());
   }
   /* «Il mio viaggio» (viaggio.js), «Tutto su questo posto» (posto.js) e «Nei dintorni, dagli altri atlanti» (ponte.js):
@@ -2225,7 +2233,11 @@
       html += '<p class="nota da-pleiades">' + A.sicuro(tr('Luogo del mondo antico registrato da Pleiades, l\'archivio dei luoghi antichi curato da università e studiosi. Che cosa ne sappiamo è qui sotto, in «Cosa dicono gli studiosi».')) + '</p>';
     } else if (s.curato) {
       html += barra + blocco(tr('Storia del sito'), d.storia, true) + blocco(tr('La scoperta'), d.scoperta, true) +
-        blocco(tr('Reperti e cose da vedere'), d.reperti, true);
+        blocco(tr('Reperti e cose da vedere'), d.reperti, true) +
+        /* punto 4 della dotazione: le 117 schede dell'Atlante le ha scritte l'intelligenza artificiale (frase del modello del Metodo).
+           Quando una persona competente ne rilegge una, in dati/siti_*.json la scheda ha «riletta»: { chi, quando } e la frase cambia */
+        '<p class="nota testo-ia">' + A.sicuro(rilettaDaPersona(d) ? tr('Testo scritto con l\'intelligenza artificiale e riletto da una persona.') :
+          tr('Testo scritto con l\'intelligenza artificiale, non ancora riletto da un esperto.')) + '</p>';
     } else {
       straniera = true;   // da qui in poi: tutti i testi si possono tradurre
       html += sezioneViquipedia(s, linguaPagina) + barra +
@@ -3173,7 +3185,9 @@
   giochi = Giochi.collega({
     bottone: $('apri-giochi'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); }, prefisso: 'atlante',
     suoni: 'lira',   // suoni dei giochi: pezzo comune suoni.js, timbro «corda pizzicata antica» dell'Archeologico
-    voci: perGiocare, mappa: function () { return mappa; },
+    /* mentre arrivano i nomi antichi (pochi istanti all'avvio) i giochi aspettano, come per i dati: così anche un link di sfida
+       a «Come si chiamava?» aperto subito trova le domande */
+    voci: function () { return NOMI_ANTICHI || !nomiAntichiInArrivo ? perGiocare() : []; }, mappa: function () { return mappa; },
     apri: function (id) { if (perId[id]) apriSito(perId[id], true); },
     come: {
       nome: nomeGioco, sigla: function (s) { return A.bandieraDi(s.paese, BANDIERE); },
@@ -3184,14 +3198,38 @@
     perPiccoli: function (s) { return s.curato || s.fama >= 30; },
     perRagazzi: function (s) { return s.curato || s.fama >= 10; },
     testi: { 'Mistero del giorno: chi sono?': 'Mistero del giorno: quale sito sono?' },
-    titoli: { civilta: 'Quale civiltà?' },
+    titoli: { civilta: 'Quale civiltà?', fila: 'In fila nel tempo', antico: 'Come si chiamava?' },
     extra: {
       civilta: function (voci, fascia, rng, come) {
         return A.domandaCivilta(voci, fascia, rng, { civilta: function (s) { return s.curato ? s.civilta || '' : ''; }, mostra: function (c) { return L.nome(c); },
           nome: nomeGioco, id: function (s) { return s.id; }, spiega: spiegaCivilta });
+      },
+      /* «In fila nel tempo» (idea pronta per i piccoli, buona per tutti): solo le date vere, non quelle stimate dall'epoca */
+      fila: function (voci, fascia, rng) {
+        return A.domandaFila(voci, fascia, rng, { anno: function (s) { return s.annoStimato ? null : s.anno; }, nome: nomeGioco,
+          id: function (s) { return s.id; }, quando: quandoDi, bandiera: function (s) { return Giochi.emoji(A.bandieraDi(s.paese, BANDIERE)); } });
+      },
+      /* «Come si chiamava?» (idea pronta per i grandi): i nomi antichi di Pleiades, file preparato da strumenti/prepara_app.py */
+      antico: function (voci, fascia, rng) {
+        if (!NOMI_ANTICHI) return null;
+        return A.domandaNomeAntico(voci, fascia, rng, { antico: function (s) { return NOMI_ANTICHI[s.id] || ''; }, nome: nomeGioco,
+          id: function (s) { return s.id; }, paese: function (s) { return s.paese; },
+          bandiera: function (s) { return Giochi.emoji(A.bandieraDi(s.paese, BANDIERE)); },
+          spiega: function (s) { return tr('Nome antico secondo Pleiades') + ': ' + NOMI_ANTICHI[s.id] + ' → ' + nomeGioco(s); } });
       }
     }
   });
+  /* i nomi antichi del gioco «Come si chiamava?» si scaricano una volta, all'avvio (circa 20 KB; senza rete li dà sw.js) */
+  var NOMI_ANTICHI = null, nomiAntichiInArrivo = false;
+  function caricaNomiAntichi() {
+    if (NOMI_ANTICHI || nomiAntichiInArrivo) return;
+    nomiAntichiInArrivo = true;
+    fetch('dati/nomi_antichi.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      NOMI_ANTICHI = (j && j.nomi) || {};
+    }).catch(function () { nomiAntichiInArrivo = false; });
+  }
+  $('apri-giochi').addEventListener('click', caricaNomiAntichi);   // se all'avvio non era arrivato, si riprova
+  caricaNomiAntichi();
   /* «Novità del mese»: pezzo comune del Metodo Atlanti (novita.js); dati/novita_mese.json lo scrive strumenti/novita_mese.py.
      carte: solo i luoghi che entrano nei giochi (daGioco). Quando la lista dei nuovi è tagliata (il file ne tiene 200 per mese,
      a dicembre 2026 erano 9.515) il pezzo comune non mostra la riga «Carte nuove da vincere»: il conto sarebbe sbagliato */

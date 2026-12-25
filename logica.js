@@ -494,6 +494,98 @@ var Atlante = (function () {
     return 'it';
   }
 
+  function mescolaCon(l, rng) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
+  /* «In fila nel tempo» (25/12/2026, idea pronta di DOTAZIONE.md): siti da mettere in fila dal più antico al più recente,
+     come domanda «in fila» del motore giochi.js (d.ordina). Solo date vere. Piccoli: 3 siti lontani almeno 1000 anni;
+     ragazzi: 4 lontani almeno 300; grandi: 4 lontani almeno 60. Le scelte non sono mai già in fila.
+     o = { anno: s => numero o null, nome: s => nome, id: s => id, quando: s => data scritta (dopo la risposta), bandiera: s => emoji (facoltativa) } */
+  function domandaFila(voci, fascia, rng, o) {
+    var k = fascia === 'piccoli' ? 3 : 4, stacco = fascia === 'piccoli' ? 1000 : fascia === 'ragazzi' ? 300 : 60, scelti = [];
+    var buone = voci.filter(function (s) { var a = o.anno(s); return a !== null && a !== undefined && a !== '' && isFinite(Number(a)); });
+    if (buone.length < k) return null;
+    for (var z = 0; z < 4000 && scelti.length < k; z++) {
+      var s = buone[Math.floor(rng() * buone.length)], a = Number(o.anno(s));
+      if (scelti.every(function (x) { return x !== s && Math.abs(Number(o.anno(x)) - a) >= stacco && semplifica(o.nome(x)) !== semplifica(o.nome(s)); })) scelti.push(s);
+    }
+    if (scelti.length < k) return null;
+    var giusto = scelti.slice().sort(function (x, y) { return Number(o.anno(x)) - Number(o.anno(y)); });
+    if (scelti.every(function (x, i) { return x === giusto[i]; })) scelti.push(scelti.shift());   // già in fila sarebbe una domanda regalata
+    return { tipo: 'fila', testo: 'Metti in fila dal più antico al più recente', dati: {}, ordina: true, soggetto: String(o.id(giusto[0])),
+      scelte: scelti.map(function (x) {
+        var c = { testo: o.nome(x), posto: giusto.indexOf(x), dopo: o.quando ? o.quando(x) : String(o.anno(x)) };
+        if (o.bandiera) c.bandiera = o.bandiera(x);
+        return c;
+      }) };
+  }
+  /* «Come si chiamava?» (25/12/2026, idea pronta di DOTAZIONE.md): il nome antico di un luogo (Pleiades) e i luoghi di oggi fra cui
+     scegliere; niente per i piccoli. Ragazzi 3 risposte, grandi 4 dello stesso paese quando ce ne sono abbastanza (più difficile).
+     Un nome antico che somiglia a quello di oggi (nella lingua scelta) svelerebbe la risposta: quei luoghi restano fuori.
+     o = { antico: s => nome antico o '', nome, id, paese: s => paese, bandiera: s => emoji (facoltativa), spiega: s => frase (facoltativa) } */
+  /* Due nomi «si somigliano» quando uno svelerebbe l'altro. Prima si tolgono accenti, h, lettere doppie e le grafie greche e latine
+     (k/q→c, ph→f, th→t, y/j→i, w→v, ou→u, ae/ai/oe→e, ei→i): Rhodos→rodos, Ithaca→itaca, Karambis→carambis. Poi si somigliano se
+     una parola (di almeno 4 lettere) o il nome intero sta dentro l'altro, comincia con le stesse 4 lettere (o con le stesse 3
+     contando tutte le vocali uguali), ha 5 lettere di fila in comune, o differisce in non più di metà delle lettere (distanza di Levenshtein). La stessa regola è in strumenti/prepara_app.py (radice_nome, somiglia). */
+  function radiceNome(t) {
+    return semplifica(t).replace(/[^a-z ]/g, ' ').replace(/ph/g, 'f').replace(/([tckr])h/g, '$1').replace(/[kq]/g, 'c').replace(/[yj]/g, 'i')
+      .replace(/w/g, 'v').replace(/ou/g, 'u').replace(/ae|ai|oe/g, 'e').replace(/ei/g, 'i').replace(/h/g, '').replace(/([a-z])\1+/g, '$1')
+      .split(/\s+/).filter(Boolean);
+  }
+  function distanzaNomi(a, b) {
+    var p = [], i, j, q;
+    for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      q = [i];
+      for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      p = q;
+    }
+    return p[b.length];
+  }
+  function pezzoComune(x, y) {   // 5 lettere di fila in comune: Hypochalkis/Calcide
+    for (var i = 0; i + 5 <= x.length; i++) if (y.indexOf(x.slice(i, i + 5)) >= 0) return true;
+    return false;
+  }
+  function scheletro(x) { return x.replace(/[aeiou]/g, 'a'); }   // le vocali contano tutte uguali: Sipous/Siponto, Agion/Aegium
+  function somiglia(a, b) {
+    var pa = radiceNome(a), pb = radiceNome(b);
+    if (!pa.length || !pb.length) return true;
+    var parti = function (l) { return l.filter(function (x) { return x.length >= 4; }).concat([l.join('')]); };
+    var A = parti(pa), B = parti(pb);
+    return A.some(function (x) {
+      return B.some(function (y) {
+        return x.indexOf(y) >= 0 || y.indexOf(x) >= 0 || (x.length >= 4 && x.slice(0, 4) === y.slice(0, 4)) ||
+          (x.length >= 4 && y.length >= 4 && scheletro(x).slice(0, 3) === scheletro(y).slice(0, 3)) || pezzoComune(x, y) ||
+          distanzaNomi(x, y) <= Math.max(x.length, y.length) / 2;
+      });
+    });
+  }
+  function domandaNomeAntico(voci, fascia, rng, o) {
+    if (fascia === 'piccoli') return null;
+    var k = fascia === 'grandi' ? 4 : 3;
+    var con = voci.filter(function (s) { var x = o.antico(s); return x && !somiglia(x, o.nome(s)); });
+    if (con.length < k + 2) return null;
+    var v = con[Math.floor(rng() * con.length)], nome = o.nome(v), antico = o.antico(v);
+    var altri = con.filter(function (s) { return s !== v && semplifica(o.nome(s)) !== semplifica(nome) && o.antico(s) !== antico && !somiglia(antico, o.nome(s)); });
+    if (fascia === 'grandi') {
+      var stessi = altri.filter(function (s) { return o.paese(s) === o.paese(v); });
+      if (stessi.length >= k - 1) altri = stessi;
+    }
+    var presi = [], visti = {};
+    visti[semplifica(nome)] = 1;
+    mescolaCon(altri, rng).some(function (s) {
+      var n = semplifica(o.nome(s));
+      if (!visti[n]) { visti[n] = 1; presi.push(s); }
+      return presi.length >= k - 1;
+    });
+    if (presi.length < k - 1) return null;
+    return { tipo: 'antico', testo: 'Fra i nomi antichi di questo luogo c\'è «{antico}». Quale luogo è?', dati: { antico: antico }, soggetto: String(o.id(v)),
+      spiega: o.spiega ? o.spiega(v) : '',
+      scelte: mescolaCon([v].concat(presi), rng).map(function (s) {
+        var c = { testo: o.nome(s), giusta: s === v };
+        if (o.bandiera) c.bandiera = o.bandiera(s);
+        return c;
+      }) };
+  }
+
   /* ----- note personali sui siti, solo sul dispositivo (localStorage «atlante-note», 25/12/2026) -----
      forma: { id: { t: 'testo', d: 'AAAA-MM-GG' } }. Si legge anche la forma semplice { id: 'testo' };
      ciò che non si capisce si salta senza buttare le altre note. */
@@ -524,7 +616,7 @@ var Atlante = (function () {
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, sigleCatalane: sigleCatalane, proteggiNomi: proteggiNomi, rimettiNomi: rimettiNomi, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
-    leggiNote: leggiNote, scriviNota: scriviNota, MAX_NOTA: MAX_NOTA, primaLingua: primaLingua,
+    leggiNote: leggiNote, scriviNota: scriviNota, MAX_NOTA: MAX_NOTA, primaLingua: primaLingua, domandaFila: domandaFila, domandaNomeAntico: domandaNomeAntico, somiglia: somiglia,
     daIndice: daIndice, daColonne: daColonne, raritaSito: raritaSito, domandaCivilta: domandaCivilta, paroleImportanti: paroleImportanti, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();
