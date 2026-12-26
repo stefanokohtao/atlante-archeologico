@@ -84,6 +84,8 @@
   var giochi = null;         // giochi e carte (giochi.js): durante la caccia sul globo il tocco sulla mappa è del gioco
   var novita = null;         // «Novità del mese» (novita.js)
   var testo = null;          // «Aa», grandezza del testo (testo.js, pezzo comune; punto 47)
+  var adesso = null, adessoVoci = [];   // «Qui e adesso» (adesso.js, punto 48) e le sue voci (dati/adesso.json)
+  var percorsi = null;       // «Percorsi guidati» (percorsi.js, punto 50; dati/percorsi.json)
   var viaggio = null;        // «Il mio viaggio» (viaggio.js)
   var ricordi = null;        // «I miei ricordi» (ricordi.js): copia e ripristino di preferiti, note, album e viaggio
   var centroVicino = null;   // città scelta nella ricerca o la tua posizione («Siti vicino a me»): l'elenco va dal più vicino
@@ -3257,6 +3259,54 @@
     voci: function () { return siti; }, come: { nome: nomeDi },
     apri: function (id) { if (perId[id]) apriSito(perId[id], true); }
   });
+  /* nome per «Qui e adesso» e i percorsi: dei luoghi dal mondo quello di Wikidata nella lingua di chi legge, quando c'è
+     («Aqüeducte de les Ferreres» invece di «Acquedotto di Tarragona»); delle schede scritte a mano lo stesso titolo della scheda */
+  function nomeLetto(s) {
+    if (!s) return '';
+    if (s.curato) return nomeDi(s);
+    var n = String(L.nomeSito(s.id, s.nome) || '');
+    n = n.charAt(0).toUpperCase() + n.slice(1);   // negli archivi francesi i nomi iniziano spesso in minuscolo
+    return n && /[A-Za-zÀ-ÿ]/.test(n) ? n : nomeDi(s);
+  }
+  /* «Qui e adesso»: pezzo comune (adesso.js, punto 48 del Metodo). Solo luoghi con un periodo detto da una fonte: la luce dei
+     solstizi e degli equinozi (dati/adesso.json, una frase della voce di Wikipedia copiata in ogni voce; li controlla
+     prove/prova_adesso_dati.py). Orari e aperture dei siti non ci sono: nessuna fonte aperta li dà per tutti i luoghi.
+     Con meno di 20 voci il bottone resta nascosto (regola del Metodo). Le voci arrivano dopo i siti (caricaAdesso). */
+  if (typeof Adesso !== 'undefined') adesso = Adesso.collega({
+    bottone: $('apri-adesso'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); },
+    frase: 'Luce di solstizi ed equinozi: dove il sole si allinea con i monumenti, secondo le fonti.',
+    voci: function () { return adessoVoci; }, ci: function () { return adessoVoci.length >= 20; },
+    come: { nome: function (v) { return nomeLetto(perId[v.id]); }, lat: function (v) { return perId[v.id].lat; }, lon: function (v) { return perId[v.id].lon; } },
+    quando: function (v, m) {
+      if (!Adesso.nelMese(v.mesi, m)) return null;
+      return (v.perche[L.attuale()] || v.perche.it) + ' · ' + tr('Fonte') + ': ' + v.fonte.nome;
+    },
+    apri: function (id) { if (perId[id]) apriSito(perId[id], true); }
+  });
+  function caricaAdesso() {
+    fetch('dati/adesso.json').then(function (r) { return r.json(); }).then(function (d) {
+      adessoVoci = (d.voci || []).filter(function (v) { return perId[v.id] && v.perche && v.fonte; });
+      if (adesso) adesso.aggiorna();
+    }).catch(function () {});
+  }
+  /* «Percorsi guidati»: pezzo comune (percorsi.js, punto 50). Ogni tappa sposta la mappa sul luogo (la scheda si apre solo col
+     bottone «Apri la scheda»); i percorsi si leggono dopo i siti: una tappa che l'atlante non conosce toglie il suo percorso */
+  function volaTappa(id) {
+    var s = perId[id]; if (!s) return;
+    if (!$('scheda').hidden) chiudiScheda();
+    evidenzia(s);
+    if (mappa) { fermaGiro(); mappa.flyTo({ center: [s.lon, s.lat], zoom: Math.max(mappa.getZoom(), 7), padding: margini(), duration: pocoMovimento ? 0 : 2200 }); }
+  }
+  function caricaPercorsi() {
+    if (typeof Percorsi === 'undefined' || percorsi) return;
+    percorsi = Percorsi.collega({
+      bottone: $('apri-percorsi'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); },
+      nome: function (id) { return nomeLetto(perId[id]); }, esiste: function (id) { return !!perId[id]; },
+      vola: volaTappa, apri: function (id) { if (perId[id]) apriSito(perId[id], true); },
+      percorsi: fetch('dati/percorsi.json').then(function (r) { return r.json(); }).then(function (d) { return d.percorsi; })
+    });
+    percorsi.controllaLink();
+  }
   /* «Aa»: pezzo comune (testo.js, punto 47): normale → grande → molto grande, ricordato per tutti gli atlanti; le scritte di stile.css
      sono in rem (strumenti/testo_scalabile.py). Dopo un tocco la mappa rifà le sue misure (la galleria in basso cambia altezza). */
   function testoGrande() {   // classe per le poche regole di stile che col testo grande cambiano posto (stile.css, «testo-grande»)
@@ -3274,6 +3324,8 @@
     unisci: { 'atlante-miei': A.unisciMiei }, valida: { 'atlante-miei': A.mieiValidi, 'atlante-note': A.noteValide } });
   /* sul telefono il pannello dei filtri coprirebbe quello del viaggio */
   if ($('apri-viaggio')) $('apri-viaggio').addEventListener('click', function () { document.body.classList.remove('pannello-aperto'); });
+  /* anche «Qui e adesso» e i percorsi: sul telefono il pannello dei filtri li coprirebbe */
+  ['apri-adesso', 'apri-percorsi'].forEach(function (b) { if ($(b)) $(b).addEventListener('click', function () { document.body.classList.remove('pannello-aperto'); }); });
   /* sul telefono il pannello dei filtri e la scheda coprirebbero la mappa della caccia */
   $('apri-giochi').addEventListener('click', function () {
     document.body.classList.remove('pannello-aperto');
@@ -3359,6 +3411,7 @@
       ['Dati dei siti', [
         ['Wikidata', 'https://www.wikidata.org', 'elenco dei siti, date, reperti e nomi tradotti', 'CC0'],
         ['Wikipedia', 'https://www.wikipedia.org', 'testi delle schede', 'CC BY-SA 4.0'],
+        ['Wikipedia', 'https://www.wikipedia.org', '«Qui e adesso» e «Percorsi guidati»: fatti presi dalle voci, con il link in ogni voce', 'CC BY-SA 4.0'],
         ['Wikimedia Commons', 'https://commons.wikimedia.org', 'fotografie', tr('la licenza di ogni foto, scritta sotto la foto')],
         ['Pleiades', 'https://pleiades.stoa.org', 'luoghi antichi, nomi antichi e descrizioni', 'CC BY 3.0'],
         ['Digital Atlas of the Roman Empire', 'https://imperium.ahlfeldt.se', 'posizioni e periodi dei luoghi romani', 'CC BY-SA'],
@@ -3613,6 +3666,7 @@
       b.setAttribute('aria-pressed', String(b.getAttribute('data-app-lingua') === L.attuale()));
     });
     if (testo) testo.disegna();   // «Aa»: il nome per la voce nella lingua nuova (traduciPagina qui sopra lo riscrive in italiano)
+    if (adesso) adesso.aggiorna(); if (percorsi) percorsi.disegna();
     $('galleria-chiudi').textContent = tr($('galleria').classList.contains('chiusa') ? 'Mostra le foto' : 'Nascondi');
     mappaNellaLingua();
     if (pronta && mappa.getLayer('gruppi-numero')) mappa.setLayoutProperty('gruppi-numero', 'text-field', numeroGruppi());
@@ -3725,6 +3779,7 @@
     sogliaNoti = fame.length > QUANTI_NOTI ? Math.max(2, fame[QUANTI_NOTI - 1]) : 0;
     paesiConSiti = A.elencoPaesi(siti).filter(function (p) { return p.n >= 2; });
     applicaLingua();
+    caricaAdesso(); caricaPercorsi();   // «Qui e adesso» e «Percorsi guidati» conoscono i luoghi solo da qui in poi
     /* senza mappa (dispositivo che non la disegna) il link condiviso apre lo stesso la sua scheda */
     if (!mappa) apriDaIndirizzo();
     if (giochi) giochi.sfidaPronta();   // arrivo da un link «Sfida un amico» (…/#sfida=…)

@@ -1,0 +1,1041 @@
+{
+ "nota": "«Qui e adesso» (pezzo comune adesso.js, punto 48 del Metodo). Un luogo entra solo se una frase della fonte, copiata in «cita», dice il fatto senza «forse» o «probabilmente»; i mesi vengono da quella frase. Scartate a mano le frasi contraddittorie (per esempio un ingresso «a sud-est verso l'alba del solstizio d'estate») e i solstizi dell'emisfero sud senza il mese scritto. Le frasi di Stonehenge e Newgrange sono state lette su it.wikipedia il 26/12/2026 (le loro schede sono scritte per l'Atlante); le altre stanno nelle schede dei luoghi (dati/schede), e prova_adesso_dati.py controlla che ci siano ancora. Tolto il menhir degli Almendres (la frase della fonte dice «on suppose»). Nessun luogo fragile.",
+ "voci": [
+  {
+   "id": "stonehenge",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: l'asse del monumento guarda l'alba.",
+    "en": "Summer solstice: the monument's axis faces the sunrise.",
+    "es": "Solsticio de verano: el eje del monumento mira hacia el amanecer.",
+    "fr": "Solstice d'été : l'axe du monument regarde vers le lever du soleil.",
+    "ca": "Solstici d'estiu: l'eix del monument mira cap a la sortida del sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Stonehenge"
+   },
+   "cita": "l'asse di Stonehenge è orientato in direzione dell'alba nei solstizi estivi, ma non invernali"
+  },
+  {
+   "id": "newgrange",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: il sole che sorge entra nel corridoio e illumina la camera (posti a sorteggio).",
+    "en": "Winter solstice: the rising sun shines down the passage into the chamber (places by lottery).",
+    "es": "Solsticio de invierno: el sol naciente entra por el pasillo e ilumina la cámara (plazas por sorteo).",
+    "fr": "Solstice d'hiver : le soleil levant pénètre dans le couloir et éclaire la chambre (places tirées au sort).",
+    "ca": "Solstici d'hivern: el sol naixent entra pel passadís i il·lumina la cambra (places per sorteig)."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Newgrange"
+   },
+   "cita": "Una volta all'anno, al solstizio d'inverno, il sole nascente splende direttamente nel lungo passaggio, illuminando la camera interna"
+  },
+  {
+   "id": "Q1128327",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: nel tardo pomeriggio le ombre disegnano un serpente sulla scalinata.",
+    "en": "Equinoxes: in the late afternoon, shadows form a serpent on the staircase.",
+    "es": "Equinoccios: al final de la tarde, las sombras dibujan una serpiente en la escalinata.",
+    "fr": "Équinoxes : en fin d'après-midi, les ombres dessinent un serpent sur l'escalier.",
+    "ca": "Equinoccis: a última hora de la tarda, les ombres dibuixen una serp a l'escalinata."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Piramide_di_Kukulk%C3%A1n"
+   },
+   "cita": "Durante gli equinozi primaverili e d'autunno, il sole del tardo pomeriggio colpisce fuori l'angolo nord-ovest della piramide e lancia una serie di ombre triangolari contro la balaustra nord-ovest, creando l'illusione di un serpente piumato \"strisciante\" sullo sfondo della piramide."
+  },
+  {
+   "id": "Q26596",
+   "mesi": [
+    3
+   ],
+   "perche": {
+    "it": "Equinozio di primavera: la luce del sole entra da una finestra del tempio ed esce dall'altra.",
+    "en": "Spring equinox: sunlight enters through one window of the temple and comes out through the other.",
+    "es": "Equinoccio de primavera: la luz del sol entra por una ventana del templo y sale por la otra.",
+    "fr": "Équinoxe de printemps : la lumière du soleil entre par une fenêtre du temple et ressort par l'autre.",
+    "ca": "Equinocci de primavera: la llum del sol entra per una finestra del temple i surt per l'altra."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Dzibilchalt%C3%BAn"
+   },
+   "cita": "Durante l'equinozio di primavera, la luce del Sole entra direttamente attraverso una finestra del tempio ed esce dall'altra."
+  },
+  {
+   "id": "Q507076",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: la luce del sole illumina la camera centrale.",
+    "en": "Winter solstice: sunlight lights up the central chamber.",
+    "es": "Solsticio de invierno: la luz del sol ilumina la cámara central.",
+    "fr": "Solstice d'hiver : la lumière du soleil éclaire la chambre centrale.",
+    "ca": "Solstici d'hivern: la llum del sol il·lumina la cambra central."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Maeshowe"
+   },
+   "cita": "Il posizionamento delle tombe è fatto in modo che la camera centrale sia illuminata durante il solstizio d'inverno."
+  },
+  {
+   "id": "Q202563",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: all'alba il sole entra nel Cairn T e illumina le incisioni in fondo.",
+    "en": "Equinoxes: at sunrise the sun shines into Cairn T and lights up the carvings at the back.",
+    "es": "Equinoccios: al amanecer el sol entra en el Cairn T e ilumina los grabados del fondo.",
+    "fr": "Équinoxes : au lever du soleil, la lumière entre dans le Cairn T et éclaire les gravures du fond.",
+    "ca": "Equinoccis: a la sortida del sol, la llum entra al Cairn T i il·lumina els gravats del fons."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Loughcrew"
+   },
+   "cita": "In 1980 Irish-American researcher Martin Brennan discovered that Cairn T in Carnbane East is directed to receive the beams of the rising sun on the spring and autumnal equinox - the light shining down the passage and illuminating the art on the backstone."
+  },
+  {
+   "id": "Q1253443",
+   "mesi": [
+    11,
+    12,
+    1,
+    2
+   ],
+   "perche": {
+    "it": "Da novembre a febbraio il sole della sera raggiunge il corridoio e la camera di Dowth South.",
+    "en": "From November to February the evening sun reaches the passage and chamber of Dowth South.",
+    "es": "De noviembre a febrero el sol de la tarde llega al pasillo y a la cámara de Dowth South.",
+    "fr": "De novembre à février, le soleil du soir atteint le couloir et la chambre de Dowth South.",
+    "ca": "De novembre a febrer el sol del vespre arriba al passadís i a la cambra de Dowth South."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Dowth"
+   },
+   "cita": "Da novembre a febbraio i raggi del sole della sera raggiungono il passaggio e poi la camera di Dowth South."
+  },
+  {
+   "id": "Q1260144",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: il cerchio è orientato verso il tramonto.",
+    "en": "Winter solstice: the circle is aligned with the sunset.",
+    "es": "Solsticio de invierno: el círculo está orientado hacia la puesta de sol.",
+    "fr": "Solstice d'hiver : le cercle est orienté vers le coucher du soleil.",
+    "ca": "Solstici d'hivern: el cercle està orientat cap a la posta de sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Drombeg_stone_circle"
+   },
+   "cita": "This arrangement creates a south-west axis, and orients the monument in the direction of the setting sun during the midwinter solstice."
+  },
+  {
+   "id": "Q2341283",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: l'ingresso del cerchio è allineato con l'alba.",
+    "en": "Summer solstice: the entrance of the circle lines up with the sunrise.",
+    "es": "Solsticio de verano: la entrada del círculo está alineada con el amanecer.",
+    "fr": "Solstice d'été : l'entrée du cercle est alignée sur le lever du soleil.",
+    "ca": "Solstici d'estiu: l'entrada del cercle està alineada amb la sortida del sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Grange_stone_circle"
+   },
+   "cita": "The entrance of the circle is aligned with the rising sun at the summer solstice."
+  },
+  {
+   "id": "Q15057068",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: al tramonto la luce entra lungo il corridoio della camera ovest.",
+    "en": "Winter solstice: at sunset the light shines along the passage of the western chamber.",
+    "es": "Solsticio de invierno: al atardecer la luz recorre el pasillo de la cámara oeste.",
+    "fr": "Solstice d'hiver : au coucher du soleil, la lumière parcourt le couloir de la chambre ouest.",
+    "ca": "Solstici d'hivern: a la posta de sol la llum recorre el passadís de la cambra oest."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Knockroe_Passage_Tomb"
+   },
+   "cita": "There are two chambers on the site: the larger western chamber is aligned so that sunlight at sunset at the winter solstice shines along the passageway."
+  },
+  {
+   "id": "Q894360",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: all'alba le incisioni sulla pietra si illuminano del tutto.",
+    "en": "Summer solstice: at sunrise the rock art is fully lit.",
+    "es": "Solsticio de verano: al amanecer los grabados de la piedra quedan del todo iluminados.",
+    "fr": "Solstice d'été : au lever du soleil, les gravures de la pierre sont entièrement éclairées.",
+    "ca": "Solstici d'estiu: a la sortida del sol els gravats de la pedra queden il·luminats del tot."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Boscawen-Un"
+   },
+   "cita": "The rock art is only fully illuminated around the summer solstice sunrise, although there is partial illumination around the summer sunset."
+  },
+  {
+   "id": "Q848901",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: all'alba il sole sorge nell'incavo fra le colline sopra i cerchi.",
+    "en": "Summer solstice: at sunrise the sun appears in the notch in the hills above the circles.",
+    "es": "Solsticio de verano: al amanecer el sol sale por la hendidura de las colinas, sobre los círculos.",
+    "fr": "Solstice d'été : au lever, le soleil apparaît dans l'échancrure des collines au-dessus des cercles.",
+    "ca": "Solstici d'estiu: a la sortida, el sol apareix a l'osca dels turons, per sobre dels cercles."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Machrie_Moor_Stone_Circles"
+   },
+   "cita": "At the summer solstice the notch is intersected by the sun at sunrise, and this may explain why the circles were sited in this location."
+  },
+  {
+   "id": "Q471738",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: il cerchio era orientato verso l'alba.",
+    "en": "Winter solstice: the circle faced the sunrise.",
+    "es": "Solsticio de invierno: el círculo miraba hacia el amanecer.",
+    "fr": "Solstice d'hiver : le cercle était orienté vers le lever du soleil.",
+    "ca": "Solstici d'hivern: el cercle mirava cap a la sortida del sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Durrington_Walls"
+   },
+   "cita": "The circle was oriented southeast towards the sunrise on the midwinter solstice."
+  },
+  {
+   "id": "Q534028",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: l'ingresso è orientato più o meno verso l'alba, come a Stonehenge.",
+    "en": "Summer solstice: the entrance roughly faces the sunrise, as at Stonehenge.",
+    "es": "Solsticio de verano: la entrada mira más o menos hacia el amanecer, como en Stonehenge.",
+    "fr": "Solstice d'été : l'entrée est orientée à peu près vers le lever du soleil, comme à Stonehenge.",
+    "ca": "Solstici d'estiu: l'entrada mira més o menys cap a la sortida del sol, com a Stonehenge."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Woodhenge"
+   },
+   "cita": "Cunnington fece ulteriori paragoni con Stonehenge; entrambi hanno entrate orientate approssimativamente con l'alba del solstizio d'estate, e il diametro dei cerchi di legno di Woodhenge e di quelli di pietre di Stonehenge sono simili, per questo motivo gli è stato dato un nome tanto simile al \"gemello\"."
+  },
+  {
+   "id": "Q3983202",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: il tempio è orientato verso il punto in cui sorge il sole.",
+    "en": "Equinoxes: the temple faces the point where the sun rises.",
+    "es": "Equinoccios: el templo está orientado hacia el punto por donde sale el sol.",
+    "fr": "Équinoxes : le temple est orienté vers le point où le soleil se lève.",
+    "ca": "Equinoccis: el temple està orientat cap al punt per on surt el sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Tempio_della_Concordia_%28Agrigento%29"
+   },
+   "cita": "L'edificio è uno dei tre templi equinoziali dell'antica Akragas, ovvero i templi che sono orientati verso il punto dell'orizzonte in cui il Sole sorge agli equinozi."
+  },
+  {
+   "id": "Q1754247",
+   "mesi": [
+    3
+   ],
+   "perche": {
+    "it": "Marzo: all'equinozio e il 25 marzo (antico Capodanno pisano) due eventi astronomici segnano il mezzogiorno solare nel duomo.",
+    "en": "March: at the equinox and on 25 March (the old Pisan New Year), two astronomical events mark solar noon inside the cathedral.",
+    "es": "Marzo: en el equinoccio y el 25 de marzo (antiguo Año Nuevo pisano), dos fenómenos astronómicos marcan el mediodía solar dentro de la catedral.",
+    "fr": "Mars : à l'équinoxe et le 25 mars (ancien Nouvel An pisan), deux phénomènes astronomiques marquent le midi solaire dans la cathédrale.",
+    "ca": "Març: a l'equinocci i el 25 de març (l'antic Cap d'Any pisà), dos fenòmens astronòmics marquen el migdia solar dins la catedral."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Duomo_di_Pisa"
+   },
+   "cita": "Buscheto (progetto architettonico il principale artista) Rainaldo (facciata) Cimabue (mosaico sull'abside) Tino da Camaino (monumento funebre ad Enrico VII) Bonanno Pisano (porte in bronzo originali) Giambologna e scuola (porte in bronzo in facciata) Giovanni Pisano (pergamo) Nicola e Giovanni Pisano (coronamento intorno alla cupola) Pietro Tacca (crocifissi e angeli cerofori) Andrea del Sarto (vari dipinti tra cui Sant'Agnese) Il Sodoma (vari dipinti) Giovanni Battista Tempesti (vari dipinti) Biduino (decorazioni marmoree) Giuliano Vangi (pulpito e altare maggiore) Guglielmo (pergamo originale e decorazioni marmoree) Orazio e Girolamo Riminaldi (affresco della cupola) Vincenzo Possenti (lampadario) All'interno del Duomo di Pisa è possibile osservare due eventi astronomici: il primo segnala il mezzogiorno solare pisano nel giorno dell'equinozio, l'altro invece scandisce il mezzogiorno solare pisano del 25 marzo, giorno che storicamente coincideva con il Capodanno secondo il vecchio calendario pisano."
+  },
+  {
+   "id": "Q1714149",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: verso mezzogiorno la luce che entra dalla lanterna della cupola illumina l'affresco della Vergine.",
+    "en": "Summer solstice: around noon, light through the dome's lantern falls on the fresco of the Virgin.",
+    "es": "Solsticio de verano: hacia el mediodía, la luz que entra por la linterna de la cúpula ilumina el fresco de la Virgen.",
+    "fr": "Solstice d'été : vers midi, la lumière qui passe par la lanterne de la coupole éclaire la fresque de la Vierge.",
+    "ca": "Solstici d'estiu: cap al migdia, la llum que entra per la llanterna de la cúpula il·lumina el fresc de la Mare de Déu."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Basilica_di_Santa_Maria_delle_Carceri"
+   },
+   "cita": "Nel giorno del solstizio d'estate i raggi solari penetrano all'interno della chiesa, attraverso la lanterna della cupola, andando ad illuminare l'affresco della Vergine per alcuni istanti in prossimità del mezzogiorno solare pratese."
+  },
+  {
+   "id": "Q65038144",
+   "mesi": [
+    3
+   ],
+   "perche": {
+    "it": "Equinozio di primavera: i raggi del sole attraversano il corridoio nella muraglia.",
+    "en": "Spring equinox: the sun's rays pass through the corridor in the wall.",
+    "es": "Equinoccio de primavera: los rayos del sol atraviesan el pasillo de la muralla.",
+    "fr": "Équinoxe de printemps : les rayons du soleil traversent le couloir de la muraille.",
+    "ca": "Equinocci de primavera: els raigs del sol travessen el passadís de la muralla."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Sito_archeologico_Sa_Mandra_Manna"
+   },
+   "cita": "Una caratteristica del sito è quella di avere il corridoio nella muraglia attraversato, durante l'equinozio di primavera, dai raggi del Sole."
+  },
+  {
+   "id": "Q126888218",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: il menhir proietta la sua ombra sul centro esatto del muretto.",
+    "en": "Summer solstice: the menhir casts its shadow onto the exact centre of the low wall.",
+    "es": "Solsticio de verano: el menhir proyecta su sombra justo en el centro del murete.",
+    "fr": "Solstice d'été : le menhir projette son ombre au centre exact du muret.",
+    "ca": "Solstici d'estiu: el menhir projecta la seva ombra al centre exacte del muret."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Menhir_di_Tramonti"
+   },
+   "cita": "Nel complesso megalitico, davanti al monolite è inoltre un muretto eretto con pietre a secco e si è notato che, ìn occasione di ogni solstizio estivo, il menhir proietta la sua ombra sul centro esatto del muretto."
+  },
+  {
+   "id": "Q3854680",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: la «farfalla di luce» del sito megalitico di San Lorenzo, visibile anche nei giorni vicini.",
+    "en": "Summer solstice: the “butterfly of light” at the San Lorenzo megalithic site, also visible on the days around it.",
+    "es": "Solsticio de verano: la «mariposa de luz» del sitio megalítico de San Lorenzo, visible también los días cercanos.",
+    "fr": "Solstice d'été : le « papillon de lumière » du site mégalithique de San Lorenzo, visible aussi les jours voisins.",
+    "ca": "Solstici d'estiu: la «papallona de llum» del jaciment megalític de San Lorenzo, visible també els dies propers."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Menhir_di_monte_Caprione"
+   },
+   "cita": "Si tratta di un fenomeno che avviene nel giorno del solstizio d'estate, ma che può essere visibile anche nei giorni immediatamente precedenti e successivi."
+  },
+  {
+   "id": "Q3003706",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "21 giugno: al tramonto le ombre lasciano illuminato solo il cerchio di pietre.",
+    "en": "21 June: at sunset the shadows leave only the stone circle in the light.",
+    "es": "21 de junio: al atardecer las sombras dejan iluminado solo el círculo de piedras.",
+    "fr": "21 juin : au coucher du soleil, les ombres ne laissent éclairé que le cercle de pierres.",
+    "ca": "21 de juny: a la posta de sol les ombres només deixen il·luminat el cercle de pedres."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Cromlech_del_Piccolo_San_Bernardo"
+   },
+   "cita": "Ogni anno, il 21 giugno, giorno del solstizio d'estate, alle ore 19:30, il sole tramonta dietro al monte Lancebranlette, a nord-ovest del colle, proiettando due zone d'ombra che circoscrivono progressivamente la circonferenza di pietre fino a lasciare solo un cerchio illuminato."
+  },
+  {
+   "id": "Q6153793",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: nei giorni vicini i raggi del sole entrano nella camera interna.",
+    "en": "Winter solstice: around this time the sun's rays reach the inner chamber.",
+    "es": "Solsticio de invierno: por esas fechas los rayos del sol entran en la cámara interior.",
+    "fr": "Solstice d'hiver : à cette période, les rayons du soleil pénètrent dans la chambre intérieure.",
+    "ca": "Solstici d'hivern: per aquests dies els raigs del sol entren a la cambra interior."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Starosel_%28sito_archeologico%29"
+   },
+   "cita": "Ogni anno, in prossimità del solstizio invernale, i raggi solari penetrano nella camera interna."
+  },
+  {
+   "id": "Q1326977",
+   "mesi": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "perche": {
+    "it": "Solstizi ed equinozi: l'osservatorio segnava le posizioni del sole.",
+    "en": "Solstices and equinoxes: the observatory marked the positions of the sun.",
+    "es": "Solsticios y equinoccios: el observatorio marcaba las posiciones del sol.",
+    "fr": "Solstices et équinoxes : l'observatoire marquait les positions du soleil.",
+    "ca": "Solsticis i equinoccis: l'observatori marcava les posicions del sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kokino"
+   },
+   "cita": "The observatory used the method of stationary observation, marking positions of the Sun at the winter and summer solstice, as well as the equinox."
+  },
+  {
+   "id": "Q906669",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: le case guardano l'alba, che qui, per il profilo del Treskavac, avviene due volte.",
+    "en": "Winter solstice: the houses face the sunrise, which here happens twice because of the Treskavac ridge.",
+    "es": "Solsticio de invierno: las casas miran al amanecer, que aquí se produce dos veces por el perfil del Treskavac.",
+    "fr": "Solstice d'hiver : les maisons regardent le lever du soleil, qui se produit ici deux fois à cause du relief du Treskavac.",
+    "ca": "Solstici d'hivern: les cases miren cap a la sortida del sol, que aquí es produeix dues vegades pel perfil del Treskavac."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Lepenski_Vir"
+   },
+   "cita": "Il villaggio è ben pianificato; tutte le 137 case sono disposte secondo uno schema a forma di ferro di cavallo, rivolte verso il fiume, ed orientate lungo il corso del solstizio invernale, che in questo particolare luogo, per la presenza del rilievo roccioso del Treskavac, si sdoppia, dando vita al cosiddetto fenomeno astronomico della doppia alba."
+  },
+  {
+   "id": "Q125243501",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: il sole sorge ai piedi dei monti e risale il crinale fino al Gudurički vrh.",
+    "en": "Winter solstice: the sun rises at the foot of the mountains and climbs along the ridge to Gudurički vrh.",
+    "es": "Solsticio de invierno: el sol sale al pie de las montañas y sube por la cresta hasta el Gudurički vrh.",
+    "fr": "Solstice d'hiver : le soleil se lève au pied des montagnes et remonte la crête jusqu'au Gudurički vrh.",
+    "ca": "Solstici d'hivern: el sol surt al peu de les muntanyes i puja per la carena fins al Gudurički vrh."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Vatin_circles"
+   },
+   "cita": "On the winter solstice, December 21, was recorded from Vatin that the sun rises at the very foot of the mountains, on the extreme left, and that it symbolically climbs along the edge of the hill all the way to Gudurički vrh, the highest in Vojvodina."
+  },
+  {
+   "id": "Q5812504",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: il sole illumina il corridoio e la camera.",
+    "en": "Equinoxes: the sun lights up the passage and the chamber.",
+    "es": "Equinoccios: el sol ilumina el pasillo y la cámara.",
+    "fr": "Équinoxes : le soleil éclaire le couloir et la chambre.",
+    "ca": "Equinoccis: el sol il·lumina el passadís i la cambra."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Dolmen_di_Soto"
+   },
+   "cita": "Durante gli equinozi, il sole illumina l'interno del passaggio e della camera."
+  },
+  {
+   "id": "Q3780704",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: l'ingresso rivolto a sud-est lascia entrare la luce del sole.",
+    "en": "Winter solstice: the south-east-facing entrance lets sunlight in.",
+    "es": "Solsticio de invierno: la entrada orientada al sureste deja entrar la luz del sol.",
+    "fr": "Solstice d'hiver : l'entrée orientée au sud-est laisse entrer la lumière du soleil.",
+    "ca": "Solstici d'hivern: l'entrada orientada al sud-est deixa entrar la llum del sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cova_d%27en_Daina"
+   },
+   "cita": "The entrance to the tomb is oriented to the southeast, which allows sunlight to reach the interior on the winter solstice."
+  },
+  {
+   "id": "Q50689151",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: per pochi minuti il sole attraversava il corridoio e illuminava la camera e la stele.",
+    "en": "Winter solstice: for a few minutes the sun shone through the passage onto the chamber and the stele.",
+    "es": "Solsticio de invierno: durante unos minutos el sol entraba por el pasillo e iluminaba la cámara y la estela.",
+    "fr": "Solstice d'hiver : pendant quelques minutes, le soleil traversait le couloir et éclairait la chambre et la stèle.",
+    "ca": "Solstici d'hivern: durant uns minuts el sol entrava pel passadís i il·luminava la cambra i l'estela."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tholos_de_Montelirio"
+   },
+   "cita": "The research by the University of Seville determined that during the winter solstice the sun was beaming for a few minutes through the entrance corridor, illuminating the funeral chamber and hitting a stele that represented the mother goddess."
+  },
+  {
+   "id": "Q4745109",
+   "mesi": [
+    6,
+    12
+   ],
+   "perche": {
+    "it": "Solstizi: la luce del sole toccava il capitello al solstizio d'inverno e la base a quello d'estate.",
+    "en": "Solstices: sunlight touched the capital at the winter solstice and the base at the summer solstice.",
+    "es": "Solsticios: la luz del sol tocaba el capitel en el solsticio de invierno y la basa en el de verano.",
+    "fr": "Solstices : la lumière du soleil touchait le chapiteau au solstice d'hiver et la base au solstice d'été.",
+    "ca": "Solsticis: la llum del sol tocava el capitell al solstici d'hivern i la base al d'estiu."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://es.wikipedia.org/wiki/Yacimiento_arqueol%C3%B3gico_de_Torreparedones"
+   },
+   "cita": "La luz solar tocaba el capitel durante el solsticio de invierno y la basa durante solsticio de verano."
+  },
+  {
+   "id": "Q43148778",
+   "mesi": [
+    3,
+    6,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi all'alba e solstizio d'estate al tramonto: i raggi del sole si proiettano sul fianco della collina.",
+    "en": "Equinoxes at sunrise and the summer solstice at sunset: the sun's rays are cast onto the hillside.",
+    "es": "Equinoccios al amanecer y solsticio de verano al atardecer: los rayos del sol se proyectan sobre la ladera.",
+    "fr": "Équinoxes au lever et solstice d'été au coucher du soleil : les rayons se projettent sur le flanc de la colline.",
+    "ca": "Equinoccis a la sortida del sol i solstici d'estiu a la posta: els raigs del sol es projecten al vessant del turó."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://fr.wikipedia.org/wiki/Fronton_de_la_T%C3%ADa_Chula"
+   },
+   "cita": "De l'autre, les rayons du Soleil passent et se projettent sur le flanc de la colline au lever du soleil aux équinoxes de printemps et d'automne et au coucher du soleil au solstice d'été."
+  },
+  {
+   "id": "Q6039283",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: nella necropoli si osservano vari fenomeni astronomici.",
+    "en": "Equinoxes: several astronomical phenomena can be seen at the necropolis.",
+    "es": "Equinoccios: en la necrópolis se observan varios fenómenos astronómicos.",
+    "fr": "Équinoxes : plusieurs phénomènes astronomiques s'observent dans la nécropole.",
+    "ca": "Equinoccis: a la necròpolis s'hi observen diversos fenòmens astronòmics."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://es.wikipedia.org/wiki/Necr%C3%B3polis_de_Arteara"
+   },
+   "cita": "En el yacimiento se han constatado varios fenómenos arqueo-astronómicos que se producen durante los equinoccios."
+  },
+  {
+   "id": "Q125364407",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: l'apertura del corridoio è allineata con il sole che sorge.",
+    "en": "Winter solstice: the opening of the passage lines up with the rising sun.",
+    "es": "Solsticio de invierno: la abertura del pasillo se alinea con el sol naciente.",
+    "fr": "Solstice d'hiver : l'ouverture du couloir est alignée sur le soleil levant.",
+    "ca": "Solstici d'hivern: l'obertura del passadís s'alinea amb el sol naixent."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://es.wikipedia.org/wiki/Dolmen_de_Santa_In%C3%A9s"
+   },
+   "cita": "Se ha comprobado que la abertura del pasillo se dispone de tal forma que se alinea perfectamente con el sol naciente durante el solsticio de invierno."
+  },
+  {
+   "id": "Q50689371",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "21-22 dicembre: all'alba del solstizio d'inverno il sole entra nella camera.",
+    "en": "21–22 December: at dawn on the winter solstice the sun enters the chamber.",
+    "es": "21-22 de diciembre: al amanecer del solsticio de invierno el sol entra en la cámara.",
+    "fr": "21-22 décembre : à l'aube du solstice d'hiver, le soleil pénètre dans la chambre.",
+    "ca": "21-22 de desembre: a l'alba del solstici d'hivern el sol entra a la cambra."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://fr.wikipedia.org/wiki/Huerta_Montero"
+   },
+   "cita": "Comme de nombreux autres tombeaux de l’âge du cuivre, il est orienté de telle sorte que le soleil pénètre dans la chambre le 21 ou le 22 décembre, à l’aube du solstice d’hiver."
+  },
+  {
+   "id": "Q25400815",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: dalla cima del santuario si vedeva sorgere il sole dal fianco destro dell'isola di Benidorm.",
+    "en": "Equinoxes: from the top of the sanctuary the sun could be seen rising over the right-hand slope of Benidorm Island.",
+    "es": "Equinoccios: desde la cima del santuario se veía salir el sol por la ladera derecha de la isla de Benidorm.",
+    "fr": "Équinoxes : du sommet du sanctuaire, on voyait le soleil se lever sur le versant droit de l'île de Benidorm.",
+    "ca": "Equinoccis: des del cim del santuari es veia sortir el sol pel vessant dret de l'illa de Benidorm."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://es.wikipedia.org/wiki/Santuario_de_la_Malladeta"
+   },
+   "cita": "Como en otros santuarios íberos, cada equinoccio (hacia el 21-22 de marzo y de septiembre) se podía observar desde la cima del santuario (donde hoy está la torre) la salida del sol por un lugar especial: en este caso, la ladera derecha de la isla de Benidorm."
+  },
+  {
+   "id": "Q4216478",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: al tramonto un fascio di luce rettangolare entra in linea con il muro.",
+    "en": "Summer solstice: at sunset a rectangular shaft of light enters in line with the wall.",
+    "es": "Solsticio de verano: al atardecer entra un haz de luz rectangular alineado con el muro.",
+    "fr": "Solstice d'été : au coucher du soleil, un rai de lumière rectangulaire entre dans l'axe du mur.",
+    "ca": "Solstici d'estiu: a la posta de sol hi entra un feix de llum rectangular alineat amb el mur."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Casa_Malpa%C3%ADs"
+   },
+   "cita": "\"An opening on the structure's northern side appears to be oriented to true north\" (Zoll 2012) Another, on the southwest side of the structure, is offset to allow a distinctive rectangular shaft of light to enter in a direct line with the wall during sunset at summer solstice (Zoll 2012, p."
+  },
+  {
+   "id": "Q10396696",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: i pali a est e a ovest del cerchio di legno segnano l'alba e il tramonto.",
+    "en": "Equinoxes: the eastern and western posts of the wooden circle mark sunrise and sunset.",
+    "es": "Equinoccios: los postes del este y del oeste del círculo de madera marcan la salida y la puesta del sol.",
+    "fr": "Équinoxes : les poteaux est et ouest du cercle de bois marquent le lever et le coucher du soleil.",
+    "ca": "Equinoccis: els pals de l'est i de l'oest del cercle de fusta marquen la sortida i la posta del sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Mound_72"
+   },
+   "cita": "Archaeological research has shown that four of the posts were at the cardinal locations of north, south, east and west, the eastern and western posts marking the position of the equinox sunrise and sunsets."
+  },
+  {
+   "id": "Q2570737",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: il tempio fu costruito perché i primi raggi del sole illuminassero il volto di Sūrya.",
+    "en": "Equinoxes: the temple was built so that the first rays of the sun would light up the face of Surya.",
+    "es": "Equinoccios: el templo se construyó para que los primeros rayos del sol iluminaran el rostro de Surya.",
+    "fr": "Équinoxes : le temple a été construit pour que les premiers rayons du soleil éclairent le visage de Surya.",
+    "ca": "Equinoccis: el temple es va construir perquè els primers raigs del sol il·luminessin el rostre de Surya."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Tempio_del_Sole_%28Modhera%29"
+   },
+   "cita": "Questo edificio è stato costruito in modo che i primi raggi del sole, agli equinozi, illuminino il volto, adornato di gioielli, di Sūrya."
+  },
+  {
+   "id": "Q686510",
+   "mesi": [
+    6,
+    12
+   ],
+   "perche": {
+    "it": "Solstizi: le pietre di prua e di poppa segnano il tramonto del solstizio d'estate e l'alba di quello d'inverno.",
+    "en": "Solstices: the bow and stern stones mark the sunset at the summer solstice and the sunrise at the winter solstice.",
+    "es": "Solsticios: las piedras de proa y de popa señalan la puesta de sol del solsticio de verano y el amanecer del de invierno.",
+    "fr": "Solstices : les pierres de proue et de poupe indiquent le coucher du soleil au solstice d'été et son lever au solstice d'hiver.",
+    "ca": "Solsticis: les pedres de proa i de popa assenyalen la posta de sol del solstici d'estiu i la sortida del sol del d'hivern."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Ales_Stenar"
+   },
+   "cita": "È accertato, infatti, che le pietre di prua e di poppa indicano, rispettivamente, i punti in cui il sole tramonta nel solstizio d'estate e sorge nel solstizio d'inverno."
+  },
+  {
+   "id": "Q5051882",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio di giugno: l'ombra dei monti cade lungo la linea che unisce Catequilla ai cerchi di Jarata e Pacpo.",
+    "en": "June solstice: the mountains' shadow falls along the line joining Catequilla to the Jarata and Pacpo circles.",
+    "es": "Solsticio de junio: la sombra de las montañas cae a lo largo de la línea que une Catequilla con los círculos de Jarata y Pacpo.",
+    "fr": "Solstice de juin : l'ombre des montagnes tombe le long de la ligne qui relie Catequilla aux cercles de Jarata et de Pacpo.",
+    "ca": "Solstici de juny: l'ombra de les muntanyes cau al llarg de la línia que uneix Catequilla amb els cercles de Jarata i Pacpo."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Catequilla"
+   },
+   "cita": "Along with the stone-filled circles of Jarata and Pacpo to the south, it forms a straight line along which the shade from the mountains falls during the June solstice."
+  },
+  {
+   "id": "Q11437550",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: le pietre formano una meridiana che punta verso il tramonto.",
+    "en": "Summer solstice: the stones form a sundial pointing to the sunset.",
+    "es": "Solsticio de verano: las piedras forman un reloj de sol que apunta hacia la puesta de sol.",
+    "fr": "Solstice d'été : les pierres forment un cadran solaire pointé vers le coucher du soleil.",
+    "ca": "Solstici d'estiu: les pedres formen un rellotge de sol que apunta cap a la posta."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/%C5%8Cyu_Stone_Circles"
+   },
+   "cita": "Each circle contains smaller clusters of stone, including standing stones surrounded by elongated stones in a radiating orientation, forming a sundial pointing toward the sunset on the summer solstice, and allows for calculation of the winter solstice, the vernal equinox and the sun's movements."
+  },
+  {
+   "id": "Q2400405",
+   "mesi": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "perche": {
+    "it": "Solstizi ed equinozi: il sole sorgeva dietro il monte Compuerta, che li segnava.",
+    "en": "Solstices and equinoxes: the sun rose behind Compuerta mountain, which marked them.",
+    "es": "Solsticios y equinoccios: el sol salía detrás del cerro Compuerta, que los marcaba.",
+    "fr": "Solstices et équinoxes : le soleil se levait derrière la montagne Compuerta, qui les marquait.",
+    "ca": "Solsticis i equinoccis: el sol sortia darrere la muntanya Compuerta, que els marcava."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tehuacalco"
+   },
+   "cita": "Four marked the cardinal directions and one, Compuerta, was used to mark solar events such as equinoxes and solstices as the Sun rose behind it."
+  },
+  {
+   "id": "Q3034708",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: la scalinata ovest guarda il sole al tramonto.",
+    "en": "Summer solstice: the western staircase faces the setting sun.",
+    "es": "Solsticio de verano: la escalinata oeste mira al sol poniente.",
+    "fr": "Solstice d'été : l'escalier ouest fait face au soleil couchant.",
+    "ca": "Solstici d'estiu: l'escalinata oest mira cap al sol que es pon."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Piramide_dell%27indovino"
+   },
+   "cita": "È posizionata sul lato orientale del sito, con il suo lato occidentale che si affaccia sul quadrangolo delle monacheed è situata in modo che la sua scala occidentale si affacci sul sole al tramonto al solstizio d'estate."
+  },
+  {
+   "id": "Q4002996",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: il sole sorge dietro il vulcano Tajumulco, proprio sopra la piazza.",
+    "en": "Summer solstice: the sun rises behind the Tajumulco volcano, directly in line above the plaza.",
+    "es": "Solsticio de verano: el sol sale detrás del volcán Tajumulco, justo en línea sobre la plaza.",
+    "fr": "Solstice d'été : le soleil se lève derrière le volcan Tajumulco, juste dans l'axe de la place.",
+    "ca": "Solstici d'estiu: el sol surt darrere el volcà Tajumulco, just en línia per sobre de la plaça."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Ujuxte"
+   },
+   "cita": "Durante il solstizio di estate, il sole sorge dietro al vulcano Tajumulco in linea direttamente sopra la piazza."
+  },
+  {
+   "id": "Q1083004",
+   "mesi": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "perche": {
+    "it": "Solstizi ed equinozi: i monumenti davanti alla Struttura 1 ne segnano i punti.",
+    "en": "Solstices and equinoxes: the monuments in front of Structure 1 mark their points.",
+    "es": "Solsticios y equinoccios: los monumentos delante de la Estructura 1 marcan sus puntos.",
+    "fr": "Solstices et équinoxes : les monuments devant la Structure 1 en marquent les points.",
+    "ca": "Solsticis i equinoccis: els monuments davant l'Estructura 1 en marquen els punts."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Nim_Li_Punit"
+   },
+   "cita": "Per esempio vi sono diversi monumenti di fronte alla Struttura Uno che segnano il punto del solstizio e dell'equinozio."
+  },
+  {
+   "id": "Q1094421",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: templi e piazze sono disposti per indicare eventi astronomici come l'equinozio.",
+    "en": "Equinoxes: temples and plazas are laid out to mark astronomical events such as the equinox.",
+    "es": "Equinoccios: templos y plazas están dispuestos para señalar fenómenos astronómicos como el equinoccio.",
+    "fr": "Équinoxes : temples et places sont disposés pour signaler des événements astronomiques comme l'équinoxe.",
+    "ca": "Equinoccis: temples i places estan disposats per assenyalar fenòmens astronòmics com l'equinocci."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Cival"
+   },
+   "cita": "Vi sono templi e piazze posizionati in maniera da indicare eventi astronomici come l'equinozio."
+  },
+  {
+   "id": "Q828336",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "24 giugno: qui si celebra ogni anno l'Inti Raymi, la festa del Sole.",
+    "en": "24 June: Inti Raymi, the Festival of the Sun, is celebrated here every year.",
+    "es": "24 de junio: aquí se celebra cada año el Inti Raymi, la fiesta del Sol.",
+    "fr": "24 juin : l'Inti Raymi, la fête du Soleil, y est célébré chaque année.",
+    "ca": "24 de juny: aquí es celebra cada any l'Inti Raymi, la festa del Sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Sacsayhuam%C3%A1n"
+   },
+   "cita": "A ogni solstizio d'estate, il 24 giugno, vi si festeggia l'Inti Raimi, la festa di Inti, il dio del Sole."
+  },
+  {
+   "id": "Q131639114",
+   "mesi": [
+    6,
+    12
+   ],
+   "perche": {
+    "it": "Solstizi: la fila di pietre segue l'alba del solstizio d'estate e il tramonto di quello d'inverno.",
+    "en": "Solstices: the row of stones follows the sunrise at the summer solstice and the sunset at the winter solstice.",
+    "es": "Solsticios: la hilera de piedras sigue el amanecer del solsticio de verano y la puesta de sol del de invierno.",
+    "fr": "Solstices : la file de pierres suit le lever du soleil au solstice d'été et son coucher au solstice d'hiver.",
+    "ca": "Solsticis: la filera de pedres segueix la sortida del sol del solstici d'estiu i la posta del d'hivern."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://fr.wikipedia.org/wiki/Alignement_du_Douet"
+   },
+   "cita": "La file de pierres est orientée nord-est/sud-ouest (53°-233°) correspondant à l'axe du lever du soleil au solstice d'été et à celui du coucher du soleil au solstice d'hiver."
+  },
+  {
+   "id": "Q3034005",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: l'apertura a «bocca di forno» della lastra di chiusura è orientata sul solstizio.",
+    "en": "Winter solstice: the “oven-door” opening in the closing slab is aligned with the solstice.",
+    "es": "Solsticio de invierno: la abertura en «boca de horno» de la losa de cierre está orientada hacia el solsticio.",
+    "fr": "Solstice d'hiver : l'ouverture en « porte de four » de la dalle de fermeture est orientée selon le solstice.",
+    "ca": "Solstici d'hivern: l'obertura en «boca de forn» de la llosa de tancament està orientada cap al solstici."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://fr.wikipedia.org/wiki/Dolmen_de_Coste-Rouge"
+   },
+   "cita": "La dalle de fermeture présente la particularité d'avoir une ouverture en « porte de four » (1.75 m de long sur 1.60 m de large et 0.50 m de hauteur), orientée selon le solstice d'hiver."
+  },
+  {
+   "id": "Q26001171",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: l'asse del cromlech, segnato da un menhir centrale, coincide quasi con quello del solstizio.",
+    "en": "Winter solstice: the cromlech's axis, marked by a central menhir, almost matches the solstice line.",
+    "es": "Solsticio de invierno: el eje del crómlech, marcado por un menhir central, coincide casi con el del solsticio.",
+    "fr": "Solstice d'hiver : l'axe du cromlech, marqué par un menhir central, correspond presque à celui du solstice.",
+    "ca": "Solstici d'hivern: l'eix del cròmlec, marcat per un menhir central, coincideix gairebé amb el del solstici."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://fr.wikipedia.org/wiki/Cromlech_d%27Er_Lannic"
+   },
+   "cita": "L'axe médian de la structure, correspondant pratiquement à l'axe du solstice d'hiver, est marqué d'un menhir central de 4.40 m de hauteur hors-sol au nord-ouest."
+  },
+  {
+   "id": "Q1258182",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: le due tombe si aprono verso il punto in cui sorge il sole.",
+    "en": "Winter solstice: the two tombs open towards the point where the sun rises.",
+    "es": "Solsticio de invierno: las dos tumbas se abren hacia el punto por donde sale el sol.",
+    "fr": "Solstice d'hiver : les deux tombes s'ouvrent vers le point où se lève le soleil.",
+    "ca": "Solstici d'hivern: les dues tombes s'obren cap al punt per on surt el sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://fr.wikipedia.org/wiki/Tumulus_des_Mousseaux"
+   },
+   "cita": "La structure du cairn est composée de trois enceintes trapézoïdales qui enserrent les deux tombes transeptées qui s'ouvrent vers le sud-est, en direction de la position du lever du soleil au moment du solstice d'hiver."
+  },
+  {
+   "id": "Q4938208",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: l'asse delle pietre punta verso il tramonto.",
+    "en": "Equinoxes: the axis of the stones points to the sunset.",
+    "es": "Equinoccios: el eje de las piedras apunta hacia la puesta de sol.",
+    "fr": "Équinoxes : l'axe des pierres pointe vers le coucher du soleil.",
+    "ca": "Equinoccis: l'eix de les pedres apunta cap a la posta de sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bohonagh"
+   },
+   "cita": "The axis from these stones to the large axial-stone on the west side, points to sunset at the equinoxes."
+  },
+  {
+   "id": "Q28232459",
+   "mesi": [
+    12
+   ],
+   "perche": {
+    "it": "Solstizio d'inverno: l'ingresso guarda a sud-ovest, verso il tramonto.",
+    "en": "Winter solstice: the entrance faces south-west, towards the sunset.",
+    "es": "Solsticio de invierno: la entrada mira al suroeste, hacia la puesta de sol.",
+    "fr": "Solstice d'hiver : l'entrée regarde vers le sud-ouest, vers le coucher du soleil.",
+    "ca": "Solstici d'hivern: l'entrada mira al sud-oest, cap a la posta de sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cabragh_Wedge_Tomb"
+   },
+   "cita": "The entrance faces southwest, towards the setting sun at the winter solstice."
+  },
+  {
+   "id": "Q28232521",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: l'estremità est-nordest della galleria punta verso l'alba.",
+    "en": "Summer solstice: the east-north-east end of the gallery points to the sunrise.",
+    "es": "Solsticio de verano: el extremo este-nordeste de la galería apunta hacia el amanecer.",
+    "fr": "Solstice d'été : l'extrémité est-nord-est de la galerie pointe vers le lever du soleil.",
+    "ca": "Solstici d'estiu: l'extrem est-nord-est de la galeria apunta cap a la sortida del sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Rathfranpark_Wedge_Tomb"
+   },
+   "cita": "The gallery axis is ENE-WSW, so the ENE end points towards the rising sun at the summer solstice."
+  },
+  {
+   "id": "Q1235940",
+   "mesi": [
+    6
+   ],
+   "perche": {
+    "it": "Solstizio d'estate: l'ingresso guarda a nord-est, verso l'alba.",
+    "en": "Summer solstice: the entrance faces north-east, towards the sunrise.",
+    "es": "Solsticio de verano: la entrada mira al nordeste, hacia el amanecer.",
+    "fr": "Solstice d'été : l'entrée regarde vers le nord-est, vers le lever du soleil.",
+    "ca": "Solstici d'estiu: l'entrada mira al nord-est, cap a la sortida del sol."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kilmogue_Portal_Tomb"
+   },
+   "cita": "The entrance faces northeast, i.e."
+  },
+  {
+   "id": "Q54691986",
+   "mesi": [
+    3
+   ],
+   "perche": {
+    "it": "Equinozio di primavera: qui si tengono feste per l'equinozio.",
+    "en": "Spring equinox: festivals are held here for the equinox.",
+    "es": "Equinoccio de primavera: aquí se celebran festivales por el equinoccio.",
+    "fr": "Équinoxe de printemps : des fêtes y sont organisées pour l'équinoxe.",
+    "ca": "Equinocci de primavera: s'hi celebren festes per l'equinocci."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://es.wikipedia.org/wiki/Cerro_de_la_Luna"
+   },
+   "cita": "Actualmente aún se conservan pequeños basamentos piramidales y se celebran festivales por el equinoccio de primavera y el ancestral Festival Cultural Atltepeihuitl."
+  },
+  {
+   "id": "Q65129462",
+   "mesi": [
+    3,
+    9
+   ],
+   "perche": {
+    "it": "Equinozi: dall'ingresso principale si vedeva sorgere il sole dietro le Petre de la Mola.",
+    "en": "Equinoxes: from the main entrance the sun could be seen rising behind the Petre de la Mola.",
+    "es": "Equinoccios: desde la entrada principal se veía salir el sol detrás de las Petre de la Mola.",
+    "fr": "Équinoxes : depuis l'entrée principale, on voyait le soleil se lever derrière les Petre de la Mola.",
+    "ca": "Equinoccis: des de l'entrada principal es veia sortir el sol darrere les Petre de la Mola."
+   },
+   "fonte": {
+    "nome": "Wikipedia",
+    "url": "https://it.wikipedia.org/wiki/Croccia-Cognato"
+   },
+   "cita": "Il complesso di Petre de la Mola è visibile dall'entrata principale di Croccia-Cognato, a duecento metri di distanza, guardando verso est: ciò permetteva agli abitanti dell'insediamento di ammirare il sorgere del sole durante gli equinozi (giorni molto importanti nei calendari delle civiltà antiche) alle spalle del complesso di Petre de la Mola."
+  }
+ ]
+}

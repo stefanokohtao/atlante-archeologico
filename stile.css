@@ -371,7 +371,7 @@ table.confronto thead th { font-size: 0.9375rem; }
 
 /* ---------- Ordine e scorrevolezza (ripasso dell'esperienza d'uso) ---------- */
 /* Il pannello scorre tutto insieme: l'elenco non resta più schiacciato in fondo e la ricerca resta in vista. */
-#pannello { overflow-y: auto; padding-bottom: 0; scrollbar-width: thin; }
+#pannello { overflow-y: auto; padding-bottom: 0; scrollbar-width: thin; scroll-padding-top: 5.5rem; }   /* tornando indietro col tasto Tab il bottone col fuoco non resta sotto la ricerca fissa in cima */
 #pannello > * { flex: none; }
 .cerca { position: sticky; top: 0; z-index: 3; background: var(--carta); padding: 8px 0; margin: -8px 0; }
 .elenco-box { flex: none; }
@@ -1037,6 +1037,9 @@ html { font-size: calc(100% * var(--aa, 1)); }
   .maplibregl-ctrl-group button { width: 44px; height: 44px; }
   .maplibregl-ctrl-attrib-button { width: 44px !important; height: 44px !important; min-height: 44px; background-size: 24px; background-position: center; background-repeat: no-repeat; }
   .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; }
+  /* i collegamenti brevi in fila («Waze» in «Apri questo posto in», fonti, crediti): almeno 44 di larghezza, come nel modello (26/12/2026) */
+  .collegamenti a, .portami-altre a, .fonti a, .crediti a { display: inline-block; padding: 13px 4px; min-width: 44px; text-align: center; }
+  .percorsi-nota a { display: inline-block; padding: 12px 4px; min-width: 44px; }   /* «Fonte: Wikipedia» nelle tappe dei percorsi */
 }
 /* col testo grande («Aa» su grande o molto grande: classe messa da app.js) il suggerimento sopra la mappa non sta più accanto ai comandi:
    va in basso, sopra le foto, come sul telefono */
@@ -1046,3 +1049,25 @@ html { font-size: calc(100% * var(--aa, 1)); }
 /* comandi della mappa col testo grande: un gruppo che non ci sta va su due righe invece di uscire dallo schermo; mai sotto i tasti dello zoom */
 #comandi { max-width: calc(100% - 80px); }
 #comandi .gruppo { flex-wrap: wrap; border-radius: 1.5rem; }
+/* ---------- «Qui e adesso» (adesso.js) e «Percorsi guidati» (percorsi.js): finestra a destra coi colori della carta dell'Atlante,
+   sul telefono in basso come la scheda. Le voci e le tappe hanno il testo nel carattere di tutti i giorni, i comandi in Marcellus ---------- */
+.adesso, .percorsi { position: fixed; z-index: 1000; top: 12px; right: 12px; bottom: 12px; width: min(25rem, calc(100vw - 24px)); box-sizing: border-box;
+  overflow: auto; padding: 18px; background: var(--carta); color: var(--inchiostro); border: 1px solid var(--riga); border-radius: 12px; box-shadow: var(--ombra); }
+.adesso[hidden], .percorsi[hidden] { display: none; }
+.adesso h2, .percorsi h2 { font-family: var(--font-titoli); font-size: 1.25rem; color: var(--inchiostro); margin: 0 0 6px; }
+.adesso button, .percorsi button, .adesso select { font: inherit; font-family: var(--font-menu); font-weight: 400; font-synthesis: none; background: #fffaf0; color: var(--inchiostro);
+  border: 1px solid var(--riga); border-radius: 8px; padding: 8px 12px; min-height: 44px; cursor: pointer; }
+.adesso .chiudi, .percorsi .chiudi { float: right; min-width: 44px; font-size: 1.25rem; line-height: 1; }
+.adesso button[aria-pressed=true], .percorsi .avanti { background: linear-gradient(180deg, #ad5524, #8a3f17); color: #fff; border-color: var(--accento); }
+.adesso-nota, .percorsi-nota { color: var(--tenue); font-size: .875rem; margin: 6px 0; }
+.percorsi a { color: var(--accento); }
+.adesso-comandi, .percorsi-comandi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.adesso-voci, .percorsi-elenco { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.adesso-voci button, .percorsi-elenco button { width: 100%; text-align: left; }
+.adesso-voci strong, .percorsi-elenco strong { font-weight: 400; color: var(--accento); font-size: 1.0625rem; }
+.adesso-voci small, .percorsi-elenco small { display: block; margin-top: 2px; color: var(--tenue); font: .875rem/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+.adesso .distanza { color: var(--tenue); font-size: .8125rem; }
+.percorsi.in-viaggio { top: auto; }
+@media (max-width: 900px), (max-height: 500px) {
+  .adesso, .percorsi { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 80vh; border-radius: 16px 16px 0 0; }
+}

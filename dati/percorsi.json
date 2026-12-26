@@ -1,0 +1,477 @@
+{
+ "nota": "Percorsi guidati (pezzo comune percorsi.js, punto 50 del Metodo). Testi scritti con l'IA per l'Atlante, il 26/12/2026, solo con fatti presi dalla voce di Wikipedia indicata in ogni tappa (letta il giorno stesso: inizio della voce o scheda del luogo); nessun luogo fragile. Li controllano strumenti/percorsi.py e prove/prova_percorsi_dati.py.",
+ "percorsi": [
+  {
+   "id": "catalogna-romana",
+   "nome": {
+    "it": "La Catalogna romana",
+    "en": "Roman Catalonia",
+    "es": "La Cataluña romana",
+    "fr": "La Catalogne romaine",
+    "ca": "La Catalunya romana"
+   },
+   "intro": {
+    "it": "Lungo la costa, dalla città greca di Empúries fino a Tarraco, capitale della provincia romana.",
+    "en": "Along the coast, from the Greek city of Empúries to Tarraco, capital of the Roman province.",
+    "es": "A lo largo de la costa, de la ciudad griega de Empúries a Tarraco, capital de la provincia romana.",
+    "fr": "Le long de la côte, de la cité grecque d'Empúries à Tarraco, capitale de la province romaine.",
+    "ca": "Seguint la costa, de la ciutat grega d'Empúries a Tarraco, capital de la província romana."
+   },
+   "ia": true,
+   "tappe": [
+    {
+     "id": "Q1229367",
+     "testo": {
+      "it": "Fondata dai Greci di Massalia (Marsiglia) nella prima metà del VI secolo a.C., Empúries ebbe poi accanto i Romani, prima alleati e poi padroni. Il nome significa «mercato».",
+      "en": "Founded by Greeks from Massalia (Marseille) in the first half of the 6th century BC, Empúries later had the Romans beside it, first as allies and then as masters. Its name means “market”.",
+      "es": "Fundada por griegos de Massalia (Marsella) en la primera mitad del siglo VI a. C., Empúries tuvo después al lado a los romanos, primero aliados y luego dueños. Su nombre significa «mercado».",
+      "fr": "Fondée par des Grecs de Massalia (Marseille) dans la première moitié du VIe siècle av. J.-C., Empúries vit ensuite arriver les Romains, d'abord alliés puis maîtres. Son nom signifie « marché ».",
+      "ca": "Fundada per grecs de Massàlia (Marsella) a la primera meitat del segle VI aC, Empúries va tenir després al costat els romans, primer aliats i després amos. El seu nom vol dir «mercat»."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Empúries"
+     }
+    },
+    {
+     "id": "Q8239659",
+     "testo": {
+      "it": "I Romani la fondarono verso il 100 a.C. su un'altura vicino al mare, dove oggi sorge Badalona. Le mura racchiudevano circa 11 ettari.",
+      "en": "The Romans founded it around 100 BC on high ground near the sea, where Badalona stands today. Its walls enclosed about 11 hectares.",
+      "es": "Los romanos la fundaron hacia el 100 a. C. en una altura junto al mar, donde hoy se alza Badalona. Sus murallas encerraban unas 11 hectáreas.",
+      "fr": "Les Romains la fondèrent vers 100 av. J.-C. sur une hauteur près de la mer, là où se trouve aujourd'hui Badalona. Ses remparts enfermaient environ 11 hectares.",
+      "ca": "Els romans la van fundar cap al 100 aC en una elevació a tocar del mar, on avui hi ha Badalona. Les muralles tancaven unes 11 hectàrees."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Baetulo"
+     }
+    },
+    {
+     "id": "Q17587742",
+     "testo": {
+      "it": "La colonia romana da cui è nata Barcellona. Il suo nome completo si legge su una pietra conservata nel Museo di storia della città.",
+      "en": "The Roman colony from which Barcelona grew. Its full name can be read on a stone kept in the city's history museum.",
+      "es": "La colonia romana de la que nació Barcelona. Su nombre completo se lee en una piedra que se conserva en el Museo de Historia de la ciudad.",
+      "fr": "La colonie romaine d'où est née Barcelone. Son nom complet se lit sur une pierre conservée au Musée d'histoire de la ville.",
+      "ca": "La colònia romana d'on va néixer Barcelona. El seu nom complet es llegeix en una pedra que es conserva al Museu d'Història de la ciutat."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://fr.wikipedia.org/wiki/Barcino"
+     }
+    },
+    {
+     "id": "Q631051",
+     "testo": {
+      "it": "Arco onorario alto oltre 12 metri, eretto verso il 13 a.C. sulla via Augusta. Lo pagò per testamento un privato cittadino, in onore di Augusto.",
+      "en": "An honorary arch over 12 metres high, built around 13 BC on the Via Augusta. A private citizen paid for it in his will, in honour of Augustus.",
+      "es": "Arco honorífico de más de 12 metros de altura, levantado hacia el 13 a. C. en la vía Augusta. Lo pagó en su testamento un ciudadano particular, en honor de Augusto.",
+      "fr": "Arc honorifique de plus de 12 mètres de haut, élevé vers 13 av. J.-C. sur la via Augusta. Un simple citoyen le paya par testament, en l'honneur d'Auguste.",
+      "ca": "Arc honorífic de més de 12 metres d'alçada, aixecat cap al 13 aC a la Via Augusta. El va pagar en el seu testament un ciutadà particular, en honor d'August."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Arco_di_Berà"
+     }
+    },
+    {
+     "id": "Q1505731",
+     "testo": {
+      "it": "Torre funeraria del I secolo d.C., sulla via Augusta a sei chilometri da Tarraco. Sul piano di mezzo due rilievi mostrano il dio Attis.",
+      "en": "A 1st-century AD funerary tower on the Via Augusta, six kilometres from Tarraco. On its middle level, two reliefs show the god Attis.",
+      "es": "Torre funeraria del siglo I d. C., en la vía Augusta, a seis kilómetros de Tarraco. En el cuerpo central, dos relieves muestran al dios Atis.",
+      "fr": "Tour funéraire du Ier siècle apr. J.-C., sur la via Augusta, à six kilomètres de Tarraco. À l'étage du milieu, deux reliefs montrent le dieu Attis.",
+      "ca": "Torre funerària del segle I dC, a la Via Augusta, a sis quilòmetres de Tarraco. Al cos central, dos relleus mostren el déu Atis."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Torre_dels_Escipions"
+     }
+    },
+    {
+     "id": "Q2746482",
+     "testo": {
+      "it": "Costruito tra la fine del I e l'inizio del II secolo sul fianco della collina davanti al mare, ospitava fino a 15.000 spettatori. Qui nel 259 furono bruciati vivi il vescovo Fruttuoso e i suoi diaconi.",
+      "en": "Built between the late 1st and early 2nd century on the hillside facing the sea, it held up to 15,000 spectators. Here, in 259, Bishop Fructuosus and his deacons were burned alive.",
+      "es": "Construido entre finales del siglo I y principios del II en la ladera frente al mar, acogía hasta 15.000 espectadores. Aquí, en el año 259, fueron quemados vivos el obispo Fructuoso y sus diáconos.",
+      "fr": "Construit entre la fin du Ier et le début du IIe siècle sur le flanc de la colline face à la mer, il accueillait jusqu'à 15 000 spectateurs. C'est ici qu'en 259 l'évêque Fructueux et ses diacres furent brûlés vifs.",
+      "ca": "Construït entre finals del segle I i principis del II al vessant del turó davant del mar, acollia fins a 15.000 espectadors. Aquí, l'any 259, el bisbe Fructuós i els seus diaques van ser cremats vius."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Anfiteatro_di_Tarragona"
+     }
+    },
+    {
+     "id": "Q623448",
+     "testo": {
+      "it": "Il ponte dell'acquedotto che portava a Tarraco l'acqua del fiume Francolí: due ordini di archi, alto 27 metri e lungo 249. È noto come Pont del Diable.",
+      "en": "The aqueduct bridge that carried water from the Francolí river to Tarraco: two tiers of arches, 27 metres high and 249 metres long. It is known as the Pont del Diable (Devil's Bridge).",
+      "es": "El puente del acueducto que llevaba a Tarraco el agua del río Francolí: dos pisos de arcos, 27 metros de alto y 249 de largo. Se le conoce como Pont del Diable.",
+      "fr": "Le pont de l'aqueduc qui amenait à Tarraco l'eau du Francolí : deux rangs d'arches, 27 mètres de haut et 249 de long. On l'appelle le Pont del Diable (pont du Diable).",
+      "ca": "El pont de l'aqüeducte que portava a Tarraco l'aigua del riu Francolí: dos pisos d'arcs, 27 metres d'alçada i 249 de llargada. És conegut com el Pont del Diable."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Acquedotto_di_Tarragona"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sette-meraviglie",
+   "nome": {
+    "it": "Le sette meraviglie del mondo antico",
+    "en": "The Seven Wonders of the Ancient World",
+    "es": "Las siete maravillas del mundo antiguo",
+    "fr": "Les Sept Merveilles du monde antique",
+    "ca": "Les set meravelles del món antic"
+   },
+   "intro": {
+    "it": "Dove sorgevano le sette opere più celebri dell'antichità: oggi ne resta in piedi una sola.",
+    "en": "Where the seven most famous works of antiquity stood: only one is still standing today.",
+    "es": "Donde se alzaban las siete obras más célebres de la Antigüedad: hoy solo sigue en pie una.",
+    "fr": "Là où se dressaient les sept œuvres les plus célèbres de l'Antiquité : une seule est encore debout.",
+    "ca": "On s'alçaven les set obres més cèlebres de l'antiguitat: avui només en queda dreta una."
+   },
+   "ia": true,
+   "tappe": [
+    {
+     "id": "babilonia",
+     "testo": {
+      "it": "Secondo la tradizione Nabucodonosor II fece costruire qui i giardini pensili, verso il 590 a.C. Alcuni storici dubitano del luogo e perfino della loro esistenza.",
+      "en": "According to tradition, Nebuchadnezzar II had the Hanging Gardens built here around 590 BC. Some historians doubt their location and even whether they existed.",
+      "es": "Según la tradición, Nabucodonosor II mandó construir aquí los jardines colgantes hacia el 590 a. C. Algunos historiadores dudan de su ubicación e incluso de que existieran.",
+      "fr": "Selon la tradition, Nabuchodonosor II fit construire ici les jardins suspendus vers 590 av. J.-C. Certains historiens doutent de leur emplacement et même de leur existence.",
+      "ca": "Segons la tradició, Nabucodonosor II hi va fer construir els jardins penjants cap al 590 aC. Alguns historiadors dubten del lloc i fins i tot que existissin."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Giardini_pensili_di_Babilonia"
+     }
+    },
+    {
+     "id": "giza",
+     "testo": {
+      "it": "La piramide di Cheope, tomba del faraone che regnò verso il 2560 a.C., è fatta di almeno 2.300.000 blocchi. È la più antica delle sette meraviglie e l'unica arrivata intera fino a noi.",
+      "en": "The Pyramid of Khufu, tomb of the pharaoh who reigned around 2560 BC, is made of at least 2,300,000 blocks. It is the oldest of the seven wonders and the only one to survive intact.",
+      "es": "La pirámide de Keops, tumba del faraón que reinó hacia el 2560 a. C., está hecha de al menos 2.300.000 bloques. Es la más antigua de las siete maravillas y la única que ha llegado entera hasta hoy.",
+      "fr": "La pyramide de Khéops, tombeau du pharaon qui régna vers 2560 av. J.-C., compte au moins 2 300 000 blocs. C'est la plus ancienne des sept merveilles et la seule parvenue intacte jusqu'à nous.",
+      "ca": "La piràmide de Kheops, tomba del faraó que va regnar cap al 2560 aC, està feta d'almenys 2.300.000 blocs. És la més antiga de les set meravelles i l'única que ha arribat sencera fins avui."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Piramide_di_Cheope"
+     }
+    },
+    {
+     "id": "Q87",
+     "testo": {
+      "it": "Il faro sorgeva dal III secolo a.C. sull'isola di Faro, nel porto della città. Restò in funzione fino al XIV secolo, quando lo distrussero due terremoti.",
+      "en": "The lighthouse stood from the 3rd century BC on the island of Pharos, in the city's harbour. It worked until the 14th century, when two earthquakes destroyed it.",
+      "es": "El faro se alzaba desde el siglo III a. C. en la isla de Faros, en el puerto de la ciudad. Funcionó hasta el siglo XIV, cuando lo destruyeron dos terremotos.",
+      "fr": "Le phare se dressait depuis le IIIe siècle av. J.-C. sur l'île de Pharos, dans le port de la ville. Il fonctionna jusqu'au XIVe siècle, quand deux séismes le détruisirent.",
+      "ca": "El far s'alçava des del segle III aC a l'illa de Faros, al port de la ciutat. Va funcionar fins al segle XIV, quan dos terratrèmols el van destruir."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Faro_di_Alessandria"
+     }
+    },
+    {
+     "id": "Q43048",
+     "testo": {
+      "it": "Nel porto di Rodi si ergeva nel III secolo a.C. il Colosso, un'enorme statua di bronzo del dio Elio.",
+      "en": "In the 3rd century BC the Colossus, a huge bronze statue of the god Helios, stood in the harbour of Rhodes.",
+      "es": "En el siglo III a. C. se alzaba en el puerto de Rodas el Coloso, una enorme estatua de bronce del dios Helios.",
+      "fr": "Au IIIe siècle av. J.-C., le Colosse, une immense statue de bronze du dieu Hélios, se dressait dans le port de Rhodes.",
+      "ca": "Al segle III aC s'alçava al port de Rodes el Colós, una enorme estàtua de bronze del déu Hèlios."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Colosso_di_Rodi"
+     }
+    },
+    {
+     "id": "Q45368",
+     "testo": {
+      "it": "Artemisia fece costruire qui la tomba monumentale del marito Mausolo, tra il 353 e il 350 a.C. Da lui viene la parola «mausoleo»; i terremoti l'hanno ridotta a poche rovine.",
+      "en": "Artemisia had the monumental tomb of her husband Mausolus built here between 353 and 350 BC. The word “mausoleum” comes from him; earthquakes have left only a few ruins.",
+      "es": "Artemisia mandó construir aquí la tumba monumental de su marido Mausolo, entre el 353 y el 350 a. C. De él viene la palabra «mausoleo»; los terremotos la dejaron reducida a unas pocas ruinas.",
+      "fr": "Artémise fit bâtir ici le tombeau monumental de son mari Mausole, entre 353 et 350 av. J.-C. C'est de lui que vient le mot « mausolée » ; les séismes n'en ont laissé que quelques ruines.",
+      "ca": "Artemísia hi va fer construir la tomba monumental del seu marit Mausol, entre el 353 i el 350 aC. D'ell ve la paraula «mausoleu»; els terratrèmols l'han reduïda a unes poques ruïnes."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Mausoleo_di_Alicarnasso"
+     }
+    },
+    {
+     "id": "efeso",
+     "testo": {
+      "it": "Il tempio di Artemide, per le sue dimensioni e le sue decorazioni, fu una delle sette meraviglie; ne restano pochissimi resti. Lo ritrovò John Turtle Wood alla fine del 1869.",
+      "en": "The Temple of Artemis, for its size and rich decoration, was counted among the seven wonders; only scant remains survive. John Turtle Wood found it at the end of 1869.",
+      "es": "El templo de Artemisa, por su tamaño y la riqueza de sus decoraciones, fue una de las siete maravillas; hoy quedan muy pocos restos. Lo encontró John Turtle Wood a finales de 1869.",
+      "fr": "Le temple d'Artémis, pour sa taille et la richesse de son décor, fut l'une des sept merveilles ; il n'en reste que de maigres vestiges. John Turtle Wood le retrouva à la fin de 1869.",
+      "ca": "El temple d'Àrtemis, per la seva mida i la riquesa de la decoració, va ser una de les set meravelles; avui en queden molt poques restes. El va trobar John Turtle Wood a finals del 1869."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Tempio_di_Artemide_(Efeso)"
+     }
+    },
+    {
+     "id": "olimpia",
+     "testo": {
+      "it": "Nel tempio di Zeus stava la statua del dio in oro e avorio, alta circa dodici metri, opera dello scultore ateniese Fidia (432 a.C.). Oggi è scomparsa.",
+      "en": "The temple of Zeus held the god's gold-and-ivory statue, about twelve metres tall, made by the Athenian sculptor Phidias (432 BC). It has since disappeared.",
+      "es": "En el templo de Zeus estaba la estatua del dios en oro y marfil, de unos doce metros de altura, obra del escultor ateniense Fidias (432 a. C.). Hoy ha desaparecido.",
+      "fr": "Le temple de Zeus abritait la statue du dieu en or et en ivoire, haute d'environ douze mètres, œuvre du sculpteur athénien Phidias (432 av. J.-C.). Elle a aujourd'hui disparu.",
+      "ca": "Al temple de Zeus hi havia l'estàtua del déu d'or i ivori, d'uns dotze metres d'alçada, obra de l'escultor atenès Fídies (432 aC). Avui ha desaparegut."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Statua_di_Zeus_a_Olimpia"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pietre-neolitico",
+   "nome": {
+    "it": "Pietre del Neolitico, dalla Bretagna alle Orcadi",
+    "en": "Neolithic stones, from Brittany to Orkney",
+    "es": "Piedras del Neolítico, de Bretaña a las Orcadas",
+    "fr": "Pierres du Néolithique, de la Bretagne aux Orcades",
+    "ca": "Pedres del Neolític, de la Bretanya a les Òrcades"
+   },
+   "intro": {
+    "it": "Cerchi, file di menhir e tombe a corridoio lungo le coste atlantiche, fra il 4500 e il 2500 a.C.",
+    "en": "Stone circles, rows of menhirs and passage tombs along the Atlantic coasts, between 4500 and 2500 BC.",
+    "es": "Círculos, hileras de menhires y tumbas de corredor en las costas atlánticas, entre el 4500 y el 2500 a. C.",
+    "fr": "Cercles, files de menhirs et tombes à couloir le long des côtes atlantiques, entre 4500 et 2500 av. J.-C.",
+    "ca": "Cercles, fileres de menhirs i tombes de corredor a les costes atlàntiques, entre el 4500 i el 2500 aC."
+   },
+   "ia": true,
+   "tappe": [
+    {
+     "id": "carnac",
+     "testo": {
+      "it": "Circa 3.000 menhir eretti intorno al 4500 a.C. e disposti per più di quattro chilometri: uno dei complessi megalitici più estesi al mondo.",
+      "en": "About 3,000 menhirs raised around 4500 BC and spread over more than four kilometres: one of the largest megalithic complexes in the world.",
+      "es": "Unos 3.000 menhires levantados hacia el 4500 a. C. y repartidos a lo largo de más de cuatro kilómetros: uno de los conjuntos megalíticos más extensos del mundo.",
+      "fr": "Environ 3 000 menhirs dressés vers 4500 av. J.-C. et répartis sur plus de quatre kilomètres : l'un des plus vastes ensembles mégalithiques du monde.",
+      "ca": "Uns 3.000 menhirs aixecats cap al 4500 aC i repartits al llarg de més de quatre quilòmetres: un dels conjunts megalítics més extensos del món."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Allineamenti_di_Carnac"
+     }
+    },
+    {
+     "id": "stonehenge",
+     "testo": {
+      "it": "Il più celebre cerchio di pietre: grandi megaliti eretti, sormontati da architravi. L'asse è orientato verso l'alba del solstizio d'estate.",
+      "en": "The most famous stone circle: huge standing stones topped by lintels. Its axis is aligned with the sunrise at the summer solstice.",
+      "es": "El círculo de piedras más célebre: grandes megalitos en pie, coronados por dinteles. Su eje está orientado hacia el amanecer del solsticio de verano.",
+      "fr": "Le plus célèbre cercle de pierres : d'immenses mégalithes dressés, surmontés de linteaux. Son axe est orienté vers le lever du soleil au solstice d'été.",
+      "ca": "El cercle de pedres més cèlebre: grans megàlits drets, coronats per llindes. El seu eix està orientat cap a la sortida del sol del solstici d'estiu."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Stonehenge"
+     }
+    },
+    {
+     "id": "newgrange",
+     "testo": {
+      "it": "Grande tomba a corridoio costruita verso il 3100 a.C., più antica di Stonehenge e delle piramidi. All'alba del solstizio d'inverno il sole entra nel corridoio e illumina la camera.",
+      "en": "A great passage tomb built around 3100 BC, older than Stonehenge and the pyramids. At dawn on the winter solstice the sun shines down the passage into the chamber.",
+      "es": "Gran tumba de corredor construida hacia el 3100 a. C., más antigua que Stonehenge y que las pirámides. Al amanecer del solsticio de invierno el sol entra por el pasillo e ilumina la cámara.",
+      "fr": "Grande tombe à couloir bâtie vers 3100 av. J.-C., plus ancienne que Stonehenge et les pyramides. À l'aube du solstice d'hiver, le soleil pénètre dans le couloir et éclaire la chambre.",
+      "ca": "Gran tomba de corredor construïda cap al 3100 aC, més antiga que Stonehenge i que les piràmides. A l'alba del solstici d'hivern el sol entra pel passadís i il·lumina la cambra."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Newgrange"
+     }
+    },
+    {
+     "id": "Q3242938",
+     "testo": {
+      "it": "Sull'isola di Lewis, verso il 2750 a.C.: un cerchio con un alto monolite al centro e file di pietre che formano una croce. Guarda il Loch Roag.",
+      "en": "On the Isle of Lewis, around 2750 BC: a circle with a tall central monolith and rows of stones forming a cross. It overlooks Loch Roag.",
+      "es": "En la isla de Lewis, hacia el 2750 a. C.: un círculo con un alto monolito en el centro e hileras de piedras que forman una cruz. Domina el Loch Roag.",
+      "fr": "Sur l'île de Lewis, vers 2750 av. J.-C. : un cercle avec un grand monolithe central et des files de pierres qui dessinent une croix. Il domine le Loch Roag.",
+      "ca": "A l'illa de Lewis, cap al 2750 aC: un cercle amb un monòlit alt al centre i fileres de pedres que formen una creu. Domina el Loch Roag."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Callanish_Stones"
+     }
+    },
+    {
+     "id": "Q643631",
+     "testo": {
+      "it": "Un cerchio di 104 metri di diametro, il terzo più grande del Regno Unito: delle 60 pietre originarie ne restano 36, dentro un fossato scavato nella roccia.",
+      "en": "A circle 104 metres across, the third largest in the United Kingdom: of its original 60 stones, 36 remain, inside a ditch cut into the rock.",
+      "es": "Un círculo de 104 metros de diámetro, el tercero más grande del Reino Unido: de las 60 piedras originales quedan 36, dentro de un foso excavado en la roca.",
+      "fr": "Un cercle de 104 mètres de diamètre, le troisième plus grand du Royaume-Uni : des 60 pierres d'origine, il en reste 36, à l'intérieur d'un fossé creusé dans la roche.",
+      "ca": "Un cercle de 104 metres de diàmetre, el tercer més gran del Regne Unit: de les 60 pedres originals en queden 36, dins d'un fossat excavat a la roca."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Cerchio_di_Brodgar"
+     }
+    },
+    {
+     "id": "Q507076",
+     "testo": {
+      "it": "Una delle più grandi tombe delle Orcadi, costruita in modo che la camera centrale si illumini al solstizio d'inverno.",
+      "en": "One of the largest tombs in Orkney, built so that its central chamber is lit up at the winter solstice.",
+      "es": "Una de las tumbas más grandes de las Orcadas, construida de modo que la cámara central se ilumine en el solsticio de invierno.",
+      "fr": "L'une des plus grandes tombes des Orcades, bâtie de sorte que la chambre centrale s'illumine au solstice d'hiver.",
+      "ca": "Una de les tombes més grans de les Òrcades, construïda de manera que la cambra central s'il·lumini al solstici d'hivern."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Maeshowe"
+     }
+    },
+    {
+     "id": "skara-brae",
+     "testo": {
+      "it": "Otto case di pietra abitate più o meno tra il 3100 e il 2500 a.C.: è il villaggio neolitico più completo d'Europa.",
+      "en": "Eight stone houses lived in roughly between 3100 and 2500 BC: the most complete Neolithic village in Europe.",
+      "es": "Ocho casas de piedra habitadas más o menos entre el 3100 y el 2500 a. C.: es el poblado neolítico más completo de Europa.",
+      "fr": "Huit maisons de pierre habitées à peu près entre 3100 et 2500 av. J.-C. : c'est le village néolithique le plus complet d'Europe.",
+      "ca": "Vuit cases de pedra habitades més o menys entre el 3100 i el 2500 aC: és el poblat neolític més complet d'Europa."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Skara_Brae"
+     }
+    }
+   ]
+  },
+  {
+   "id": "citta-maya",
+   "nome": {
+    "it": "Le città dei Maya",
+    "en": "Cities of the Maya",
+    "es": "Las ciudades mayas",
+    "fr": "Les cités mayas",
+    "ca": "Les ciutats maies"
+   },
+   "intro": {
+    "it": "Dallo Yucatán all'Honduras, sette grandi città del mondo maya.",
+    "en": "From the Yucatán to Honduras, seven great cities of the Maya world.",
+    "es": "Del Yucatán a Honduras, siete grandes ciudades del mundo maya.",
+    "fr": "Du Yucatán au Honduras, sept grandes cités du monde maya.",
+    "ca": "Del Yucatán a Hondures, set grans ciutats del món maia."
+   },
+   "ia": true,
+   "tappe": [
+    {
+     "id": "chichen-itza",
+     "testo": {
+      "it": "Uno dei centri più importanti della regione fra il VI e l'XI secolo. Fra i suoi edifici più celebri, la piramide di Kukulkán (El Castillo), l'osservatorio del Caracol e il Tempio dei guerrieri.",
+      "en": "One of the most important centres of the region between the 6th and the 11th century. Its best-known buildings include the Pyramid of Kukulkan (El Castillo), the Caracol observatory and the Temple of the Warriors.",
+      "es": "Uno de los centros más importantes de la región entre los siglos VI y XI. Entre sus edificios más célebres están la pirámide de Kukulkán (El Castillo), el observatorio del Caracol y el Templo de los Guerreros.",
+      "fr": "L'un des centres les plus importants de la région entre le VIe et le XIe siècle. Parmi ses édifices les plus célèbres : la pyramide de Kukulcán (El Castillo), l'observatoire du Caracol et le temple des Guerriers.",
+      "ca": "Un dels centres més importants de la regió entre els segles VI i XI. Entre els seus edificis més cèlebres hi ha la piràmide de Kukulkan (El Castillo), l'observatori del Caracol i el temple dels Guerrers."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Chichén_Itzá"
+     }
+    },
+    {
+     "id": "Q213232",
+     "testo": {
+      "it": "Fondata verso il VI secolo d.C., fu il principale centro cerimoniale del Puuc, unita da strade (sacbé) a Kabah, Sayil, Xlapak e Labná. Dopo il 900 cominciò il suo declino.",
+      "en": "Founded around the 6th century AD, it was the main ceremonial centre of the Puuc, linked by roads (sacbé) to Kabah, Sayil, Xlapak and Labná. Its decline began after 900.",
+      "es": "Fundada hacia el siglo VI d. C., fue el principal centro ceremonial del Puuc, unida por caminos (sacbé) a Kabah, Sayil, Xlapak y Labná. Su declive empezó después del 900.",
+      "fr": "Fondée vers le VIe siècle apr. J.-C., elle fut le principal centre cérémoniel du Puuc, reliée par des routes (sacbé) à Kabah, Sayil, Xlapak et Labná. Son déclin commença après 900.",
+      "ca": "Fundada cap al segle VI dC, va ser el principal centre cerimonial del Puuc, unida per camins (sacbé) amb Kabah, Sayil, Xlapak i Labná. La seva decadència va començar després del 900."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Uxmal"
+     }
+    },
+    {
+     "id": "Q272771",
+     "testo": {
+      "it": "Una delle città più grandi e potenti delle pianure maya, sede del cosiddetto Regno del Serpente: il suo glifo emblema è una testa di serpente.",
+      "en": "One of the largest and most powerful cities of the Maya lowlands, seat of the so-called Snake Kingdom: its emblem glyph is a snake's head.",
+      "es": "Una de las ciudades más grandes y poderosas de las tierras bajas mayas, sede del llamado Reino de la Serpiente: su glifo emblema es una cabeza de serpiente.",
+      "fr": "L'une des cités les plus grandes et les plus puissantes des basses terres mayas, siège du « royaume du Serpent » : son glyphe-emblème est une tête de serpent.",
+      "ca": "Una de les ciutats més grans i poderoses de les terres baixes maies, seu de l'anomenat Regne de la Serp: el seu glif emblema és un cap de serp."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Calakmul"
+     }
+    },
+    {
+     "id": "palenque",
+     "testo": {
+      "it": "Città di medie dimensioni, più piccola di Tikal e Copán, ma con alcune delle più belle architetture e sculture maya. Gran parte della città è ancora coperta dalla foresta.",
+      "en": "A medium-sized city, smaller than Tikal and Copán, but with some of the finest Maya architecture and sculpture. Much of the city is still covered by forest.",
+      "es": "Ciudad de tamaño medio, más pequeña que Tikal y Copán, pero con algunas de las mejores obras de arquitectura y escultura mayas. Gran parte de la ciudad sigue cubierta por la selva.",
+      "fr": "Cité de taille moyenne, plus petite que Tikal et Copán, mais riche de quelques-unes des plus belles architectures et sculptures mayas. Une grande partie de la ville est encore couverte par la forêt.",
+      "ca": "Ciutat de mida mitjana, més petita que Tikal i Copán, però amb algunes de les millors obres d'arquitectura i escultura maies. Bona part de la ciutat encara està coberta per la selva."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Palenque"
+     }
+    },
+    {
+     "id": "Q662263",
+     "testo": {
+      "it": "Sulle rive del fiume Usumacinta, ne fu a lungo la potenza dominante e controllò anche Bonampak. Vi sono state ritrovate numerose sculture.",
+      "en": "On the banks of the Usumacinta river, it was for a long time the dominant power there and also ruled Bonampak. Many sculptures have been found here.",
+      "es": "A orillas del río Usumacinta, fue durante mucho tiempo la potencia dominante y también controló Bonampak. Aquí se han encontrado numerosas esculturas.",
+      "fr": "Sur les rives de l'Usumacinta, elle en fut longtemps la puissance dominante et contrôla aussi Bonampak. On y a retrouvé de nombreuses sculptures.",
+      "ca": "A la vora del riu Usumacinta, en va ser durant molt de temps la potència dominant i també va controlar Bonampak. S'hi han trobat nombroses escultures."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Yaxchilán"
+     }
+    },
+    {
+     "id": "tikal",
+     "testo": {
+      "it": "La più estesa delle antiche città maya in rovina, nel Petén. Oggi fa parte del Parco nazionale di Tikal, patrimonio dell'umanità.",
+      "en": "The largest of the ruined ancient Maya cities, in the Petén. Today it is part of Tikal National Park, a World Heritage Site.",
+      "es": "La más extensa de las antiguas ciudades mayas en ruinas, en el Petén. Hoy forma parte del Parque Nacional Tikal, patrimonio de la humanidad.",
+      "fr": "La plus étendue des anciennes cités mayas en ruine, dans le Petén. Elle fait aujourd'hui partie du parc national de Tikal, inscrit au patrimoine mondial.",
+      "ca": "La més extensa de les antigues ciutats maies en ruïnes, al Petén. Avui forma part del Parc Nacional de Tikal, patrimoni de la humanitat."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Tikal"
+     }
+    },
+    {
+     "id": "copan",
+     "testo": {
+      "it": "Sulle sponde del fiume Copán, conserva alcune delle sculture più famose del periodo classico maya. Nel 738 il re Uaxaclajuun Ub'aah K'awiil fu catturato e decapitato dal re di Quiriguá.",
+      "en": "On the banks of the Copán river, it holds some of the most famous sculptures of the Classic Maya period. In 738 King Uaxaclajuun Ub'aah K'awiil was captured and beheaded by the king of Quiriguá.",
+      "es": "A orillas del río Copán, conserva algunas de las esculturas más famosas del periodo clásico maya. En el 738, el rey Uaxaclajuun Ub'aah K'awiil fue capturado y decapitado por el rey de Quiriguá.",
+      "fr": "Sur les rives du Copán, elle conserve quelques-unes des sculptures les plus célèbres de la période classique maya. En 738, le roi Uaxaclajuun Ub'aah K'awiil fut capturé et décapité par le roi de Quiriguá.",
+      "ca": "A la vora del riu Copán, conserva algunes de les escultures més famoses del període clàssic maia. L'any 738 el rei Uaxaclajuun Ub'aah K'awiil va ser capturat i decapitat pel rei de Quiriguá."
+     },
+     "fonte": {
+      "nome": "Wikipedia",
+      "url": "https://it.wikipedia.org/wiki/Copán"
+     }
+    }
+   ]
+  }
+ ]
+}

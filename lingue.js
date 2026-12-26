@@ -769,6 +769,22 @@ var Lingue = (function () {
     ["normale","normal","normal","normale","normal"],
     ["grande","large","grande","grande","gran"],
     ["molto grande","very large","muy grande","très grande","molt gran"],
+    /* «Qui e adesso» (adesso.js) e «Percorsi guidati» (percorsi.js), pezzi comuni: righe uguali al modello, 26/12/2026 */
+    ["Qui e adesso","Here and now","Aquí y ahora","Ici et maintenant","Aquí i ara"],
+    ["Che cosa vedere in questo periodo.","What to see at this time of year.","Qué ver en esta época del año.","Que voir en cette période de l'année.","Què es pot veure en aquesta època de l'any."],
+    ["Mese","Month","Mes","Mois","Mes"],
+    ["Dal più vicino a me","Nearest to me first","Primero lo más cercano","Du plus proche au plus lointain","Primer el més proper"],
+    ["Ne mostro {n} di {m}.","Showing {n} of {m}.","Se muestran {n} de {m}.","{n} affichés sur {m}.","Se'n mostren {n} de {m}."],
+    ["Niente di particolare in questo mese.","Nothing special this month.","Nada especial este mes.","Rien de particulier ce mois-ci.","Res d'especial aquest mes."],
+    ["Percorsi guidati","Guided routes","Recorridos guiados","Parcours guidés","Recorreguts guiats"],
+    ["Tappe: {n}","Stops: {n}","Etapas: {n}","Étapes : {n}","Etapes: {n}"],
+    ["Tappa {n} di {m}","Stop {n} of {m}","Etapa {n} de {m}","Étape {n} sur {m}","Etapa {n} de {m}"],
+    ["Tutti i percorsi","All routes","Todos los recorridos","Tous les parcours","Tots els recorreguts"],
+    ["Apri la scheda","Open the details","Abrir la ficha","Ouvrir la fiche","Obre la fitxa"],
+    ["Fonte","Source","Fuente","Source","Font"],
+    /* frase propria dell'Archeologico per «Qui e adesso» */
+    ['«Qui e adesso» e «Percorsi guidati»: fatti presi dalle voci, con il link in ogni voce', '“Here and now” and “Guided routes”: facts taken from the articles, with the link in each entry', '«Aquí y ahora» y «Recorridos guiados»: datos tomados de los artículos, con el enlace en cada entrada', '« Ici et maintenant » et « Parcours guidés » : faits tirés des articles, avec le lien dans chaque entrée', '«Aquí i ara» i «Recorreguts guiats»: fets presos dels articles, amb l\'enllaç a cada entrada'],
+    ['Luce di solstizi ed equinozi: dove il sole si allinea con i monumenti, secondo le fonti.', 'Solstice and equinox light: where the sun lines up with monuments, according to the sources.', 'Luz de solsticios y equinoccios: donde el sol se alinea con los monumentos, según las fuentes.', 'Lumière des solstices et des équinoxes : là où le soleil s\'aligne sur les monuments, selon les sources.', 'Llum de solsticis i equinoccis: on el sol s\'alinea amb els monuments, segons les fonts.'],
   ];
 
   /* ---------- Nomi di tipi, epoche, civiltà e luoghi scritti a mano ---------- */

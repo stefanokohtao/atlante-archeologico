@@ -11,7 +11,7 @@
    Sullo stesso indirizzo (stefanokohtao.github.io) vivono anche gli altri atlanti («atlante-immersioni-…», «fauna-…», «vino-…»):
    si cancellano solo le copie «archeologico-» di versioni vecchie. */
 importScripts('rete_o_copia.js');
-var NOME = 'archeologico-109', SALVATE = 'atlante-2', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
+var NOME = 'archeologico-110', SALVATE = 'atlante-2', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
 var BASE = ['./', 'index.html', 'stile.css', 'app.js', 'logica.js', 'lingue.js', 'musica.js', 'icona.svg',
   'ricerca.js', 'portami.js', 'vicino.js', 'suoni.js', 'giochi.js', 'novita.js', 'dati/novita_mese.json',   /* pezzi comuni del Metodo Atlanti (23/12/2026) */
   'collegamenti.js', 'affidabilita.js', 'viaggio.js', 'ponte.js', 'posto.js', 'dati/ponte.json', 'dati/nomi_antichi.json',   /* pezzi comuni nuovi (24/12/2026) */
@@ -19,7 +19,7 @@ var BASE = ['./', 'index.html', 'stile.css', 'app.js', 'logica.js', 'lingue.js',
   'nomi_mappa.js',   /* pezzo comune dei nomi sulla mappa nella lingua scelta, prima di app.js (25/12/2026) */
   'ricordi.js', 'avvertenze.js',   /* pezzi comuni: copia dei ricordi, avvertenze e luoghi protetti (26/12/2026) */
   'manifest.webmanifest', 'app.ca.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png', 'icona-maskable-512.png',
-  'lib/maplibre-gl.js', 'lib/scritture.js', 'lib/maplibre-gl.css', 'lib/caratteri/Cinzel.ttf', 'lib/caratteri/Marcellus.ttf', 'testo.js',
+  'lib/maplibre-gl.js', 'lib/scritture.js', 'lib/maplibre-gl.css', 'lib/caratteri/Cinzel.ttf', 'lib/caratteri/Marcellus.ttf', 'testo.js', 'adesso.js', 'percorsi.js', 'dati/adesso.json', 'dati/percorsi.json',
   'lib/decori/trama-cocci.svg', 'lib/decori/scavo.svg', 'lib/decori/finale.svg', 'lib/decori/rosa-venti.svg', 'lib/decori/mappa-tesoro.svg',
   'dati/indice.json', 'dati/nomi/en.json', 'dati/nomi/es.json', 'dati/nomi/fr.json', 'dati/nomi/ca.json', 'dati/nomi/inglese.json',
   'dati/bandiere.json', 'dati/extra/base.json', 'dati/extra/quali.json',
