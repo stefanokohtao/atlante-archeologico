@@ -23,6 +23,7 @@ var Lingue = (function () {
     ['Chiudi', 'Close', 'Cerrar', 'Fermer', 'Tanca'],
     ['Mappa', 'Map', 'Mapa', 'Carte', 'Mapa'],
     ['Allontana', 'Zoom out', 'Alejar', 'Zoom arrière', 'Allunya'],
+    ['Raddrizza la mappa', 'Straighten the map', 'Enderezar el mapa', 'Redresser la carte', 'Redreça el mapa'],
     ['Trascina per ruotare la mappa, tocca per rimettere il nord in alto', 'Drag to rotate the map, click to reset north', 'Arrastra para girar el mapa, pulsa para volver a poner el norte arriba', 'Faites glisser pour tourner la carte, cliquez pour remettre le nord en haut', 'Arrossega per girar el mapa, toca per tornar a posar el nord a dalt'],
     ['Mostra o nascondi i crediti della mappa', 'Show or hide the map credits', 'Mostrar u ocultar los créditos del mapa', 'Afficher ou masquer les crédits de la carte', 'Mostra o amaga els crèdits del mapa'],
     ['Traduzione automatica dall\'inglese: in caso di dubbio vale il testo originale.', 'Automatic translation from English: if in doubt, the original text prevails.', 'Traducción automática del inglés: en caso de duda vale el texto original.', 'Traduction automatique de l\'anglais : en cas de doute, le texte original fait foi.', 'Traducció automàtica de l\'anglès: en cas de dubte, preval el text original.'],

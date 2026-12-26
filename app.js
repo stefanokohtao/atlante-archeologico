@@ -87,6 +87,7 @@
   var novita = null;         // «Novità del mese» (novita.js)
   var testo = null;          // «Aa», grandezza del testo (testo.js, pezzo comune; punto 47)
   var adesso = null, adessoVoci = [];   // «Qui e adesso» (adesso.js, punto 48) e le sue voci (dati/adesso.json)
+  var globoDritto = null;    // il mappamondo resta dritto da lontano e «Raddrizza la mappa» (globo.js, pezzo comune, COMPITO-GLOBO)
   var percorsi = null;       // «Percorsi guidati» (percorsi.js, punto 50; dati/percorsi.json)
   var viaggio = null;        // «Il mio viaggio» (viaggio.js)
   var ricordi = null;        // «I miei ricordi» (ricordi.js): copia e ripristino di preferiti, note, album e viaggio
@@ -350,6 +351,9 @@
       attributionControl: { compact: true },
       locale: scritteMappa()
     });
+    /* da lontano nord in alto e niente inclinazione, anche con due dita sul pad, Ctrl o il tasto destro (COMPITO-GLOBO del Metodo, 26/12/2026);
+       da vicino (zoom 9 e oltre) si inclina e si gira liberamente: la vista 3D del sito (zoom 11,6, inclinata 58) resta come prima */
+    if (window.Globo) globoDritto = Globo.collega({ mappa: mappa, tr: tr });
     mappa.on('sourcedata', function (e) { if (e.sourceDataType === 'metadata') mappaNellaLingua(); });
   } catch (e) {
     $('mappa-errore').hidden = false;
@@ -3668,6 +3672,7 @@
       b.setAttribute('aria-pressed', String(b.getAttribute('data-app-lingua') === L.attuale()));
     });
     if (testo) testo.disegna();   // «Aa»: il nome per la voce nella lingua nuova (traduciPagina qui sopra lo riscrive in italiano)
+    if (globoDritto) globoDritto.disegna();   // «Raddrizza la mappa» nella lingua nuova
     if (adesso) adesso.aggiorna(); if (percorsi) percorsi.disegna();
     $('galleria-chiudi').textContent = tr($('galleria').classList.contains('chiusa') ? 'Mostra le foto' : 'Nascondi');
     mappaNellaLingua();
