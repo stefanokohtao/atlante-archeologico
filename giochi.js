@@ -11,6 +11,8 @@ var Giochi = (function () {
   'use strict';
 
   /* ---------- caso ripetibile: la stessa sfida dà le stesse domande ---------- */
+  /* in francese prima dei due punti va uno spazio (Archeologico, 26/12/2026) */
+  function duePunti() { return typeof document !== 'undefined' && /^fr/i.test((document.documentElement || {}).lang || '') ? '\u00a0: ' : ': '; }
   function caso(seme) {
     var a = (Number(seme) >>> 0) || 1;
     return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -487,7 +489,7 @@ var Giochi = (function () {
       var link = location.origin + location.pathname + '#' + sfida({ tipo: S.tipo === 'mistero' ? 'misto' : S.tipo, seme: S.seme, fascia: fascia });
       fin.innerHTML = '<button type="button" class="giochi-chiudi" data-g="chiudi" aria-label="' + sicuro(tr('Chiudi')) + '">×</button>' + bottoneSuoni() +   /* anche alla fine: chiudere e spegnere i suoni (Personaggi) */
         '<h3>' + sicuro(squadre > 1 ? (pari ? tr('Pareggio!') : f('Vince la squadra {n}!', { n: p.indexOf(M) + 1 })) : f('Hai fatto {p} punti.', { p: p[0] })) + '</h3>' +
-        (squadre > 1 ? '<p>' + p.map(function (x, i) { return sicuro(f('Squadra {n}', { n: i + 1 })) + ': ' + x + ' ★'; }).join(' · ') + '</p>' : '') +
+        (squadre > 1 ? '<p>' + p.map(function (x, i) { return sicuro(f('Squadra {n}', { n: i + 1 })) + duePunti() + x + ' ★'; }).join(' · ') + '</p>' : '') +
         (S.nuove.length ? '<p>' + sicuro(f('Carte nuove: {n}', { n: S.nuove.length })) + '</p><div class="album">' + S.nuove.map(function (id) { return cartaHTML(id, true); }).join('') + '</div>' : '') +
         '<p><button type="button" data-g="sfida" data-link="' + sicuro(link) + '">' + sicuro(tr('Sfida un amico')) + '</button> <button type="button" data-g="menu">' + sicuro(tr('Altri giochi')) + '</button></p>';
       smetti();

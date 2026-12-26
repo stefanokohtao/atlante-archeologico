@@ -47,6 +47,8 @@ var Portami = (function () {
     return i ? (sistema(nav) === 'apple' ? i.apple : i.google) : '';
   }
   /* il blocco da mettere nella scheda; tr traduce i testi (sono in lingue.js) */
+  /* in francese prima dei due punti va uno spazio (Archeologico, 26/12/2026) */
+  function duePunti() { return typeof document !== 'undefined' && /^fr/i.test((document.documentElement || {}).lang || '') ? '\u00a0: ' : ': '; }
   function blocco(p, tr, nav) {
     tr = tr || function (s) { return s; };
     var i = p && p.soloZona ? null : indirizzi(p);   // il centro di un paese porterebbe in mezzo al nulla
@@ -60,7 +62,7 @@ var Portami = (function () {
       ' <a class="bottone portami-mezzi" href="' + sicuro(sistema(nav) === 'apple' ? i.mezzi.apple : i.mezzi.google) + '" target="_blank" rel="noopener noreferrer" title="' +
         sicuro(tr('Indicazioni con i mezzi pubblici in {app}').replace('{app}', app)) + '"><span aria-hidden="true">🚆</span> ' + sicuro(tr('Con i mezzi pubblici')) + '</a>' +
       (p.approssimato ? '<p class="nota portami-nota">' + sicuro(tr('Il punto sulla mappa è approssimativo: controlla prima di partire.')) + '</p>' : '') +
-      '<p class="nota portami-altre">' + sicuro(tr('Apri questo posto in')) + ': ' + altri.map(function (x) {
+      '<p class="nota portami-altre">' + sicuro(tr('Apri questo posto in')) + duePunti() + altri.map(function (x) {
         return '<a href="' + sicuro(x[1]) + '" target="_blank" rel="noopener noreferrer">' + sicuro(x[0]) + '</a>';
       }).join(' · ') + '</p></div>';
   }
