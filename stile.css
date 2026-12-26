@@ -989,3 +989,13 @@ select { border-color: var(--bronzo) !important; }
 /* «De la Viquipèdia»: l'inizio della voce catalana per i siti dei Països Catalans (solo in catalano, COMPITO-CATALA 25/12/2026) */
 .viquipedia { border-left: 3px solid var(--accento); padding-left: .7rem; margin: .4rem 0 .8rem; }
 .viquipedia .fonte { margin-top: .3rem; }
+
+/* «I miei ricordi» (ricordi.js) e «Prima di andare» (avvertenze.js), pezzi comuni del Metodo Atlanti (26/12/2026), coi colori dell'Atlante */
+.ricordi { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--riga); }
+.ricordi h3 { color: var(--accento); font-size: 15px; margin: 0 0 4px; }
+.ricordi p { margin: 4px 0; }
+.ricordi-bottoni { display: flex; flex-wrap: wrap; gap: 8px; }
+.ricordi-bottoni button { min-height: 44px; }
+.avvertenze, .avvertenze-zona { margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--accento); border-radius: 6px; background: var(--carta-2); font-size: 14px; line-height: 1.45; }
+.avvertenze strong { color: var(--accento); }
+.avvertenze p { margin: 4px 0 0; }

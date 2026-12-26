@@ -221,7 +221,8 @@ var Atlante = (function () {
       titolo: typeof v.w === 'string' ? v.w : '', scopritore: v.sc || '', unesco: v.u === 1, annoStimato: v.as === 1, fama: v.k || 0, file: v.f, curato: false, civilta: '',
       lingua: typeof v.l === 'string' ? v.l : 'it',
       categoria: v.c === 't' || v.c === 'f' || v.c === 'u' ? v.c : 'a',
-      famiglia: famigliaDi(v.t || '')
+      famiglia: famigliaDi(v.t || ''),
+      zonaKm: typeof v.z === 'number' && v.z > 0 ? v.z : 0   // luogo fragile: il punto è solo il centro della zona (raggio in km)
     };
   }
 
@@ -229,12 +230,16 @@ var Atlante = (function () {
      lunga quanto i luoghi; coordinate e numero del file sono scritti come differenze dal luogo precedente.
      Restituisce le stesse voci di prima ({id, n, la, lo, p, t…}), da passare a daIndice. */
   var BASE_RICERCHE = 2000000000;   // come in strumenti/prepara_app.py: sotto ci sono i luoghi di Pleiades, sopra i siti delle ricerche
+  var ZONA_BASE = 3000000000;       // come in strumenti/fragili_atlante.py: luoghi fragili, codice «zona-N» (solo la zona, LINEE-GUIDA §2)
+  function codiceDa(n) {
+    return n > 0 ? 'Q' + n : -n >= ZONA_BASE ? 'zona-' + (-n - ZONA_BASE) : -n >= BASE_RICERCHE ? 'sc' + (-n - BASE_RICERCHE) : 'pl' + (-n);
+  }
   function daColonne(c) {
-    var fuori = [], la = 0, lo = 0, f = 0, sd = c.sd || {}, sc = c.sc || {};
+    var fuori = [], la = 0, lo = 0, f = 0, sd = c.sd || {}, sc = c.sc || {}, z = c.z || {};
     for (var i = 0; i < c.quanti; i++) {
       la += c.la[i]; lo += c.lo[i]; f += c.f[i];
       var n = c.id[i], lingua = c.lingue[c.l[i]];
-      var v = { id: n > 0 ? 'Q' + n : -n >= BASE_RICERCHE ? 'sc' + (-n - BASE_RICERCHE) : 'pl' + (-n), n: c.n[i], la: la / 100000, lo: lo / 100000, p: c.paesi[c.p[i]], t: c.tipi[c.t[i]], k: c.k[i], f: f };
+      var v = { id: codiceDa(n), n: c.n[i], la: la / 100000, lo: lo / 100000, p: c.paesi[c.p[i]], t: c.tipi[c.t[i]], k: c.k[i], f: f };
       if (c.c.charAt(i) !== 'a') v.c = c.c.charAt(i);
       if (lingua !== 'it') v.l = lingua;
       if (c.w[i]) v.w = c.w[i];
@@ -243,6 +248,7 @@ var Atlante = (function () {
       if (c.u.charAt(i) === '1') v.u = 1;
       if (sd[i] !== undefined) v.sd = sd[i];
       if (sc[i] !== undefined) v.sc = sc[i];
+      if (typeof z[i] === 'number' && z[i] > 0) v.z = z[i];
       fuori.push(v);
     }
     return fuori;
@@ -611,12 +617,51 @@ var Atlante = (function () {
     return true;
   }
 
+  /* ----- «I miei ricordi» (ricordi.js, 26/12/2026) -----
+     «atlante-miei» è { id: segni }, con 1 = preferito e 2 = ci sono stato: unendo una copia si sommano i segni voce per voce («|»),
+     così non si perde né il preferito di qui né il «ci sono stato» della copia. Ciò che non è un numero da 1 a 3 si salta. */
+  function unisciMiei(ora, copia) {
+    var r = {}, buono = function (v) { return typeof v === 'number' && v >= 1 && v <= 3 && Math.floor(v) === v; };
+    [ora, copia].forEach(function (o) {
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+      Object.keys(o).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype' || !buono(o[k])) return;
+        r[k] = (r[k] || 0) | o[k];
+      });
+    });
+    return r;
+  }
+  function mieiValidi(o) {
+    return !!o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(function (k) { return typeof o[k] === 'number' && o[k] >= 1 && o[k] <= 3; });
+  }
+  function noteValide(o) {
+    return !!o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(function (k) {
+      var v = o[k]; return typeof v === 'string' || (!!v && typeof v === 'object' && typeof v.t === 'string');
+    });
+  }
+  /* I pezzi comuni (giochi, novità, suoni) salvavano con la sigla «atlante»; dal 26/12/2026 tutto l'Archeologico usa «archeologico»,
+     come i suoi ricordi: si sposta una volta sola ciò che c'era (l'album delle carte, il mistero del giorno, la fascia d'età, le novità
+     viste, i suoni), senza mai coprire una cosa già scritta col nome nuovo. Nessun altro atlante usa questi nomi. */
+  var SPOSTATE = ['album', 'mistero', 'fascia', 'novita', 'suoni'];
+  function spostaChiavi(d) {
+    var n = 0;
+    SPOSTATE.forEach(function (x) {
+      try {
+        var vecchia = d.getItem('atlante-' + x);
+        if (vecchia == null) return;
+        if (d.getItem('archeologico-' + x) == null) { d.setItem('archeologico-' + x, vecchia); n++; }
+        d.removeItem('atlante-' + x);
+      } catch (e) {}
+    });
+    return n;
+  }
+
   return {
     EPOCHE: EPOCHE, TAPPE: TAPPE, epocaDi: epocaDi, formattaAnno: formattaAnno, filtra: filtra,
     sicuro: sicuro, semplifica: semplifica, domandaMondo: domandaMondo, leggiMondo: leggiMondo,
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, sigleCatalane: sigleCatalane, proteggiNomi: proteggiNomi, rimettiNomi: rimettiNomi, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
-    leggiNote: leggiNote, scriviNota: scriviNota, MAX_NOTA: MAX_NOTA, primaLingua: primaLingua, domandaFila: domandaFila, domandaNomeAntico: domandaNomeAntico, somiglia: somiglia,
+    leggiNote: leggiNote, scriviNota: scriviNota, MAX_NOTA: MAX_NOTA, unisciMiei: unisciMiei, mieiValidi: mieiValidi, noteValide: noteValide, spostaChiavi: spostaChiavi, SPOSTATE: SPOSTATE, primaLingua: primaLingua, domandaFila: domandaFila, domandaNomeAntico: domandaNomeAntico, somiglia: somiglia,
     daIndice: daIndice, daColonne: daColonne, raritaSito: raritaSito, domandaCivilta: domandaCivilta, paroleImportanti: paroleImportanti, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
   };
 })();

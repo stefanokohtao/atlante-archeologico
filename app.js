@@ -36,6 +36,8 @@
   var linguaAvvio = '';
   try { linguaAvvio = new URLSearchParams(location.search).get('avvio') || ''; } catch (e) {}
   L.imposta(A.primaLingua([linguaLink, linguaSalvata, linguaAvvio, linguaDelTelefono()], L.CODICI));
+  /* giochi, novità e suoni salvavano con la sigla «atlante»: dal 26/12/2026 tutto l'atlante usa «archeologico» (A.spostaChiavi, una volta sola) */
+  try { A.spostaChiavi(localStorage); } catch (e) {}
   /* Nome di un sito, data e nomi di lingua nella lingua scelta per l'app. */
   /* Il nome di un sito resta sempre quello originale: per i siti descritti in un'altra lingua è il titolo
      della pagina in quella lingua, per gli altri il nome italiano. Non viene mai tradotto.
@@ -82,6 +84,7 @@
   var giochi = null;         // giochi e carte (giochi.js): durante la caccia sul globo il tocco sulla mappa è del gioco
   var novita = null;         // «Novità del mese» (novita.js)
   var viaggio = null;        // «Il mio viaggio» (viaggio.js)
+  var ricordi = null;        // «I miei ricordi» (ricordi.js): copia e ripristino di preferiti, note, album e viaggio
   var centroVicino = null;   // città scelta nella ricerca o la tua posizione («Siti vicino a me»): l'elenco va dal più vicino
   var sogliaFama = 0, sogliaNoti = 0;   // sogliaNoti: da quante lingue di Wikipedia in su un sito è «fra i più noti»
   var ORO = '#ffc93c', QUANTI_NOTI = 200;
@@ -1536,7 +1539,7 @@
   function trDate(frase, valori) { return L.preposizioni(tr(frase, valori)); }
   function sezioneStudiosi(s, daRicerca) {
     var x = (ESPERTI.siti || {})[s.id], arch = ESPERTI.archivi || {};
-    if (!x && s.curato) return '';
+    if (!x && (s.curato || s.zonaKm)) return '';   // luogo fragile: gli archivi degli studiosi danno il punto, e non si pubblicano
     var h = '<section class="studiosi"><h3>' + A.sicuro(tr('Cosa dicono gli studiosi')) + '</h3><div class="studiosi-testo"></div>';
     if (!x && extraMancanti[fileExtraDi(s.id)]) {
       return h + '<p class="nota">' + A.sicuro(tr('Non riesco a scaricare i dati degli studiosi per questo sito: controlla la rete e riapri la scheda.')) + '</p></section>';
@@ -2081,9 +2084,9 @@
     var conta = {};
     function chiave(s) { return s.lat.toFixed(5) + ',' + s.lon.toFixed(5); }
     function decimali(x) { return (String(x).split('.')[1] || '').length; }
-    siti.forEach(function (s) { if (!s.curato) conta[chiave(s)] = (conta[chiave(s)] || 0) + 1; });
+    siti.forEach(function (s) { if (!s.curato && !s.zonaKm) conta[chiave(s)] = (conta[chiave(s)] || 0) + 1; });
     siti.forEach(function (s) {
-      if (s.curato) return;
+      if (s.curato || s.zonaKm) return;   // i luoghi fragili hanno già la loro frase (avvertenze.js)
       var n = conta[chiave(s)];
       var d = Math.max(decimali(s.lat), decimali(s.lon));
       s.vaga = n > 1 ? n : (d <= 2 ? 1 : 0);
@@ -2121,7 +2124,7 @@
   function affidabilitaScheda(s, d, datazione, testo) {
     if (typeof Affidabilita === 'undefined') return '';
     var voce = { testo: testo, datazione: datazione, civilta: d.civilta, scoperta: d.scopritori || s.annoScoperta || d.scoperta,
-      foto: d.foto || s.foto, posizione: s.vaga ? '' : 'sì' };
+      foto: d.foto || s.foto, posizione: s.vaga || s.zonaKm ? '' : 'sì' };
     var riletta = !!s.curato && rilettaDaPersona(d);
     return Affidabilita.blocco(voce, { campi: [['testo', 2], 'datazione', 'civilta', 'scoperta', 'foto', 'posizione'], fonti: fontiDelSito(s, d),
       manoDiPersona: riletta, controllata: riletta ? d.riletta.quando : '' },
@@ -2130,7 +2133,9 @@
   /* «Il mio viaggio» (viaggio.js), «Tutto su questo posto» (posto.js) e «Nei dintorni, dagli altri atlanti» (ponte.js):
      come per «Portami lì», niente se gli archivi danno il punto solo a gradi interi (circa 100 km) */
   var PARTI_POSTO = ['guida', 'meteo', 'sito', 'strada', 'musei', 'webcam'];   // Open-Meteo: gratis solo per uso non commerciale (LICENZE.md)
-  function soloZona(s) { return !!s.vaga && s.vagaKm >= 100; }
+  /* niente punto preciso: archivi che danno solo gradi interi (~100 km), o luogo fragile (strumenti/luoghi_fragili.json, LINEE-GUIDA §2:
+     se ne pubblica solo la zona; niente «Portami lì», viaggio, coordinate scritte, link al punto) */
+  function soloZona(s) { return (!!s.vaga && s.vagaKm >= 100) || s.zonaKm > 0; }
   function qidDi(s) { return /^Q[1-9]\d*$/.test(s.id) ? s.id : ''; }
   function datiPosto(s) { return { lat: s.lat, lon: s.lon, nome: nomeDi(s), qid: qidDi(s), sito: sitoUfficiale(s) }; }
   function opzioniPosto() { return { tr: function (t) { return tr(t); }, lingua: L.attuale(), parti: PARTI_POSTO }; }
@@ -2151,7 +2156,7 @@
   function collegamentiDi(s, d, linguaPagina, senzaPagina) {
     if (typeof Collegamenti === 'undefined') return '';
     var w = {}; if (d.wiki) w[linguaPagina] = d.wiki;
-    return Collegamenti.app({ qid: senzaPagina ? '' : qidDi(s), wikipedia: w, lat: s.lat, lon: s.lon, temi: [] }, function (t) { return tr(t); }, L.attuale()) +
+    return Collegamenti.app({ qid: senzaPagina ? '' : qidDi(s), wikipedia: w, lat: s.zonaKm ? null : s.lat, lon: s.zonaKm ? null : s.lon, temi: [] }, function (t) { return tr(t); }, L.attuale()) +
       Collegamenti.correggi({ qid: qidDi(s) }, function (t) { return tr(t); });
   }
 
@@ -2167,6 +2172,7 @@
        di Wikipedia serve solo al collegamento (Djenné-Djenno, Sannai-Maruyama e Madjedbebe rimandano a Wikipedia in inglese) */
     var linguaPagina = lingua;
     if (s.curato || senzaPagina) { lingua = 'it'; inLingua = nomeLingua('it'); }
+    if (s.zonaKm) { lingua = d.descrEn ? 'en' : 'it'; inLingua = nomeLingua(lingua); }   // luogo fragile: c'è solo la descrizione di Wikidata
     var datazione = d.datazione ? L.data(d.datazione) : daPleiades ? (datazioneArchivi(s) || quandoDi(s)) : (quandoDi(s) || datazioneArchivi(s));
     var nelConfronto = confronto.indexOf(s) !== -1;
     var html = '<div id="foto" class="foto"></div>' +
@@ -2183,10 +2189,14 @@
       riga(tr('Datazione'), datazione) + riga(tr('Civiltà'), L.nome(d.civilta)) +
       riga(tr('Scoperto da'), d.scopritori) +
       riga(tr('Anno della scoperta'), s.annoScoperta ? String(s.annoScoperta) : '') +
-      riga(tr('Coordinate'), coordinateQui(s)) + '</dl>' + avvisoPosizione(s) +
+      riga(tr('Coordinate'), s.zonaKm ? '' : coordinateQui(s)) + '</dl>' + avvisoPosizione(s) +
+      /* luogo fragile: si dice che la posizione è imprecisa apposta, senza il motivo (avvertenze.js, pezzo comune) */
+      (typeof Avvertenze !== 'undefined' ? Avvertenze.zona(s, function (t) { return tr(t); }) : '') +
       /* «Portami lì»: pezzo comune del Metodo Atlanti (portami.js). Apple sul Mac e sull'iPhone, Google altrove, più «Apri questo
          posto in»; se gli archivi danno il punto solo a grandi linee lo dice, e con le coordinate a gradi interi (~100 km) niente bottone */
-      Portami.blocco({ lat: s.lat, lon: s.lon, nome: nomeDi(s), approssimato: !!s.vaga, soloZona: !!s.vaga && s.vagaKm >= 100 }, function (t) { return tr(t); }) +
+      Portami.blocco({ lat: s.lat, lon: s.lon, nome: nomeDi(s), approssimato: !!s.vaga || s.zonaKm > 0, soloZona: soloZona(s) }, function (t) { return tr(t); }) +
+      /* «Prima di andare» (avvertenze.js, pezzo comune, 26/12/2026): orari e divieti del posto, niente scavi né reperti portati via */
+      (typeof Avvertenze !== 'undefined' ? Avvertenze.blocco(['luogo', 'scavo'], function (t) { return tr(t); }) : '') +
       '<p class="azioni"><button type="button" id="dall-alto" class="bottone-piccolo pieno">' + A.sicuro(tr('Vola sul sito in 3D')) + '</button> ' +
       '<button type="button" id="al-confronto" class="bottone-piccolo">' +
       A.sicuro(tr(nelConfronto ? 'Togli dal confronto' : 'Aggiungi al confronto')) + '</button>' +
@@ -2216,7 +2226,7 @@
       }).join('') + '<button type="button" data-lingua="orig" aria-pressed="false">' +
       (straniera ? A.sicuro(tr('Originale ({lingua})', { lingua: inLingua })) : 'Italiano') + '</button></div>' +
       '<p id="tr-stato" role="status"></p>' +
-      (straniera ? '<p class="nota">' + A.sicuro(tr('Oppure')) + ' <a target="_blank" rel="noopener" href="https://translate.google.com/translate?sl=auto&amp;tl=' +
+      (straniera && !s.zonaKm ? '<p class="nota">' + A.sicuro(tr('Oppure')) + ' <a target="_blank" rel="noopener" href="https://translate.google.com/translate?sl=auto&amp;tl=' +
         L.attuale() + '&amp;u=' + encodeURIComponent(pagina) + '">' + A.sicuro(tr('apri la pagina intera tradotta da Google')) + '</a>.</p>' : '') + '</div>';
     if (daRicerca) {
       var tradotto = d.testi && d.testi[L.attuale()];
@@ -2234,7 +2244,7 @@
           tr('Testo scritto con l\'intelligenza artificiale, non ancora riletto da un esperto.')) + '</p>';
     } else {
       straniera = true;   // da qui in poi: tutti i testi si possono tradurre
-      html += sezioneViquipedia(s, linguaPagina) + barra +
+      html += sezioneViquipedia(s, linguaPagina) + (s.zonaKm && !d.descr ? '' : barra) +
         (d.descr ? '<p class="dove" data-tr data-da="' + (d.descrEn ? 'en' : 'it') + '">' + A.sicuro(d.descr) + '</p>' : '') +
         blocco(tr('In breve'), d.esteso || d.intro, straniera) + blocco(tr('Storia del sito'), d.storia, straniera) +
         blocco(tr('La scoperta e gli scavi'), d.scoperta, straniera) + blocco(tr('Reperti e monumenti'), d.reperti, straniera) +
@@ -2253,6 +2263,7 @@
       (daRicerca ? '<p class="fonte">' + A.sicuro(tr('Testo scritto per l\'Atlante da un programma di intelligenza artificiale, a partire dalle fonti citate.')) + '</p>' :
       daPleiades ? '<p class="fonte">' + A.sicuro(tr('Scheda breve con i dati di Pleiades (licenza CC BY 3.0).')) +
         ' <a target="_blank" rel="noopener" href="https://pleiades.stoa.org/places/' + encodeURIComponent(s.id.slice(2)) + '">' + A.sicuro(tr('Apri su Pleiades')) + '</a></p>' :
+      s.zonaKm ? '<p class="fonte">' + A.sicuro(tr('Dati da Wikidata (CC0). Per proteggere questo luogo, l\'Atlante non mostra testi, foto e collegamenti che ne indicano il punto preciso.')) + '</p>' :
       '<p class="fonte">' + A.sicuro(s.curato || senzaPagina ? tr('Scheda scritta per l\'Atlante.') : tr('Testo tratto da Wikipedia in {lingua} (licenza CC BY-SA), dati da Wikidata.', { lingua: inLingua })) +
       (senzaPagina ? '' : ' <a target="_blank" rel="noopener" href="' + pagina + '">' + A.sicuro(tr('Leggi tutto su Wikipedia')) + '</a>') + '</p>') +
       collegamentiDi(s, d, linguaPagina, senzaPagina);
@@ -3177,7 +3188,7 @@
     return [tr('Civiltà') + ': ' + L.nome(s.civilta), quandoDi(s) ? tr('Datazione') + ': ' + quandoDi(s) : ''].filter(Boolean).join(' · ');
   }
   giochi = Giochi.collega({
-    bottone: $('apri-giochi'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); }, prefisso: 'atlante',
+    bottone: $('apri-giochi'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); }, prefisso: 'archeologico',
     suoni: 'lira',   // suoni dei giochi: pezzo comune suoni.js, timbro «corda pizzicata antica» dell'Archeologico
     /* mentre arrivano i nomi antichi (pochi istanti all'avvio) i giochi aspettano, come per i dati: così anche un link di sfida
        a «Come si chiamava?» aperto subito trova le domande */
@@ -3229,7 +3240,7 @@
      a dicembre 2026 erano 9.515) il pezzo comune non mostra la riga «Carte nuove da vincere»: il conto sarebbe sbagliato */
   /* se novita.js non è arrivato (pagina vecchia in memoria con app.js nuovo) il resto dell'app deve funzionare lo stesso */
   if (typeof Novita !== 'undefined') novita = Novita.collega({
-    bottone: $('apri-novita'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); }, prefisso: 'atlante',
+    bottone: $('apri-novita'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); }, prefisso: 'archeologico',
     voci: function () { return siti; }, come: { nome: nomeGioco },
     apri: function (id) { if (perId[id]) apriSito(perId[id], true); },
     carte: daGioco, giochi: function () { $('apri-giochi').click(); },
@@ -3243,6 +3254,13 @@
     voci: function () { return siti; }, come: { nome: nomeDi },
     apri: function (id) { if (perId[id]) apriSito(perId[id], true); }
   });
+  /* «I miei ricordi»: pezzo comune (ricordi.js, 26/12/2026), sotto «I miei luoghi». In chiavi TUTTO ciò che la persona ha fatto qui:
+     preferiti e visitati, note, carte dei giochi, mistero del giorno, viaggio (l'elenco deciso sta in strumenti/ricordi.json).
+     «atlante-miei» sono somme di segni (1 preferito, 2 ci sono stato): si uniscono voce per voce con «|» (A.unisciMiei). */
+  if (typeof Ricordi !== 'undefined') ricordi = Ricordi.collega({ contenitore: $('ricordi'), prefisso: 'archeologico', nome: 'Atlante Archeologico',
+    tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); },
+    chiavi: ['atlante-miei', 'atlante-note', 'archeologico-album', 'archeologico-mistero', 'archeologico-viaggio'],
+    unisci: { 'atlante-miei': A.unisciMiei }, valida: { 'atlante-miei': A.mieiValidi, 'atlante-note': A.noteValide } });
   /* sul telefono il pannello dei filtri coprirebbe quello del viaggio */
   if ($('apri-viaggio')) $('apri-viaggio').addEventListener('click', function () { document.body.classList.remove('pannello-aperto'); });
   /* sul telefono il pannello dei filtri e la scheda coprirebbero la mappa della caccia */
@@ -3579,6 +3597,7 @@
     traduciPagina($('app'));
     if (novita) novita.carica();     // il pallino e l'etichetta del bottone «Novità» nella lingua nuova
     if (viaggio) viaggio.aggiorna();  // il pannello e il bottone «Il mio viaggio» nella lingua nuova
+    if (ricordi) ricordi.disegna();   // «I miei ricordi» nella lingua nuova
     [].forEach.call($('lingua-app').children, function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-app-lingua') === L.attuale()));
     });
