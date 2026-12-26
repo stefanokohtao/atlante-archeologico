@@ -51,7 +51,7 @@ var Affidabilita = (function () {
     if (!pezzi.length) return '';
     var liv = livello(p);
     return '<p class="affidabilita' + (liv ? ' affidabilita-' + liv : '') + '" title="' + sicuro(tr('Quanto è completa la scheda, da quante fonti viene e quando è stata controllata')) + '">' +
-      (liv ? '<span class="affidabilita-segno" aria-hidden="true"></span><span class="nascosto">' + sicuro(tr('Affidabilità ' + liv)) + ': </span>' : '') +
+      (liv ? '<span class="affidabilita-segno" aria-hidden="true"></span><span class="nascosto">' + sicuro(tr('Affidabilità ' + liv)) + (/^fr/.test(lingua || '') ? '\u00a0' : '') + ': </span>' : '') +
       sicuro(pezzi.join(' · ')) + '</p>';
   }
   var TESTI = ['Scheda completa al {p}%', '1 fonte', '{n} fonti', 'controllata il {d}', 'riletta a mano',
