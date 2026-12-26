@@ -3516,6 +3516,13 @@
   /* se il browser rifiuta il service worker (dati dei siti bloccati, certe navigazioni private) il salvataggio non può
      partire: «ready» non arriverebbe mai e il bottone resterebbe fermo per sempre */
   var registrato = puoSenzaRete ? navigator.serviceWorker.register('sw.js').then(function () { return true; }, function () { return false; }) : null;
+  /* una scheda rimasta aperta per ore si aggiorna quando ci si torna (versione.js, pezzo comune, COMPITO-VERSIONE 26/12/2026): la scheda
+     aperta torna da sola perché sta nell'indirizzo (#…). Giochi, note e caselle li riconosce il pezzo; qui ciò che è solo dell'Atlante e
+     non va mai interrotto: la musica accesa, un percorso guidato aperto, le schede che si stanno salvando per l'uso senza rete */
+  if (typeof Versione !== 'undefined') Versione.collega({ occupato: function () {
+    return (typeof Musica !== 'undefined' && Musica.accesa()) || $('senza-rete').disabled ||
+      [].some.call(document.querySelectorAll('.percorsi'), function (p) { return !p.hidden && p.getClientRects().length > 0; });
+  } });
   if (!puoSenzaRete) $('senza-rete-box').hidden = true;
   $('senza-rete').addEventListener('click', function () {
     var b = this, lista = visibili;
