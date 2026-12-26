@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Archeologia">
 <!-- Il riquadro che compare quando il link viene mandato su WhatsApp, Telegram, per mail o sui social -->
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=108">
+<link rel="stylesheet" href="stile.css?v=109">
 <!-- anteprima del link: la scrive strumenti/anteprima_link.py, non a mano -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Atlante Archeologico">
@@ -43,7 +43,10 @@
       <h1><svg class="stemma" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h40M15 12c0 6 3 8 7 8h20c4 0 7-2 7-8"/><path d="M23 20v28M32 20v28M41 20v28"/><path d="M19 48h26M14 55h36"/></g></svg>Atlante Archeologico</h1>
       <div class="greca" aria-hidden="true"></div>
       <p class="sotto">L'archeologia del mondo: siti, scavi e monumenti antichi</p>
-      <div id="lingua-app" class="lingue" role="group" aria-label="Lingua dell'app"></div>
+      <div class="testata-comandi">
+        <div id="lingua-app" class="lingue" role="group" aria-label="Lingua dell'app"></div>
+        <button id="aa" type="button">Aa</button>
+      </div>
     </header>
 
     <label class="cerca">
@@ -131,7 +134,7 @@
         <input id="mondo" type="checkbox" checked>
         <span>Avvicinando, mostra anche i siti minori della zona</span>
       </label>
-      <p class="nota">Punti grandi con alone: schede scritte per l'Atlante. Punti piccoli: schede tratte da Wikipedia. Punti grigi: siti minori. Da lontano la mappa mostra i siti più noti: avvicinando compaiono tutti.</p>
+      <p class="nota">Punti grandi con alone: schede scritte per l'Atlante. Punti piccoli: schede tratte da Wikipedia. Punti grigi: siti minori. Da lontano la mappa mostra i siti più noti: avvicinando la mappa compaiono tutti.</p>
       <p class="nota legenda-oro"><span class="pallino-oro" aria-hidden="true"></span>Bordo dorato: Patrimonio UNESCO. Punti più grandi: i siti più conosciuti.</p>
       </details>
       <p id="mondo-stato" class="nota" role="status"></p>
@@ -164,7 +167,7 @@
       <div class="gruppo">
         <button id="etichette" type="button" aria-pressed="true" title="Mostra o nasconde nomi di città e paesi, confini, fiumi, laghi e monti sulla mappa">Nomi e confini</button>
         <button id="rilievi" type="button" aria-pressed="false" title="Montagne e valli in rilievo: si notano inclinando la mappa">Rilievi 3D</button>
-        <button id="densita" type="button" aria-pressed="false" title="Colora la mappa dove i siti sono più fitti; avvicinando tornano i punti">Densità</button>
+        <button id="densita" type="button" aria-pressed="false" title="Colora la mappa dove i siti sono più fitti; avvicinando la mappa tornano i punti">Densità</button>
       </div>
       <div class="gruppo">
         <button id="strade" type="button" aria-pressed="false" title="Le strade dell'Impero romano (circa 300 a.C. – 300 d.C.) secondo Itiner-e: tocca una strada per saperne di più">Strade romane</button>
@@ -203,24 +206,25 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="musica.js?v=108"></script>
-<script src="elisione.js?v=108"></script>
-<script src="lingue.js?v=108"></script>
-<script src="logica.js?v=108"></script>
-<script src="ricerca.js?v=108"></script>
-<script src="portami.js?v=108"></script>
-<script src="vicino.js?v=108"></script>
-<script src="suoni.js?v=108"></script>
-<script src="giochi.js?v=108"></script>
-<script src="novita.js?v=108"></script>
-<script src="collegamenti.js?v=108"></script>
-<script src="affidabilita.js?v=108"></script>
-<script src="viaggio.js?v=108"></script>
-<script src="ponte.js?v=108"></script>
-<script src="posto.js?v=108"></script>
-<script src="nomi_mappa.js?v=108"></script>
-<script src="ricordi.js?v=108"></script>
-<script src="avvertenze.js?v=108"></script>
-<script src="app.js?v=108"></script>
+<script src="musica.js?v=109"></script>
+<script src="elisione.js?v=109"></script>
+<script src="lingue.js?v=109"></script>
+<script src="logica.js?v=109"></script>
+<script src="ricerca.js?v=109"></script>
+<script src="portami.js?v=109"></script>
+<script src="vicino.js?v=109"></script>
+<script src="suoni.js?v=109"></script>
+<script src="giochi.js?v=109"></script>
+<script src="novita.js?v=109"></script>
+<script src="collegamenti.js?v=109"></script>
+<script src="affidabilita.js?v=109"></script>
+<script src="viaggio.js?v=109"></script>
+<script src="ponte.js?v=109"></script>
+<script src="posto.js?v=109"></script>
+<script src="nomi_mappa.js?v=109"></script>
+<script src="ricordi.js?v=109"></script>
+<script src="avvertenze.js?v=109"></script>
+<script src="testo.js?v=109"></script>
+<script src="app.js?v=109"></script>
 </body>
 </html>

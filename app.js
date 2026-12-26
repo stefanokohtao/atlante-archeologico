@@ -83,6 +83,7 @@
   var MAX_DA_LONTANO = 7000;   // quanti punti "dal mondo" si disegnano al massimo guardando da lontano
   var giochi = null;         // giochi e carte (giochi.js): durante la caccia sul globo il tocco sulla mappa è del gioco
   var novita = null;         // «Novità del mese» (novita.js)
+  var testo = null;          // «Aa», grandezza del testo (testo.js, pezzo comune; punto 47)
   var viaggio = null;        // «Il mio viaggio» (viaggio.js)
   var ricordi = null;        // «I miei ricordi» (ricordi.js): copia e ripristino di preferiti, note, album e viaggio
   var centroVicino = null;   // città scelta nella ricerca o la tua posizione («Siti vicino a me»): l'elenco va dal più vicino
@@ -254,6 +255,8 @@
      una fonte finisce di caricarsi, perché in quel momento MapLibre rimette il credito scritto alla partenza. */
   function mappaNellaLingua() {
     if (!mappa || !mappa.getSource) return;
+    /* prima i nomi comuni dei comandi (testo.js, pezzo comune), poi quelli più precisi dell'Atlante qui sotto */
+    if (typeof Testo !== 'undefined') Testo.comandiMappa($('mappa'), tr);
     var c = crediti(), cambiato = false;
     Object.keys(c).forEach(function (id) {
       var fonte = mappa.getSource(id);
@@ -1734,7 +1737,7 @@
         A.sicuro([L.nome(s.paese), quandoDi(s) || L.nome(s.tipo)]
           .filter(Boolean).join(' · ')) + '</small></span>' +
         (!s.curato && s.lingua !== 'it' ? '<abbr title="' + A.sicuro(tr('Testo della scheda in {lingua}', { lingua: nomeLingua(s.lingua) })) + '">' +
-          A.sicuro(s.lingua.slice(0, 3)) + '</abbr>' : '');
+          A.sicuro(s.lingua.slice(0, 3).toUpperCase()) + '</abbr>' : '');
       b.addEventListener('click', function () { apriSito(s, true); });
       li.appendChild(b);
       ul.appendChild(li);
@@ -3254,6 +3257,14 @@
     voci: function () { return siti; }, come: { nome: nomeDi },
     apri: function (id) { if (perId[id]) apriSito(perId[id], true); }
   });
+  /* «Aa»: pezzo comune (testo.js, punto 47): normale → grande → molto grande, ricordato per tutti gli atlanti; le scritte di stile.css
+     sono in rem (strumenti/testo_scalabile.py). Dopo un tocco la mappa rifà le sue misure (la galleria in basso cambia altezza). */
+  function testoGrande() {   // classe per le poche regole di stile che col testo grande cambiano posto (stile.css, «testo-grande»)
+    var passo = $('aa') && $('aa').getAttribute('data-passo');
+    document.documentElement.classList.toggle('testo-grande', passo === '1' || passo === '2');
+  }
+  if (typeof Testo !== 'undefined') testo = Testo.collega({ bottone: $('aa'), tr: tr, cambiato: function () { testoGrande(); if (mappa && mappa.resize) mappa.resize(); } });
+  testoGrande();
   /* «I miei ricordi»: pezzo comune (ricordi.js, 26/12/2026), sotto «I miei luoghi». In chiavi TUTTO ciò che la persona ha fatto qui:
      preferiti e visitati, note, carte dei giochi, mistero del giorno, viaggio (l'elenco deciso sta in strumenti/ricordi.json).
      «atlante-miei» sono somme di segni (1 preferito, 2 ci sono stato): si uniscono voce per voce con «|» (A.unisciMiei). */
@@ -3370,7 +3381,7 @@
         ['MinT (Wikimedia)', 'https://www.mediawiki.org/wiki/MinT', 'traduzione automatica delle schede', tr('i testi tradotti restano CC BY-SA')],
         ['MapLibre GL JS', 'https://maplibre.org', 'mappa e globo', 'BSD-3-Clause'],
         ['mapbox-gl-rtl-text, maplibre-gl-complex-text', 'https://github.com/mapbox/mapbox-gl-rtl-text', 'nomi in arabo, ebraico e scritture dell\'India', 'BSD-2-Clause, MIT'],
-        ['Cinzel, Noto Sans', 'https://openfontlicense.org', 'caratteri', 'SIL OFL 1.1'],
+        ['Cinzel, Marcellus, Noto Sans', 'https://openfontlicense.org', 'caratteri', 'SIL OFL 1.1'],
         ['flag-icons', 'https://github.com/lipis/flag-icons', 'bandierine dei paesi', 'MIT'],
         ['Wikivoyage', 'https://www.wikivoyage.org', 'guide di viaggio in «Tutto su questo posto»', 'CC BY-SA 4.0'],
         ['Open-Meteo', 'https://open-meteo.com', 'previsioni del tempo in «Tutto su questo posto»', tr('CC BY 4.0; gratuito solo per uso non commerciale')],
@@ -3601,6 +3612,7 @@
     [].forEach.call($('lingua-app').children, function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-app-lingua') === L.attuale()));
     });
+    if (testo) testo.disegna();   // «Aa»: il nome per la voce nella lingua nuova (traduciPagina qui sopra lo riscrive in italiano)
     $('galleria-chiudi').textContent = tr($('galleria').classList.contains('chiusa') ? 'Mostra le foto' : 'Nascondi');
     mappaNellaLingua();
     if (pronta && mappa.getLayer('gruppi-numero')) mappa.setLayoutProperty('gruppi-numero', 'text-field', numeroGruppi());

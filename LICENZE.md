@@ -14,7 +14,8 @@ La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlan
 | mapbox-gl-rtl-text (`lib/mapbox-gl-rtl-text.js`) | BSD-2-Clause | testo in `lib/LICENZA-rtl-text.txt` | sì |
 | maplibre-gl-complex-text di Oliver Wipfli (dentro `lib/scritture.js`, insieme a mapbox-gl-rtl-text) | MIT | testo in `lib/LICENZA-complex-text.txt` | sì |
 | Caratteri Noto Sans (Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam, Myanmar, Khmer): glifi composti `lib/glifi/*.pbf` da wipfli/pgf-glyph-ranges, NotoSansMultiscript-Regular-v1 | SIL OFL 1.1 | testo in `lib/glifi/LICENZA-Noto.txt` | sì |
-| Cinzel (`lib/caratteri/Cinzel.ttf`) | SIL OFL 1.1 | testo in `lib/caratteri/LICENZA-Cinzel.txt` | sì |
+| Cinzel (`lib/caratteri/Cinzel.ttf`), titoli | SIL OFL 1.1 | testo in `lib/caratteri/LICENZA-Cinzel.txt` | sì |
+| Marcellus di Astigmatic (`lib/caratteri/Marcellus.ttf`), menu e bottoni; copiato così com'è dal Metodo Atlanti (`caratteri/archeologico/`), mai modificato (nome riservato) | SIL OFL 1.1 | testo in `lib/caratteri/LICENZA-Marcellus.txt` | sì |
 | Bandierine (`lib/bandiere/`, flag-icons) | MIT | testo in `lib/bandiere/LICENZA-flag-icons.txt` | sì |
 
 ## Mappa
