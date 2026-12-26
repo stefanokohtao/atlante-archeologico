@@ -280,7 +280,7 @@ table.confronto thead th { font-size: 0.9375rem; }
 .cartolina em { font-size: 0.6875rem; font-style: normal; font-weight: 600; color: var(--accento); margin-top: 3px; }
 
 #galleria {
-  position: absolute; left: 12px; right: 12px; bottom: 30px; z-index: 790; pointer-events: none;
+  position: absolute; left: 12px; right: 12px; bottom: calc(var(--crediti, 24px) + 6px); z-index: 790; pointer-events: none;   /* sempre sopra i crediti della mappa (--crediti da app.js) */
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
 }
 #galleria > * { pointer-events: auto; }
@@ -295,15 +295,16 @@ table.confronto thead th { font-size: 0.9375rem; }
 }
 #galleria.chiusa #galleria-nastro { display: none; }
 .figurina {
-  position: relative; flex: none; width: 148px; height: 96px; padding: 0; border: 2px solid rgba(255, 255, 255, .85);
+  position: relative; flex: none; width: 148px; min-height: 96px; padding: 0; border: 2px solid rgba(255, 255, 255, .85);
+  display: flex; flex-direction: column; justify-content: flex-end;   /* alta quanto serve: col testo grande il nome intero resta dentro */
   border-radius: 12px; overflow: hidden; cursor: pointer; background: #1b2338; scroll-snap-align: start;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .45); transition: transform .18s, border-color .18s;
 }
 .figurina:focus-visible { transform: translateY(-5px) scale(1.04); border-color: var(--colore, #fff); }
 @media (hover: hover) { .figurina:hover { transform: translateY(-5px) scale(1.04); border-color: var(--colore, #fff); } }
-.figurina img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.figurina img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .figurina span {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 6px; text-align: left; color: #fff;
+  position: relative; padding: 18px 8px 6px; text-align: left; color: #fff;
   font: 600 0.75rem/1.2 -apple-system, Arial, sans-serif; background: linear-gradient(transparent, rgba(0, 0, 0, .82));
   border-bottom: 3px solid var(--colore, transparent);
 }
@@ -321,7 +322,7 @@ table.confronto thead th { font-size: 0.9375rem; }
 @media (max-width: 900px), (max-height: 500px) {
   #comandi { top: 60px; max-width: calc(100% - 24px); }
   #comandi button { padding: 6px 10px; font-size: 0.7812rem; }
-  .figurina { width: 120px; height: 80px; }
+  .figurina { width: 120px; min-height: 80px; }
   @keyframes entra { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -397,7 +398,7 @@ table.confronto thead th { font-size: 0.9375rem; }
 }
 @media (max-width: 900px), (max-height: 500px) {
   #comandi { top: 64px; left: 12px; max-width: none; }
-  #suggerimento { top: auto; bottom: 180px; left: 12px; right: 12px; border-radius: 12px; }   /* sopra le foto e «Nascondi» (alti 142 px a 30 px dal fondo; con 164 px li toccava) */
+  #suggerimento { top: auto; bottom: calc(var(--crediti, 24px) + var(--galleria, 142px) + 14px); left: 12px; right: 12px; border-radius: 12px; }   /* sopra le foto e «Nascondi», anche col testo grande (--galleria da app.js) */
 }
 @media (prefers-reduced-motion: reduce) { #suggerimento, .maplibregl-ctrl-top-right, #galleria { transition: none; } }
 #chiudi-pannello { display: none; }
@@ -1044,7 +1045,7 @@ html { font-size: calc(100% * var(--aa, 1)); }
 /* col testo grande («Aa» su grande o molto grande: classe messa da app.js) il suggerimento sopra la mappa non sta più accanto ai comandi:
    va in basso, sopra le foto, come sul telefono */
 @media (min-width: 901px) and (min-height: 501px) {
-  .testo-grande #suggerimento { top: auto; bottom: 190px; left: 12px; right: 12px; border-radius: 12px; }
+  .testo-grande #suggerimento { top: auto; bottom: calc(var(--crediti, 24px) + var(--galleria, 152px) + 14px); left: 12px; right: 12px; border-radius: 12px; }
 }
 /* comandi della mappa col testo grande: un gruppo che non ci sta va su due righe invece di uscire dallo schermo; mai sotto i tasti dello zoom */
 #comandi { max-width: calc(100% - 80px); }
@@ -1060,7 +1061,8 @@ html { font-size: calc(100% * var(--aa, 1)); }
 .adesso .chiudi, .percorsi .chiudi { float: right; min-width: 44px; font-size: 1.25rem; line-height: 1; }
 .adesso button[aria-pressed=true], .percorsi .avanti { background: linear-gradient(180deg, #ad5524, #8a3f17); color: #fff; border-color: var(--accento); }
 .adesso-nota, .percorsi-nota { color: var(--tenue); font-size: .875rem; margin: 6px 0; }
-.percorsi a { color: var(--accento); }
+.percorsi a, .adesso a { color: var(--accento); }
+.adesso-fonte { display: inline-block; padding: 12px 4px; font-size: .875rem; }   /* «Fonte: Wikipedia» sotto ogni voce, largo abbastanza per il dito */
 .adesso-comandi, .percorsi-comandi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .adesso-voci, .percorsi-elenco { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .adesso-voci button, .percorsi-elenco button { width: 100%; text-align: left; }

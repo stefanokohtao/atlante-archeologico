@@ -11,7 +11,7 @@
    Sullo stesso indirizzo (stefanokohtao.github.io) vivono anche gli altri atlanti («atlante-immersioni-…», «fauna-…», «vino-…»):
    si cancellano solo le copie «archeologico-» di versioni vecchie. */
 importScripts('rete_o_copia.js');
-var NOME = 'archeologico-110', SALVATE = 'atlante-2', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
+var NOME = 'archeologico-111', SALVATE = 'atlante-2', MAPPA = 'atlante-mappa-1', FOTO = 'atlante-foto-1', MAX_MAPPA = 1500;
 var BASE = ['./', 'index.html', 'stile.css', 'app.js', 'logica.js', 'lingue.js', 'musica.js', 'icona.svg',
   'ricerca.js', 'portami.js', 'vicino.js', 'suoni.js', 'giochi.js', 'novita.js', 'dati/novita_mese.json',   /* pezzi comuni del Metodo Atlanti (23/12/2026) */
   'collegamenti.js', 'affidabilita.js', 'viaggio.js', 'ponte.js', 'posto.js', 'dati/ponte.json', 'dati/nomi_antichi.json',   /* pezzi comuni nuovi (24/12/2026) */

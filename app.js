@@ -3279,7 +3279,7 @@
     come: { nome: function (v) { return nomeLetto(perId[v.id]); }, lat: function (v) { return perId[v.id].lat; }, lon: function (v) { return perId[v.id].lon; } },
     quando: function (v, m) {
       if (!Adesso.nelMese(v.mesi, m)) return null;
-      return (v.perche[L.attuale()] || v.perche.it) + ' · ' + tr('Fonte') + ': ' + v.fonte.nome;
+      return { motivo: v.perche[L.attuale()] || v.perche.it, fonte: v.fonte };   // la fonte diventa un collegamento sotto la voce (adesso.js)
     },
     apri: function (id) { if (perId[id]) apriSito(perId[id], true); }
   });
@@ -3816,6 +3816,21 @@
       /* Sui telefoni la riga dei crediti parte chiusa (si apre toccando la «i»), per non coprire le foto. */
       var crediti = document.querySelector('.maplibregl-ctrl-attrib');
       if (crediti && TELEFONO.matches) crediti.classList.remove('maplibregl-compact-show');
+      /* i crediti della mappa sono dovuti per licenza e devono leggersi: la striscia delle foto sta sempre sopra di loro.
+         --crediti = altezza della riga dei crediti in basso (aperta o chiusa), letta ogni volta che cambia */
+      var angolo = document.querySelector('.maplibregl-ctrl-bottom-right');
+      /* --galleria = altezza della striscia delle foto: il suggerimento sul telefono sta sopra di lei anche col testo grande */
+      function altezzaCrediti() {
+        var h = angolo ? Math.ceil(angolo.getBoundingClientRect().height) : 0, g = $('galleria');
+        document.documentElement.style.setProperty('--crediti', Math.max(h, 20) + 'px');
+        document.documentElement.style.setProperty('--galleria', (g && !g.hidden ? Math.ceil(g.getBoundingClientRect().height) : 0) + 'px');
+      }
+      altezzaCrediti();
+      if (typeof ResizeObserver !== 'undefined') {
+        var guarda = new ResizeObserver(altezzaCrediti);
+        if (angolo) guarda.observe(angolo);
+        if ($('galleria')) guarda.observe($('galleria'));
+      }
     });
   }
 

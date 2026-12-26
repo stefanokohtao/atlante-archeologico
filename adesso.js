@@ -5,7 +5,7 @@
    Come si usa: Adesso.collega({
      bottone, tr, lingua: () => 'it', apri: id => …,
      voci: () => [...], come: { id, nome, lat, lon }  facoltativo,
-     quando: (v, mese) => null | 'motivo già tradotto' | { motivo, forza }   mese da 1 a 12; forza più alta = prima; deve essere veloce
+     quando: (v, mese) => null | 'motivo già tradotto' | { motivo, forza, fonte: { nome, url } facoltativa, solo https }   mese da 1 a 12; forza più alta = prima; deve essere veloce
      ci: () => true/false   ci sono periodi nei dati?  frase: 'sottotitolo del tema'  facoltativo
    }) → { apri, chiudi, aggiorna }   aggiorna(): dati arrivati o lingua cambiata. Prova: prove/prova_adesso.mjs */
 var Adesso = (function () {
@@ -22,7 +22,7 @@ var Adesso = (function () {
     var c = o.come || {}, id = c.id || function (v) { return v.id; }, nome = c.nome || function (v) { return v.nome; }, la = c.lat || function (v) { return v.lat; }, lo = c.lon || function (v) { return v.lon; }, r = [];
     (o.voci() || []).forEach(function (v) {
       var q = o.quando(v, mese); if (!q) return; if (typeof q === 'string') q = { motivo: q };
-      var a = la(v), b = lo(v), x = { id: id(v), nome: nome(v), motivo: q.motivo, forza: Number(q.forza) || 0, km: null };
+      var a = la(v), b = lo(v), x = { id: id(v), nome: nome(v), motivo: q.motivo, forza: Number(q.forza) || 0, km: null, fonte: q.fonte && q.fonte.nome && /^https:\/\//.test(q.fonte.url || '') ? { nome: q.fonte.nome, url: q.fonte.url } : null };
       if (qui && typeof a === 'number' && typeof b === 'number') x.km = km(qui.lat, qui.lon, a, b);
       r.push(x);
     });
@@ -48,7 +48,7 @@ var Adesso = (function () {
         '<p class="adesso-nota" role="status">' + sicuro(detto || (l.length > QUANTI ? tr('Ne mostro {n} di {m}.').replace('{n}', QUANTI).replace('{m}', l.length) : l.length ? '' : tr('Niente di particolare in questo mese.'))) + '</p>' +
         '<ul class="adesso-voci">' + l.slice(0, QUANTI).map(function (x) {
           return '<li><button type="button" data-id="' + sicuro(x.id) + '"><strong>' + sicuro(x.nome) + '</strong>' + (x.km != null ? ' <span class="distanza">' + sicuro(w.Vicino.scriviKm(x.km, lingua())) + '</span>' : '') +
-            '<small>' + sicuro(x.motivo) + '</small></button></li>'; }).join('') + '</ul>';
+            '<small>' + sicuro(x.motivo) + '</small></button>' + (x.fonte ? '<a class="adesso-fonte" href="' + sicuro(x.fonte.url) + '" target="_blank" rel="noopener">' + sicuro(tr('Fonte')) + ': ' + sicuro(x.fonte.nome) + '</a>' : '') + '</li>'; }).join('') + '</ul>';
     }
     function apri() {
       if (!box) {
@@ -76,7 +76,7 @@ var Adesso = (function () {
     o.bottone.addEventListener('click', apri); aggiorna();
     return { apri: apri, chiudi: chiudi, aggiorna: aggiorna };
   }
-  var TESTI = ['Qui e adesso', 'Che cosa vedere in questo periodo.', 'Mese', 'Dal più vicino a me', 'Ne mostro {n} di {m}.', 'Niente di particolare in questo mese.', 'Chiudi'];
+  var TESTI = ['Qui e adesso', 'Che cosa vedere in questo periodo.', 'Mese', 'Dal più vicino a me', 'Ne mostro {n} di {m}.', 'Niente di particolare in questo mese.', 'Chiudi', 'Fonte'];
   return { nelMese: nelMese, trova: trova, collega: collega, TESTI: TESTI };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Adesso;
