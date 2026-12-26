@@ -3,6 +3,8 @@
 (function () {
   'use strict';
   var A = window.Atlante, L = window.Lingue, tr = L.t;
+  /* in francese si scrive uno spazio fisso prima dei due punti («Bases des chercheurs : …»), come duePunti() dei pezzi comuni */
+  function duePunti() { return L.attuale() === 'fr' ? '\u00a0: ' : ': '; }
   /* la stessa misura delle regole «Telefono» in stile.css: telefoni (anche girati in orizzontale) e tablet in verticale */
   var TELEFONO = window.matchMedia('(max-width: 900px), (max-height: 500px)');
   /* un link può scegliere la lingua (…/?lingua=ca#Q123): utile per mandare l'Atlante a chi legge un'altra lingua */
@@ -997,7 +999,7 @@
         var anteprima = el(m.k === 's' ? 'button' : 'a', 'anteprima-3d');
         if (m.k === 's') anteprima.type = 'button';
         else fuori(anteprima, pagina);
-        anteprima.setAttribute('aria-label', tr(m.k === 's' ? 'Guarda in 3D' : 'Apri su Wikimedia Commons') + ': ' + nome);
+        anteprima.setAttribute('aria-label', tr(m.k === 's' ? 'Guarda in 3D' : 'Apri su Wikimedia Commons') + duePunti() + nome);
         if (m.i) {
           var img = el('img');
           img.loading = 'lazy';
@@ -1016,7 +1018,7 @@
             chiudiAperti();
             var f = el('iframe');
             f.src = 'https://sketchfab.com/models/' + encodeURIComponent(m.u) + '/embed?autostart=1&dnt=1&ui_theme=dark';
-            f.title = tr('Modello 3D') + ': ' + nome;
+            f.title = tr('Modello 3D') + duePunti() + nome;
             f.allow = 'autoplay; fullscreen; xr-spatial-tracking';
             f.setAttribute('allowfullscreen', '');
             li.classList.add('aperto');
@@ -1495,7 +1497,7 @@
       dt.className = 'nomi-antichi';
       dt.textContent = tr(nomi.length > 1 ? 'Nomi antichi' : 'Nome antico');
       dd.textContent = nomi.map(function (n) {
-        var detto = [LINGUE_ANTICHE[n[2]] ? tr(LINGUE_ANTICHE[n[2]]) : '', n[1] || ''].filter(Boolean).join(': ');
+        var detto = [LINGUE_ANTICHE[n[2]] ? tr(LINGUE_ANTICHE[n[2]]) : '', n[1] || ''].filter(Boolean).join(duePunti());
         return n[0] + (detto ? ' (' + detto + ')' : '');
       }).join(' · ') + ' ';
       var fonte = document.createElement('small');
@@ -1612,7 +1614,7 @@
       if (gruppi[a[1]]) gruppi[a[1]].push(link + A.sicuro(a[0]) + ' <span aria-hidden="true">↗</span></a>');
     });
     [['s', tr('Archivi degli studiosi')], ['r', tr('Registri ufficiali')], ['e', tr('Enciclopedie')]].forEach(function (g) {
-      if (gruppi[g[0]].length) h += '<p class="archivi"><strong>' + A.sicuro(g[1]) + ':</strong> ' + gruppi[g[0]].join(' · ') + '</p>';
+      if (gruppi[g[0]].length) h += '<p class="archivi"><strong>' + A.sicuro(g[1]) + duePunti().replace(/ $/, '') + '</strong> ' + gruppi[g[0]].join(' · ') + '</p>';
     });
     if (x.gn) {
       /* la citazione chiesta dalla licenza CC BY 4.0: codice della scheda, autore, anno */
@@ -2067,7 +2069,7 @@
     var corpo = [tr('Che cosa è sbagliato? (nome, posizione, data, tipo, testo, foto…)'), '', '',
       tr('Qual è il dato giusto, e dove lo hai letto? (se lo sai)'), '', '', '---', tr('Atlante Archeologico'),
       tr('Luogo: {nome}', { nome: nomeDi(s) }) + ' · ' + L.nome(s.paese) + ' · ' + s.id, link,
-      tr('Lingua dell\'app') + ': ' + L.NOMI_LINGUE[L.attuale()]].join('\n');
+      tr('Lingua dell\'app') + duePunti() + L.NOMI_LINGUE[L.attuale()]].join('\n');
     return 'mailto:' + indirizzoSegnalazioni() + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(corpo);
   }
   /* Resta anche la segnalazione pubblica sul progetto dell'Atlante (GitHub, serve un account gratuito).
@@ -3180,17 +3182,17 @@
     if (!s.curato && !(s.fama >= 20)) return null;
     var nome = A.semplifica(nomeGioco(s)), quando = s.annoStimato ? '' : quandoDi(s);
     var tutti = [
-      s.tipo ? tr('Tipo di luogo') + ': ' + L.nome(s.tipo) : '',
-      quando ? tr('Datazione') + ': ' + quando : '',
-      s.civilta ? tr('Civiltà') + ': ' + L.nome(s.civilta) : '',
-      s.paese ? tr('Paese') + ': ' + L.nome(s.paese) : ''
+      s.tipo ? tr('Tipo di luogo') + duePunti() + L.nome(s.tipo) : '',
+      quando ? tr('Datazione') + duePunti() + quando : '',
+      s.civilta ? tr('Civiltà') + duePunti() + L.nome(s.civilta) : '',
+      s.paese ? tr('Paese') + duePunti() + L.nome(s.paese) : ''
     ].filter(function (x) { return x && A.semplifica(x).indexOf(nome) < 0; });
     return tutti.length >= 3 ? tutti.slice(-3) : null;
   }
   /* nei giochi il nome si deve poter leggere: se quello originale non ha lettere latine (giapponese, cirillico…) uso la traduzione */
   function nomeGioco(s) { var n = nomeDi(s); return /[A-Za-z]/.test(n) ? n : altroNome(s) || n; }
   function spiegaCivilta(s) {
-    return [tr('Civiltà') + ': ' + L.nome(s.civilta), quandoDi(s) ? tr('Datazione') + ': ' + quandoDi(s) : ''].filter(Boolean).join(' · ');
+    return [tr('Civiltà') + duePunti() + L.nome(s.civilta), quandoDi(s) ? tr('Datazione') + duePunti() + quandoDi(s) : ''].filter(Boolean).join(' · ');
   }
   giochi = Giochi.collega({
     bottone: $('apri-giochi'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); }, prefisso: 'archeologico',
@@ -3225,7 +3227,7 @@
         return A.domandaNomeAntico(voci, fascia, rng, { antico: function (s) { return NOMI_ANTICHI[s.id] || ''; }, nome: nomeGioco,
           id: function (s) { return s.id; }, paese: function (s) { return s.paese; },
           bandiera: function (s) { return Giochi.emoji(A.bandieraDi(s.paese, BANDIERE)); },
-          spiega: function (s) { return tr('Nome antico secondo Pleiades') + ': ' + NOMI_ANTICHI[s.id] + ' → ' + nomeGioco(s); } });
+          spiega: function (s) { return tr('Nome antico secondo Pleiades') + duePunti() + NOMI_ANTICHI[s.id] + ' → ' + nomeGioco(s); } });
       }
     }
   });

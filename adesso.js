@@ -11,6 +11,8 @@
 var Adesso = (function () {
   'use strict';
   var QUANTI = 40;
+  /* in francese prima dei due punti va uno spazio (Archeologico, 26/12/2026) */
+  function duePunti() { return typeof document !== 'undefined' && /^fr/i.test((document.documentElement || {}).lang || '') ? '\u00a0: ' : ': '; }
   function sicuro(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* mesi: [11, 12, 1] o { da: 11, a: 1 } (anche a cavallo dell'anno) */
   function nelMese(mesi, m) {
@@ -48,7 +50,7 @@ var Adesso = (function () {
         '<p class="adesso-nota" role="status">' + sicuro(detto || (l.length > QUANTI ? tr('Ne mostro {n} di {m}.').replace('{n}', QUANTI).replace('{m}', l.length) : l.length ? '' : tr('Niente di particolare in questo mese.'))) + '</p>' +
         '<ul class="adesso-voci">' + l.slice(0, QUANTI).map(function (x) {
           return '<li><button type="button" data-id="' + sicuro(x.id) + '"><strong>' + sicuro(x.nome) + '</strong>' + (x.km != null ? ' <span class="distanza">' + sicuro(w.Vicino.scriviKm(x.km, lingua())) + '</span>' : '') +
-            '<small>' + sicuro(x.motivo) + '</small></button>' + (x.fonte ? '<a class="adesso-fonte" href="' + sicuro(x.fonte.url) + '" target="_blank" rel="noopener">' + sicuro(tr('Fonte')) + ': ' + sicuro(x.fonte.nome) + '</a>' : '') + '</li>'; }).join('') + '</ul>';
+            '<small>' + sicuro(x.motivo) + '</small></button>' + (x.fonte ? '<a class="adesso-fonte" href="' + sicuro(x.fonte.url) + '" target="_blank" rel="noopener">' + sicuro(tr('Fonte')) + duePunti() + sicuro(x.fonte.nome) + '</a>' : '') + '</li>'; }).join('') + '</ul>';
     }
     function apri() {
       if (!box) {

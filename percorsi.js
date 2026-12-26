@@ -7,6 +7,8 @@
      percorsi: promessa o elenco }) → { apri, chiudi, disegna, controllaLink }   link: #percorso=<id>   Prova: prove/prova_percorsi.mjs */
 var Percorsi = (function () {
   'use strict';
+  /* in francese prima dei due punti va uno spazio (Archeologico, 26/12/2026) */
+  function duePunti() { return typeof document !== 'undefined' && /^fr/i.test((document.documentElement || {}).lang || '') ? '\u00a0: ' : ': '; }
   function sicuro(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nella(t, l) { return typeof t === 'string' ? t : t ? t[l] || t.en || t.it || '' : ''; }
   /* solo percorsi interi, con le tappe che l'atlante conosce davvero */
@@ -20,7 +22,7 @@ var Percorsi = (function () {
     w = w || window; if (!o.bottone) return null;
     var doc = w.document, tr = o.tr || String, box = null, tutti = [], per = null, n = 0; o.bottone.hidden = true;
     function lingua() { return o.lingua ? o.lingua() : 'it'; }
-    function fonte(f) { return !f || !f.nome ? '' : '<p class="percorsi-nota">' + sicuro(tr('Fonte')) + ': ' + (/^https:\/\//.test(f.url || '') ? '<a href="' + sicuro(f.url) + '" target="_blank" rel="noopener">' + sicuro(f.nome) + '</a>' : sicuro(f.nome)) + '</p>'; }
+    function fonte(f) { return !f || !f.nome ? '' : '<p class="percorsi-nota">' + sicuro(tr('Fonte')) + duePunti() + (/^https:\/\//.test(f.url || '') ? '<a href="' + sicuro(f.url) + '" target="_blank" rel="noopener">' + sicuro(f.nome) + '</a>' : sicuro(f.nome)) + '</p>'; }
     function b(a, t, c) { return '<button type="button" data-a="' + a + '"' + (c ? ' class="' + c + '"' : '') + '>' + sicuro(tr(t)) + '</button>'; }
     function disegna() {
       if (!box || box.hidden) return;

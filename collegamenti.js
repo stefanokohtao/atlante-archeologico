@@ -52,11 +52,13 @@ var Collegamenti = (function () {
     if (p && ebirdValido(p.ebird)) r.push(['eBird', 'https://ebird.org/species/' + p.ebird]);
     return r;
   }
+  /* in francese prima dei due punti va uno spazio (Archeologico, 26/12/2026) */
+  function duePunti() { return typeof document !== 'undefined' && /^fr/i.test((document.documentElement || {}).lang || '') ? '\u00a0: ' : ': '; }
   function app(p, tr, lingua) {
     tr = tr || function (s) { return s; };
     var r = indirizziApp(p, lingua, tr);
     if (!r.length) return '';
-    return '<p class="nota collegamenti">' + sicuro(tr('Scopri di più su')) + ': ' + r.map(function (x) {
+    return '<p class="nota collegamenti">' + sicuro(tr('Scopri di più su')) + duePunti() + r.map(function (x) {
       return '<a href="' + sicuro(x[1]) + '" target="_blank" rel="noopener noreferrer">' + sicuro(x[0]) + '</a>';
     }).join(' · ') + '</p>';
   }
@@ -72,7 +74,7 @@ var Collegamenti = (function () {
     tr = tr || function (s) { return s; };
     var r = indirizziCorreggi(p);
     if (!r.length) return '';
-    return '<div class="correggi"><p class="nota">' + sicuro(tr('Correggi alla fonte')) + ': ' + r.map(function (x) {
+    return '<div class="correggi"><p class="nota">' + sicuro(tr('Correggi alla fonte')) + duePunti() + r.map(function (x) {
       return '<a href="' + sicuro(x[1]) + '" target="_blank" rel="noopener noreferrer">' + sicuro(x[0]) + '</a>';
     }).join(' · ') + '</p><p class="nota correggi-come">' + sicuro(tr('Chiunque può migliorare questi archivi liberi: al prossimo aggiornamento mensile la correzione arriva anche qui.')) + '</p></div>';
   }

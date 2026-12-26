@@ -197,12 +197,14 @@ var Posto = (function () {
 
   /* ---------- html di ogni parte (funzioni pure); '' = la parte non si mostra ---------- */
   function T(o) { return (o && o.tr) || function (s) { return s; }; }
+  /* in francese prima dei due punti va uno spazio (Archeologico, 26/12/2026) */
+  function duePunti() { return typeof document !== 'undefined' && /^fr/i.test((document.documentElement || {}).lang || '') ? '\u00a0: ' : ': '; }
   function sezione(nome, titolo, corpo) { return '<section class="posto-parte posto-' + nome + '"><h3 class="posto-titolo">' + sicuro(titolo) + '</h3>' + corpo + '</section>'; }
   var html = {
     guida: function (g, o) {
       var tr = T(o); if (!g || !g.titolo || !urlBuono(g.url)) return '';
       var inglese = g.lingua === 'en' && lin(o) !== 'en';
-      return sezione('guida', tr('Guida di viaggio') + ': ' + g.titolo + (inglese ? ' (' + tr('in inglese') + ')' : ''),
+      return sezione('guida', tr('Guida di viaggio') + duePunti() + g.titolo + (inglese ? ' (' + tr('in inglese') + ')' : ''),
         (g.testo ? '<p class="posto-testo"' + (inglese ? ' lang="en"' : '') + '>' + sicuro(g.testo) + '</p>' : '') +
         '<p class="posto-link">' + link(g.url, tr('Leggi la guida su Wikivoyage')) + '</p>');
     },
@@ -222,7 +224,7 @@ var Posto = (function () {
       var tr = T(o); s = s || {};
       var u = urlBuono(s.sito), frasi = { si: 'Accessibile in sedia a rotelle', aiuto: 'Accessibile in sedia a rotelle con aiuto', no: 'Non accessibile in sedia a rotelle' };
       var righe = [];
-      if (u) righe.push('<p class="posto-link">' + sicuro(tr('Sito ufficiale')) + ': ' + link(u, dominio(u)) + '</p>');
+      if (u) righe.push('<p class="posto-link">' + sicuro(tr('Sito ufficiale')) + duePunti() + link(u, dominio(u)) + '</p>');
       if (frasi[s.sedia]) righe.push('<p class="posto-sedia"><span aria-hidden="true">♿</span> ' + sicuro(tr(frasi[s.sedia])) + '</p>');
       if (!righe.length) return '';
       if (s.qid && qidBuono(s.qid)) righe.push('<p class="posto-fonte">' + link(url.wikidata(s.qid), tr('secondo Wikidata')) + '</p>');
