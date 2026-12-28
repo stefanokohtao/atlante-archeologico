@@ -264,6 +264,32 @@
     };
   }
   var CREDITI = crediti();
+  /* I crediti della mappa sono dovuti per licenza e devono leggersi (stile.css li tiene nello spazio libero). Si misura subito dopo la
+     nascita della mappa, non al suo «load»: col Mac o il telefono lenti il «load» arriva dopo molti secondi, e intanto la striscia delle
+     foto copriva i crediti e sul telefono la scheda li nascondeva (collaudo d'apertura del Metodo, 28/12/2026).
+     --crediti = altezza della riga dei crediti in basso (aperta o chiusa): la striscia delle foto sta sempre sopra di lei;
+     --galleria = altezza della striscia delle foto: il suggerimento sul telefono sta sopra di lei anche col testo grande;
+     --sotto = altezza della scheda quando sul telefono sale dal basso: i crediti stanno sopra di lei, come nel modello. */
+  function spazioCrediti() {
+    var angolo = document.querySelector('.maplibregl-ctrl-bottom-right');
+    function altezzaCrediti() {
+      var h = angolo ? Math.ceil(angolo.getBoundingClientRect().height) : 0, g = $('galleria');
+      document.documentElement.style.setProperty('--crediti', Math.max(h, 20) + 'px');
+      document.documentElement.style.setProperty('--galleria', (g && !g.hidden ? Math.ceil(g.getBoundingClientRect().height) : 0) + 'px');
+    }
+    function altezzaScheda() {
+      var s = $('scheda');
+      document.documentElement.style.setProperty('--sotto', TELEFONO.matches && s && !s.hidden ? Math.ceil(s.getBoundingClientRect().height) + 'px' : '0px');
+    }
+    altezzaCrediti(); altezzaScheda();
+    if (typeof ResizeObserver !== 'undefined') {
+      var guarda = new ResizeObserver(altezzaCrediti);
+      if (angolo) guarda.observe(angolo);
+      if ($('galleria')) guarda.observe($('galleria'));
+      new ResizeObserver(altezzaScheda).observe($('scheda'));
+    }
+    if (TELEFONO.addEventListener) TELEFONO.addEventListener('change', altezzaScheda);
+  }
   /* Le scritte dei bottoni della mappa nella lingua dell'app (altrimenti MapLibre le scrive sempre in inglese). */
   function scritteMappa() {
     return {
@@ -372,6 +398,7 @@
        da vicino (zoom 9 e oltre) si inclina e si gira liberamente: la vista 3D del sito (zoom 11,6, inclinata 58) resta come prima */
     if (window.Globo) globoDritto = Globo.collega({ mappa: mappa, tr: tr });
     mappa.on('sourcedata', function (e) { if (e.sourceDataType === 'metadata') mappaNellaLingua(); });
+    spazioCrediti();
   } catch (e) {
     $('mappa-errore').hidden = false;
     $('mappa-errore').textContent = tr('Questo dispositivo non riesce a disegnare la mappa 3D. L\'elenco e le schede funzionano lo stesso.');
@@ -1757,6 +1784,7 @@
       var li = document.createElement('li');
       var b = document.createElement('button');
       b.type = 'button';
+      b.dataset.id = s.id;     /* per il collaudo d'apertura del Metodo (App.apri del primo luogo dell'elenco) */
       b.innerHTML = '<i' + (s.unesco ? ' class="oro" title="' + A.sicuro(tr('Patrimonio UNESCO')) + '"' : '') + ' style="background:' + A.epocaDi(s.anno).colore + '"></i>' +
         '<span><strong>' + A.sicuro(nomeDi(s)) + '</strong><small>' +
         (altroNome(s) ? '<em>' + A.sicuro(altroNome(s)) + '</em> · ' : '') +
@@ -3969,21 +3997,6 @@
       /* Sui telefoni la riga dei crediti parte chiusa (si apre toccando la «i»), per non coprire le foto. */
       var crediti = document.querySelector('.maplibregl-ctrl-attrib');
       if (crediti && TELEFONO.matches) crediti.classList.remove('maplibregl-compact-show');
-      /* i crediti della mappa sono dovuti per licenza e devono leggersi: la striscia delle foto sta sempre sopra di loro.
-         --crediti = altezza della riga dei crediti in basso (aperta o chiusa), letta ogni volta che cambia */
-      var angolo = document.querySelector('.maplibregl-ctrl-bottom-right');
-      /* --galleria = altezza della striscia delle foto: il suggerimento sul telefono sta sopra di lei anche col testo grande */
-      function altezzaCrediti() {
-        var h = angolo ? Math.ceil(angolo.getBoundingClientRect().height) : 0, g = $('galleria');
-        document.documentElement.style.setProperty('--crediti', Math.max(h, 20) + 'px');
-        document.documentElement.style.setProperty('--galleria', (g && !g.hidden ? Math.ceil(g.getBoundingClientRect().height) : 0) + 'px');
-      }
-      altezzaCrediti();
-      if (typeof ResizeObserver !== 'undefined') {
-        var guarda = new ResizeObserver(altezzaCrediti);
-        if (angolo) guarda.observe(angolo);
-        if ($('galleria')) guarda.observe($('galleria'));
-      }
     });
   }
 
@@ -3993,5 +4006,11 @@
     sfondo: impostaSfondo, rilievi: impostaRilievi, vola: function (id) { if (perId[id]) voloRavvicinato(perId[id]); },
     lingua: cambiaLingua,
     confronta: function (ids) { confronto = ids.map(function (i) { return perId[i]; }).filter(Boolean); apriNumeri(true); }
+  };
+  /* come il modello: il collaudo d'apertura del Metodo (strumenti/collaudo_apertura.mjs) con App controlla anche i punti disegnati e il
+     volo verso il primo luogo. Niente cambiaLingua: il collaudo allora cambia lingua coi bottoni, come una persona (28/12/2026) */
+  window.App = {
+    mappa: function () { return mappa; },
+    apri: function (id, vola) { if (perId[id]) apriSito(perId[id], vola !== false); }
   };
 })();

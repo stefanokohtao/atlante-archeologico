@@ -394,7 +394,19 @@ table.confronto thead th { font-size: 0.9375rem; }
   #app:has(#scheda:not([hidden])) #galleria { right: calc(25rem + 24px); }
   #app:has(#scheda:not([hidden])) #suggerimento { display: none; }
   #app:has(#scheda:not([hidden])) .maplibregl-ctrl-top-right { right: calc(25rem + 12px); }
-  .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right, #galleria { transition: right .25s; }
+  /* i crediti della mappa sono dovuti per licenza: con la scheda aperta stanno nello spazio libero a sinistra della scheda, a capo se
+     serve, e la striscia delle foto sale sopra di loro (--crediti la misura app.js). Prima correvano sotto la scheda (coperti al 39 %:
+     collaudo d'apertura del Metodo, 28/12/2026); come `spazioPannello` del modello */
+  #app:has(#scheda:not([hidden])) .maplibregl-ctrl-bottom-right { right: calc(25rem + 24px); max-width: calc(100% - 25rem - 36px); }
+  /* i crediti invece saltano subito al loro posto: con lo spostamento animato, a computer carico restavano per secondi sotto la scheda */
+  .maplibregl-ctrl-top-right, #galleria { transition: right .25s; }
+}
+@media (max-width: 900px), (max-height: 500px) {
+  /* sul telefono la scheda sale dal basso: la «i» dei crediti (e i crediti aperti) stanno sopra di lei, non dietro (--sotto da app.js) */
+  .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { bottom: var(--sotto, 0px); }
+  /* con la scheda aperta zoom e bussola vanno via (con le dita si fa lo stesso) e tornano quando si chiude: la «i» dei crediti, sopra
+     la scheda, ci finiva addosso (collaudo d'apertura del Metodo sul Pixel 7, 28/12/2026; come Fauna e Personaggi) */
+  #app:has(#scheda:not([hidden])) .maplibregl-ctrl-top-right { display: none; }
 }
 @media (max-width: 900px), (max-height: 500px) {
   #comandi { top: 64px; left: 12px; max-width: none; }
@@ -1038,6 +1050,10 @@ html { font-size: calc(100% * var(--aa, 1)); }
   .maplibregl-ctrl-group button { width: 44px; height: 44px; }
   .maplibregl-ctrl-attrib-button { width: 44px !important; height: 44px !important; min-height: 44px; background-size: 24px; background-position: center; background-repeat: no-repeat; }
   .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; }
+  /* crediti chiusi: un tondino bianco intero sotto la «i»; aperti: le scritte non finiscono sotto il bottone (Fauna e Personaggi, 28/12/2026) */
+  .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { width: 44px; height: 44px; padding: 0; border-radius: 22px; }
+  .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-button { top: 0; right: 0; background-color: transparent; }
+  .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-right: 48px; }
   /* i collegamenti brevi in fila («Waze» in «Apri questo posto in», fonti, crediti): almeno 44 di larghezza, come nel modello (26/12/2026) */
   .collegamenti a, .portami-altre a, .fonti a, .crediti a { display: inline-block; padding: 13px 4px; min-width: 44px; text-align: center; }
   .percorsi-nota a { display: inline-block; padding: 12px 4px; min-width: 44px; }   /* «Fonte: Wikipedia» nelle tappe dei percorsi */
