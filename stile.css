@@ -1080,3 +1080,46 @@ html { font-size: calc(100% * var(--aa, 1)); }
   font-synthesis: none; font-size: .95rem; line-height: 1.2; letter-spacing: .3px; white-space: nowrap; background: var(--carta); color: var(--accento);
   border: 1px solid var(--accento); box-shadow: var(--ombra); cursor: pointer; }
 .globo-raddrizza[hidden] { display: none; }
+
+/* «Biglietti ufficiali» e «App ufficiale» (28/12/2026): stessi bottoni di «Sito ufficiale» */
+.biglietti { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.biglietti small { flex-basis: 100%; }
+
+/* «Ascolta la scheda» (voce.js, pezzo comune; regola del modello con i colori dell'Atlante) */
+.voce-riga { margin: 10px 0; }
+.voce-ascolta[aria-pressed=true] { background: var(--accento); color: #fff; border-color: var(--accento); }
+
+/* Benvenuto alla prima apertura (28/12/2026): quattro porte in cima al pannello, sparisce al primo tocco (app.js) */
+.benvenuto { position: relative; margin: 4px 0 14px; padding: 12px 12px 12px; border: 1.5px solid var(--bronzo); border-radius: 12px;
+  background: linear-gradient(180deg, #fbf6ec, var(--carta-2)); box-shadow: 0 2px 8px rgba(60, 40, 10, .12); }
+.benvenuto[hidden] { display: none; }
+.benvenuto h2 { margin: 0 34px 4px 0; font-size: 1.0625rem; }
+.benvenuto .nota { margin: 0 0 10px; }
+.benvenuto-porte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.benvenuto-porte button { min-height: 52px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--bronzo-scuro); background: #fff;
+  color: var(--accento); font: inherit; font-family: var(--font-menu); font-size: 0.9375rem; line-height: 1.2; text-align: left; cursor: pointer; }
+.benvenuto-porte button span { display: block; font-size: 1.25rem; line-height: 1.1; margin-bottom: 2px; }
+@media (hover: hover) { .benvenuto-porte button:hover { background: var(--carta); } }
+.benvenuto-via { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--tenue);
+  font-size: 1.375rem; line-height: 1; cursor: pointer; border-radius: 8px; }
+.testo-grande .benvenuto-porte { grid-template-columns: 1fr; }
+
+/* «Per insegnanti e famiglie» (28/12/2026) */
+.insegnanti-lista { margin: 4px 0 10px; padding-left: 20px; }
+.insegnanti-lista li { margin: 6px 0; line-height: 1.45; }
+
+/* «Stampa» della scheda (28/12/2026): su carta solo la scheda aperta, in nero su bianco, senza bottoni né mappa.
+   Vale solo quando si preme «Stampa» (classe stampa-scheda messa da app.js), non per la stampa di tutta la pagina dal menu */
+@media print {
+  body.stampa-scheda > *:not(#app), body.stampa-scheda #app > *:not(#scheda) { display: none !important; }
+  body.stampa-scheda, body.stampa-scheda #app { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+  body.stampa-scheda #scheda { position: static !important; width: auto !important; max-width: none !important; height: auto !important;
+    max-height: none !important; overflow: visible !important; box-shadow: none !important; border: 0 !important; background: #fff !important; }
+  body.stampa-scheda #scheda, body.stampa-scheda #scheda * { color: #000 !important; background: transparent !important; text-shadow: none !important; }
+  body.stampa-scheda #scheda button, body.stampa-scheda #chiudi, body.stampa-scheda #scheda .azioni, body.stampa-scheda #scheda .avviso-lingua,
+  body.stampa-scheda #scheda .nota-mia, body.stampa-scheda #scheda .voce-riga, body.stampa-scheda #scheda .vicini, body.stampa-scheda #scheda .ponte, body.stampa-scheda #scheda [role="status"],
+  body.stampa-scheda #scheda iframe { display: none !important; }
+  body.stampa-scheda #scheda img { max-width: 60% !important; height: auto !important; }
+  body.stampa-scheda #scheda a::after { content: " (" attr(href) ")"; font-size: .8em; word-break: break-all; }
+  body.stampa-scheda #scheda a[href^="mailto:"]::after { content: ""; }
+}

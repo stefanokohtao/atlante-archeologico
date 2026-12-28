@@ -6,6 +6,8 @@
      acqua     gocce e bolle            (Immersioni)
      cristallo bicchieri che risuonano  (Vino)
      lira      corda pizzicata antica   (Archeologico)
+     pietra    litofono, pietre che suonano  (Terra Viva)
+     kalimba   lamelle pizzicate col pollice (Giochi del Mondo)
    Tutto è sintetizzato al momento (nessun file da scaricare, funziona anche senza rete), su una scala pentatonica:
    le note stanno sempre bene insieme. Volume basso, un filo di riverbero, niente «buzzer» per gli errori.
    Il motore dei giochi (giochi.js) lo usa da solo se il file c'è: l'atlante sceglie solo il timbro con «suoni: 'legno'».
@@ -20,7 +22,9 @@ var Suoni = (function () {
     legno: { base: 67, voce: 'marimba' },
     acqua: { base: 69, voce: 'goccia' },
     cristallo: { base: 76, voce: 'vetro' },
-    lira: { base: 62, voce: 'corda' }
+    lira: { base: 62, voce: 'corda' },
+    pietra: { base: 64, voce: 'litofono' },
+    kalimba: { base: 69, voce: 'lamella' }
   };
   /* le frasi: [grado della pentatonica maggiore, quando (s), quanto dura (s), forza 0..1]; grado 5 = l'ottava sopra */
   var FRASI = {
@@ -103,6 +107,18 @@ var Suoni = (function () {
       inviluppo(ac, g, t, v * 0.75, 0.003, d * 1.3);
       o.connect(fl); fl.connect(g); g.connect(u); o.start(t); o.stop(t + d * 1.3 + 0.05);
       seno(ac, u, f, t, d * 1.3, v * 0.45, 'triangle');
+    },
+    /* litofono: barra di pietra, colpo sordo un'ottava sotto e parziale alta che si spegne presto; coda corta e asciutta */
+    litofono: function (ac, u, f, t, d, v) {
+      seno(ac, u, f, t, d * 0.8, v * 0.95);
+      seno(ac, u, f * 2.756, t, d * 0.22, v * 0.3);
+      seno(ac, u, f * 0.5, t, 0.06, v * 0.3);
+    },
+    /* kalimba: lamella pizzicata, nota rotonda e lunga con un «tic» metallico leggero all'inizio */
+    lamella: function (ac, u, f, t, d, v) {
+      seno(ac, u, f, t, d * 1.25, v * 0.9);
+      seno(ac, u, f * 2, t, d * 0.5, v * 0.16);
+      seno(ac, u, f * 5.8, t, 0.06, v * 0.12);
     }
   };
 

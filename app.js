@@ -77,6 +77,23 @@
   }
   var LINK = {};               // sito ufficiale di ogni sito, quando gli archivi lo registrano
   function sitoUfficiale(s) { var u = LINK[s.id] || ''; return /^https?:\/\/[^\s"<>]+$/.test(u) ? u : ''; }
+  var BIGLIETTI = {};          // biglietteria e app ufficiali dei siti più visitati (strumenti/biglietti_a_mano.json → dati/extra, chiave «b»)
+  /* «Biglietti ufficiali» e «App ufficiale»: solo pagine dell'ente o del rivenditore che l'ente indica, decise a mano */
+  function bigliettiUfficiali(s) {
+    var b = BIGLIETTI[s.id], pezzi = [];
+    if (!b) return '';
+    function link(dove, testo) {
+      if (!/^https:\/\/[^\s"<>]+$/.test(dove || '')) return;
+      pezzi.push('<a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(dove) + '" title="' +
+        A.sicuro(tr('Si apre in una nuova scheda: {indirizzo}', { indirizzo: dove.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] })) + '">' +
+        A.sicuro(testo) + ' <span aria-hidden="true">↗</span></a>');
+    }
+    link(b.biglietti, '🎟 ' + tr('Biglietti ufficiali'));
+    link(b.ios, tr('App ufficiale per iPhone'));
+    link(b.android, tr('App ufficiale per Android'));
+    if (!pezzi.length) return '';
+    return '<p class="biglietti">' + pezzi.join(' ') + (b.quando ? ' <small class="nota">' + A.sicuro(tr('Indirizzi ufficiali controllati il {data}.', { data: b.quando })) + '</small>' : '') + '</p>';
+  }
   var FILE_CURATI = ['dati/siti_1.json', 'dati/siti_2.json', 'dati/siti_3.json'];
   var ZOOM_ZONA = 8;           // da questo ingrandimento si cercano anche i siti minori della zona
   var MAX_ELENCO = 150;
@@ -567,7 +584,8 @@
     /* I dati possono arrivare dopo la mappa: riprovo per qualche secondo finché il sito è in elenco. */
     var ricordato = '';
     try { ricordato = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
-    if (ricordato) {
+    if (ricordato === 'insegnanti') { if ($('scheda').getAttribute('data-sito') !== 'insegnanti') apriInsegnanti(); }
+    else if (ricordato) {
       var giri = 0, attesa = setInterval(function () {
         if (perId[ricordato]) { clearInterval(attesa); if ($('scheda').hidden) apriSito(perId[ricordato], true); }
         else if (++giri > 60) clearInterval(attesa);
@@ -1451,6 +1469,7 @@
           if (x.t) TESTI_STUDIOSI.testi[q] = x.t;
           if (x.n) TESTI_STUDIOSI.nomi[q] = x.n;
           if (x.k) LINK[q] = x.k;
+          if (x.b) BIGLIETTI[q] = x.b;
           if (x.u) LINK_UNESCO[q] = x.u;
           if (x.a) ANTICHI[q] = x.a;
           if (x.r) RICERCHE[q] = x.r;
@@ -1836,6 +1855,7 @@
   function apriDaIndirizzo() {
     var id = '';
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    if (id === 'insegnanti') { if ($('scheda').getAttribute('data-sito') !== 'insegnanti') apriInsegnanti(); return; }
     if (id && perId[id] && ($('scheda').hidden || schedaAperta !== perId[id])) apriSito(perId[id], true);
   }
   window.addEventListener('hashchange', apriDaIndirizzo);
@@ -1846,6 +1866,7 @@
 
   var schedaAperta = null, zonaAperta = null;
   function chiudiScheda() {
+    if (voceScheda) voceScheda.ferma();
     schedaAperta = null;
     $('scheda').hidden = true;
     $('scheda').removeAttribute('data-sito');     /* una risposta in ritardo non deve riaprire la scheda chiusa */
@@ -1899,7 +1920,7 @@
       A.sicuro(link) + '">' + A.sicuro(tr('Leggi tutto sulla Viquipèdia')) + '</a></p></section>';
   }
   function blocco(titolo, testo, traducibile, ancheTitolo) {
-    return testo ? '<h3' + (ancheTitolo ? ' data-tr' : '') + '>' + titolo + '</h3><p' + (traducibile ? ' data-tr' : '') + '>' +
+    return testo ? '<h3 class="titolo-testo"' + (ancheTitolo ? ' data-tr' : '') + '>' + titolo + '</h3><p class="testo-scheda"' + (traducibile ? ' data-tr' : '') + '>' +
       A.sicuro(testo) + '</p>' : '';
   }
 
@@ -1991,6 +2012,7 @@
     pezzi.forEach(function (el) {
       if (el.originale === undefined) el.originale = el.textContent;
       el.textContent = el.originale;
+      el.inLingua = el.getAttribute('data-da') || lingua;   // in che lingua è adesso (la voce non legge con la voce di un'altra lingua)
       el.classList.remove('in-attesa');
     });
     function qui() { return io === giroTraduzione && $('scheda').getAttribute('data-sito') === s.id && statoTr.isConnected; }
@@ -2001,7 +2023,7 @@
       /* La riga di descrizione breve può essere in un'altra lingua: la porto in quella che si sta leggendo. */
       if (lingua === L.attuale()) pezzi.forEach(function (el) {
         var da = el.getAttribute('data-da');
-        if (da && da !== lingua) traduciTesto(el.originale, da, lingua, nomiDaProteggere(s, da, lingua)).then(function (t) { if (qui()) el.textContent = t; }).catch(function () {});
+        if (da && da !== lingua) traduciTesto(el.originale, da, lingua, nomiDaProteggere(s, da, lingua)).then(function (t) { if (qui()) { el.textContent = t; el.inLingua = lingua; } }).catch(function () {});
       });
       return;
     }
@@ -2021,12 +2043,12 @@
     var pronti = scelta === 'ca' ? PREPARATI[s.id] || null : null;
     function preparato(el) { return (pronti && linguaDi(el) === 'it' && pronti[el.originale]) || ''; }
     if (pronti && pezzi.length && pezzi.every(preparato)) {
-      pezzi.forEach(function (el) { el.textContent = preparato(el); });
+      pezzi.forEach(function (el) { el.textContent = preparato(el); el.inLingua = scelta; });
       statoTr.textContent = tr('Traduzione catalana preparata per l\'Atlante con l\'intelligenza artificiale, non ancora riletta da un madrelingua.');
       return;
     }
     if (Array.isArray(salvati) && salvati.length === pezzi.length) {
-      pezzi.forEach(function (el, i) { el.textContent = salvati[i]; });
+      pezzi.forEach(function (el, i) { el.textContent = salvati[i]; el.inLingua = scelta; });
       pezzi.forEach(function (el) { el.classList.remove('in-attesa'); });
       statoTr.textContent = fine;
       return;
@@ -2042,6 +2064,7 @@
         if (!qui()) throw new Error('cambiata');
         tradotti.push(t);
         el.textContent = t;
+        el.inLingua = scelta;
         el.classList.remove('in-attesa');
       });
     }, Promise.resolve()).then(function () {
@@ -2172,6 +2195,7 @@
   }
 
   function disegnaScheda(s, d) {
+    if (voceScheda) voceScheda.ferma();   // la voce della scheda di prima non continua su questa
     var e = A.epocaDi(s.anno);
     var lingua = /^[a-z][a-z-]{1,11}$/.test(d.wikiLingua || '') ? d.wikiLingua : 'it';
     var inLingua = nomeLingua(lingua);
@@ -2208,7 +2232,11 @@
       Portami.blocco({ lat: s.lat, lon: s.lon, nome: nomeDi(s), approssimato: !!s.vaga || s.zonaKm > 0, soloZona: soloZona(s) }, function (t) { return tr(t); }) +
       /* «Prima di andare» (avvertenze.js, pezzo comune, 26/12/2026): orari e divieti del posto, niente scavi né reperti portati via */
       (typeof Avvertenze !== 'undefined' ? Avvertenze.blocco(['luogo', 'scavo'], function (t) { return tr(t); }) : '') +
+      bigliettiUfficiali(s) +
+      /* «Ascolta la scheda»: pezzo comune voce.js (28/12/2026), solo voci del dispositivo; «Stampa»: la scheda sola su carta (stile.css, @media print) */
+      (voceScheda ? voceScheda.bottone() : '') +
       '<p class="azioni"><button type="button" id="dall-alto" class="bottone-piccolo pieno">' + A.sicuro(tr('Vola sul sito in 3D')) + '</button> ' +
+      '<button type="button" id="stampa" class="bottone-piccolo">🖨 ' + A.sicuro(tr('Stampa')) + '</button> ' +
       '<button type="button" id="al-confronto" class="bottone-piccolo">' +
       A.sicuro(tr(nelConfronto ? 'Togli dal confronto' : 'Aggiungi al confronto')) + '</button>' +
       (sitoUfficiale(s) ? ' <a class="bottone-piccolo ufficiale" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(sitoUfficiale(s)) + '" title="' +
@@ -2287,6 +2315,7 @@
     $('scheda').setAttribute('data-sito', s.id);
     mostraScheda();
     $('dall-alto').addEventListener('click', function () { if (mappa) voloRavvicinato(s); });
+    $('stampa').addEventListener('click', stampaScheda);
     [['preferito', 'p'], ['visitato', 'v']].forEach(function (x) {
       $(x[0]).addEventListener('click', function () {
         segnaMio(s, x[1]);
@@ -2354,6 +2383,42 @@
       if (r && r.thumbnail && fotoSicura(r.thumbnail.source)) mettiFoto(r, nomeDi(s), cornice);
     });
     altreFoto(linguaPagina, d.wiki || s.nome, s.id, nomeDi(s));
+  }
+
+  /* «Stampa»: su carta solo la scheda aperta (stile.css, @media print con la classe stampa-scheda) */
+  function stampaScheda() {
+    if (voceScheda) voceScheda.ferma();
+    document.body.classList.add('stampa-scheda');
+    window.addEventListener('afterprint', function via() { document.body.classList.remove('stampa-scheda'); window.removeEventListener('afterprint', via); });
+    window.print();
+  }
+
+  /* «Ascolta la scheda» (voce.js, pezzo comune): la voce è collegata una volta sola alla scheda (ascolta i tocchi su #scheda-corpo);
+     legge ciò che la scheda mostra in questo momento */
+  var voceScheda = typeof Voce !== 'undefined' ? Voce.collega({ radice: $('scheda-corpo'), testi: function () { return testoDaLeggere(); },
+    tr: function (t) { return tr(t); }, locale: function () { return L.locale(); } }) : null;
+  /* si legge ciò che la scheda mostra in questo momento (anche già tradotto): nome, epoca e tipo, paese, datazione e i testi */
+  function testoDaLeggere() {
+    var c = $('scheda-corpo'), parti = [];
+    function di(sel) { var x = c.querySelector(sel); return x ? x.textContent.trim() : ''; }
+    function frase(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t && !/[.!?…:;]$/.test(t) ? t + '.' : t; }
+    parti.push(frase(di('h2')), frase(di('.etichetta')), frase(di('.dove')));
+    [].forEach.call(c.querySelectorAll('dl dt'), function (dt) {
+      var dd = dt.nextElementSibling;
+      if (dd && dt.textContent.trim() !== tr('Coordinate')) parti.push(frase(dt.textContent.trim().replace(/:$/, '') + ': ' + dd.textContent.trim()));
+    });
+    /* un testo ancora in traduzione, o rimasto in un'altra lingua (traduttore fermo, «leggi l'originale»), non si legge:
+       la voce della lingua dell'app lo storpierebbe (stessa idea di «salta» in voce.js) */
+    function altraLingua(x) {
+      return [x].concat([].slice.call(x.querySelectorAll('[data-tr]'))).some(function (el) {
+        return el.classList.contains('in-attesa') || (el.inLingua && el.inLingua !== L.attuale());
+      });
+    }
+    [].forEach.call(c.querySelectorAll('.da-ricerca, .da-pleiades, .dove[data-tr], .titolo-testo, .testo-scheda'), function (x) {
+      if (x.closest('[hidden]') || altraLingua(x)) return;
+      parti.push(frase(x.textContent));
+    });
+    return parti.filter(Boolean);   // voce.js vuole un elenco di testi: li taglia lui in frasi
   }
 
   var ridisegno = null;   // { id, alto }: la scheda aperta si ridisegna; restano la posizione e il punto in cui si scriveva (nota)
@@ -3308,6 +3373,7 @@
     percorsi = Percorsi.collega({
       bottone: $('apri-percorsi'), tr: function (t) { return tr(t); }, lingua: function () { return L.attuale(); },
       nome: function (id) { return nomeLetto(perId[id]); }, esiste: function (id) { return !!perId[id]; },
+      locale: function () { return L.locale(); },   // «Ascolta» nelle tappe (voce.js): la voce della lingua dell'app
       vola: volaTappa, apri: function (id) { if (perId[id]) apriSito(perId[id], true); },
       percorsi: fetch('dati/percorsi.json').then(function (r) { return r.json(); }).then(function (d) { return d.percorsi; })
     });
@@ -3467,6 +3533,77 @@
     mostraScheda();
   }
   $('apri-fonti').addEventListener('click', function (e) { e.preventDefault(); apriFonti(); });
+
+  /* ---------- «Per insegnanti e famiglie» (28/12/2026, dal confronto con le altre app: gli insegnanti cercano strumenti gratuiti, senza
+     account e senza pubblicità, ma nessuno glielo diceva). Si apre dal pannello, dal benvenuto e con il link …/#insegnanti.
+     Testi scritti con l'IA, da far rileggere a un insegnante: lo dice la pagina stessa. ---------- */
+  var INSEGNANTI = {
+    lezione: ['Apri un percorso guidato, per esempio «Le sette meraviglie del mondo antico», e seguite insieme le tappe sulla mappa: ogni tappa ha un breve testo e la sua fonte.',
+      'Ogni tappa si può ascoltare con «🔊 Ascolta»; nella scheda del luogo, «🔊 Ascolta la scheda» la legge ad alta voce e «🖨 Stampa» la mette su carta, senza la mappa.',
+      'Chiudete con un gioco a squadre (fino a 4): «In fila nel tempo» o «Come si chiamava?». Nella fascia «Piccoli (6-8)» la voce legge le domande.',
+      'Per casa: alla fine di un gioco, «Sfida un amico» crea un link con le stesse domande; mandalo alla classe e tutti giocano la stessa partita.'],
+    idee: ['«Viaggio nel tempo» e «Imperi e regni»: fate scorrere i secoli e guardate nascere i siti e cambiare i confini (sono ricostruzioni approssimate).',
+      '«Cosa dicono gli studiosi»: quando gli archivi degli studiosi non sono d\'accordo su una data, la scheda lo dice; è un buon esercizio chiedersi perché.',
+      '«Strade romane»: accendetele sulla mappa e cercate la strada che passa più vicino alla vostra città.'],
+    dati: ['Preferiti, note, carte vinte e viaggi restano solo su questo dispositivo: non ci sono account né un server dell\'Atlante che li raccoglie.',
+      'La posizione si chiede solo quando la chiedi tu (con «Siti vicino a me» o «Qui e adesso»): l\'Atlante non la salva e non la manda a nessuno.',
+      'Nell\'Atlante non c\'è pubblicità né alcun programma che conta o segue le visite.',
+      'Mappa, foto e testi il dispositivo li chiede direttamente a chi li offre (immagini dal satellite, OpenStreetMap, Wikipedia e gli altri servizi elencati in «Fonti e licenze»), come fa qualsiasi sito.']
+  };
+  function apriInsegnanti() {
+    if (voceScheda) voceScheda.ferma();
+    function voci(lista, tag) { return '<' + tag + ' class="insegnanti-lista">' + lista.map(function (t) { return '<li>' + A.sicuro(tr(t)) + '</li>'; }).join('') + '</' + tag + '>'; }
+    var curate = siti.filter(function (s) { return s.curato; }).length;
+    $('scheda-corpo').innerHTML = '<h2>' + A.sicuro(tr('Per insegnanti e famiglie')) + '</h2>' +
+      '<p>' + A.sicuro(tr('L\'Atlante è gratuito, senza pubblicità e senza iscrizione: in classe non serve creare account, e ciò che gli studenti salvano resta sul loro dispositivo.')) + '</p>' +
+      '<h3>' + A.sicuro(tr('Una lezione di 50 minuti')) + '</h3>' + voci(INSEGNANTI.lezione, 'ol') +
+      '<h3>' + A.sicuro(tr('Altre idee')) + '</h3>' + voci(INSEGNANTI.idee, 'ul') +
+      '<h3>' + A.sicuro(tr('Che cosa resta salvato e dove')) + '</h3>' + voci(INSEGNANTI.dati, 'ul') +
+      '<h3>' + A.sicuro(tr('Da sapere')) + '</h3><p class="nota">' + A.sicuro(tr('Molte schede vengono da Wikipedia e da Wikidata; le {n} schede scritte per l\'Atlante, i percorsi guidati e questa pagina sono stati scritti con l\'intelligenza artificiale e non ancora riletti da un insegnante. Se trovi un errore, nella scheda c\'è «⚑ Segnala un errore».', { n: L.numero(curate) })) + '</p>' +
+      '<p class="azioni"><button type="button" id="insegnanti-percorsi" class="bottone-piccolo pieno">' + A.sicuro(tr('Percorsi guidati')) + '</button> ' +
+      '<button type="button" id="insegnanti-giochi" class="bottone-piccolo">' + A.sicuro(tr('Giochi')) + '</button> ' +
+      '<button type="button" id="stampa" class="bottone-piccolo">🖨 ' + A.sicuro(tr('Stampa')) + '</button></p>';
+    schedaAperta = null;
+    zonaAperta = null;
+    evidenzia(null);
+    ricorda('insegnanti');
+    $('scheda').setAttribute('data-sito', 'insegnanti');
+    mostraScheda();
+    $('stampa').addEventListener('click', stampaScheda);
+    $('insegnanti-percorsi').addEventListener('click', function () { chiudiScheda(); apriQuandoPronto('apri-percorsi'); });
+    $('insegnanti-giochi').addEventListener('click', function () { chiudiScheda(); $('apri-giochi').click(); });
+  }
+  /* i percorsi arrivano dopo i siti: il loro bottone compare solo allora */
+  function apriQuandoPronto(id, giri) {
+    var b = $(id);
+    if (b && !b.hidden) { b.click(); return; }
+    if ((giri || 0) < 25) setTimeout(function () { apriQuandoPronto(id, (giri || 0) + 1); }, 200);
+  }
+  $('apri-insegnanti').addEventListener('click', function (e) { e.preventDefault(); apriInsegnanti(); });
+
+  /* ---------- Benvenuto alla prima apertura (28/12/2026): quattro porte grandi in cima al pannello invece di tutti i bottoni insieme.
+     Non copre la mappa né i suoi crediti; sparisce per sempre al primo tocco (chiave archeologico-benvenuto, strumenti/ricordi.json). ---------- */
+  var CHIAVE_BENVENUTO = 'archeologico-benvenuto';
+  function chiudiBenvenuto() {
+    $('benvenuto').hidden = true;
+    try { localStorage.setItem(CHIAVE_BENVENUTO, '1'); } catch (e) {}
+  }
+  function mostraBenvenuto() {
+    var visto = true;
+    try { visto = localStorage.getItem(CHIAVE_BENVENUTO) === '1'; } catch (e) {}
+    if (!visto) $('benvenuto').hidden = false;
+  }
+  $('benvenuto-via').addEventListener('click', chiudiBenvenuto);
+  [].forEach.call($('benvenuto').querySelectorAll('[data-porta]'), function (b) {
+    b.addEventListener('click', function () {
+      var porta = b.getAttribute('data-porta');
+      chiudiBenvenuto();
+      if (porta === 'mappa') { document.body.classList.remove('pannello-aperto'); if (mappa) mappa.getCanvas().focus({ preventScroll: true }); }
+      else if (porta === 'giochi') $('apri-giochi').click();
+      else if (porta === 'percorsi') { document.body.classList.remove('pannello-aperto'); apriQuandoPronto('apri-percorsi'); }
+      else if (porta === 'insegnanti') apriInsegnanti();
+    });
+  });
   $('apri-numeri').addEventListener('click', function () { $('scheda').hidden = true; $('scheda').removeAttribute('data-sito'); apriNumeri(true); });
   $('chiudi-numeri').addEventListener('click', function () { $('numeri').hidden = true; });
   document.addEventListener('keydown', function (e) {
@@ -3695,6 +3832,7 @@
     if (schedaAperta && !$('scheda').hidden) apriSito(schedaAperta, false);
     else if (zonaAperta && !$('scheda').hidden && $('scheda').getAttribute('data-sito') === zonaAperta.id) apriSchedaZona(zonaAperta);
     else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'fonti') apriFonti();
+    else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'insegnanti') apriInsegnanti();
   }
 
   /* la ricerca trova i siti con il nome italiano e con quelli inglese, castigliano, francese e catalano, in qualunque lingua sia l'app
@@ -3794,6 +3932,7 @@
     paesiConSiti = A.elencoPaesi(siti).filter(function (p) { return p.n >= 2; });
     applicaLingua();
     caricaAdesso(); caricaPercorsi();   // «Qui e adesso» e «Percorsi guidati» conoscono i luoghi solo da qui in poi
+    mostraBenvenuto();                  // la prima volta: le quattro porte in cima al pannello
     /* senza mappa (dispositivo che non la disegna) il link condiviso apre lo stesso la sua scheda */
     if (!mappa) apriDaIndirizzo();
     if (giochi) giochi.sfidaPronta();   // arrivo da un link «Sfida un amico» (…/#sfida=…)

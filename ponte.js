@@ -23,7 +23,11 @@ var Ponte = (function () {
     { sigla: 'personaggi', colore: '#5fa8ff', url: 'https://stefanokohtao.github.io/atlante-personaggi/',
       nome: { it: 'Atlante dei Personaggi Storici', en: 'Atlas of Historical Figures', es: 'Atlas de Personajes Históricos', fr: 'Atlas des personnages historiques', ca: 'Atles dels Personatges Històrics' } },
     { sigla: 'immersioni', colore: '#27d6e8', url: 'https://stefanokohtao.github.io/atlante-immersioni/',
-      nome: { it: 'Atlante delle Immersioni', en: 'Diving Atlas', es: 'Atlas del Buceo', fr: 'Atlas de la plongée', ca: 'Atles del Busseig' } }
+      nome: { it: 'Atlante delle Immersioni', en: 'Diving Atlas', es: 'Atlas del Buceo', fr: 'Atlas de la plongée', ca: 'Atles del Busseig' } },
+    { sigla: 'terra-viva', colore: '#b070ff', url: 'https://stefanokohtao.github.io/atlante-terra-viva/',
+      nome: { it: 'Atlante della Terra Viva', en: 'Living Earth Atlas', es: 'Atlas de la Tierra Viva', fr: 'Atlas de la Terre vivante', ca: 'Atles de la Terra Viva' } },
+    { sigla: 'giochi-del-mondo', colore: '#fff04a', url: 'https://stefanokohtao.github.io/atlante-giochi-del-mondo/',
+      nome: { it: 'Atlante dei Giochi del Mondo', en: 'Atlas of the World\'s Games', es: 'Atlas de los Juegos del Mundo', fr: 'Atlas des jeux du monde', ca: 'Atles dels Jocs del Món' } }
   ];
   /* tutte le frasi che passano da tr(): vanno in lingue.js di ogni atlante */
   var TESTI = [

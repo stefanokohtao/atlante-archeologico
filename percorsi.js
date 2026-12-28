@@ -20,18 +20,19 @@ var Percorsi = (function () {
   function dalLink(h) { var m = String(h || '').match(/[#&]percorso=([^&]+)/); if (!m) return null; try { return decodeURIComponent(m[1]); } catch (e) { return null; } }
   function collega(o, w) {
     w = w || window; if (!o.bottone) return null;
-    var doc = w.document, tr = o.tr || String, box = null, tutti = [], per = null, n = 0; o.bottone.hidden = true;
+    var doc = w.document, tr = o.tr || String, box = null, voce = null, tutti = [], per = null, n = 0; o.bottone.hidden = true;
     function lingua() { return o.lingua ? o.lingua() : 'it'; }
     function fonte(f) { return !f || !f.nome ? '' : '<p class="percorsi-nota">' + sicuro(tr('Fonte')) + duePunti() + (/^https:\/\//.test(f.url || '') ? '<a href="' + sicuro(f.url) + '" target="_blank" rel="noopener">' + sicuro(f.nome) + '</a>' : sicuro(f.nome)) + '</p>'; }
     function b(a, t, c) { return '<button type="button" data-a="' + a + '"' + (c ? ' class="' + c + '"' : '') + '>' + sicuro(tr(t)) + '</button>'; }
     function disegna() {
+      if (voce) voce.ferma();
       if (!box || box.hidden) return;
       var h = '<button type="button" class="chiudi" data-a="chiudi" aria-label="' + sicuro(tr('Chiudi')) + '">×</button>', l = lingua();
       if (!per) h += '<h2 id="percorsi-titolo">' + sicuro(tr('Percorsi guidati')) + '</h2><ul class="percorsi-elenco">' + tutti.map(function (p, i) {
         return '<li><button type="button" data-p="' + i + '"><strong>' + sicuro(nella(p.nome, l)) + '</strong><small>' + sicuro(nella(p.intro, l)) + ' ' + sicuro(tr('Tappe: {n}').replace('{n}', p.tappe.length)) + '</small></button></li>'; }).join('') + '</ul>';
       else {
         var t = per.tappe[n], ultima = n === per.tappe.length - 1;
-        h += '<p class="percorsi-nota">' + sicuro(nella(per.nome, l)) + ' · ' + sicuro(tr('Tappa {n} di {m}').replace('{n}', n + 1).replace('{m}', per.tappe.length)) + '</p><h2 id="percorsi-titolo">' + sicuro(o.nome(t.id)) + '</h2><p>' + sicuro(nella(t.testo, l)) + '</p>' + fonte(t.fonte) +
+        h += '<p class="percorsi-nota">' + sicuro(nella(per.nome, l)) + ' · ' + sicuro(tr('Tappa {n} di {m}').replace('{n}', n + 1).replace('{m}', per.tappe.length)) + '</p><h2 id="percorsi-titolo">' + sicuro(o.nome(t.id)) + '</h2><p class="da-leggere">' + sicuro(nella(t.testo, l)) + '</p>' + (voce ? voce.bottone() : '') + fonte(t.fonte) +
           (per.ia !== false ? '<p class="percorsi-nota">' + sicuro(tr('Testo scritto con l\'intelligenza artificiale, non ancora riletto da un esperto.')) + '</p>' : '') +
           '<p class="percorsi-comandi">' + (n ? b('indietro', 'Indietro') : b('elenco', 'Tutti i percorsi')) + b('scheda', 'Apri la scheda') + (ultima ? b('elenco', 'Fine', 'avanti') : b('avanti', 'Avanti', 'avanti')) + '</p>';
       }
@@ -47,13 +48,14 @@ var Percorsi = (function () {
         if (x.dataset.p != null) { per = tutti[Number(x.dataset.p)]; n = 0; mostra(); }
         else if (a === 'chiudi') chiudi(); else if (a === 'elenco') { per = null; mostra(); }
         else if (a === 'avanti') { n++; mostra(); } else if (a === 'indietro') { n--; mostra(); }
-        else if (a === 'scheda') { var id = per.tappe[n].id; box.hidden = true; o.bottone.setAttribute('data-ripresa', '1'); o.apri(id); }
+        else if (a === 'scheda') { var id = per.tappe[n].id; box.hidden = true; if (voce) voce.ferma(); o.bottone.setAttribute('data-ripresa', '1'); o.apri(id); }
       });
+      if (typeof w.Voce !== 'undefined') voce = w.Voce.collega({ radice: box, selettore: 'h2, .da-leggere', tr: tr, locale: o.locale || lingua, corto: true });   /* la tappa si può ascoltare camminando (voce.js) */
       box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); chiudi(); } });
     }
     /* dopo «Apri la scheda» il bottone riporta alla tappa dove si era */
     function apri() { crea(); if (!o.bottone.getAttribute('data-ripresa')) per = null; o.bottone.removeAttribute('data-ripresa'); box.hidden = false; mostra(); }
-    function chiudi() { if (!box || box.hidden) return; box.hidden = true; per = null; link(); o.bottone.focus(); }
+    function chiudi() { if (!box || box.hidden) return; box.hidden = true; if (voce) voce.ferma(); per = null; link(); o.bottone.focus(); }
     function controllaLink() { var id = dalLink(w.location.hash), p = tutti.filter(function (x) { return x.id === id; })[0]; if (!p) return false; crea(); per = p; n = 0; box.hidden = false; mostra(); return true; }
     var arrivati = Promise.resolve(o.percorsi).then(function (l) { tutti = buoni(l, o.esiste); o.bottone.hidden = !tutti.length; }).catch(function () {});
     o.bottone.addEventListener('click', apri);

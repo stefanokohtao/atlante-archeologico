@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Archeologia">
 <!-- Il riquadro che compare quando il link viene mandato su WhatsApp, Telegram, per mail o sui social -->
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=116">
+<link rel="stylesheet" href="stile.css?v=117">
 <!-- anteprima del link: la scrive strumenti/anteprima_link.py, non a mano -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Atlante Archeologico">
@@ -48,6 +48,18 @@
         <button id="aa" type="button">Aa</button>
       </div>
     </header>
+
+    <section id="benvenuto" class="benvenuto" hidden aria-labelledby="benvenuto-titolo">
+      <button id="benvenuto-via" type="button" class="benvenuto-via" aria-label="Non mostrarlo più" title="Non mostrarlo più">×</button>
+      <h2 id="benvenuto-titolo">Da dove vuoi cominciare?</h2>
+      <p class="nota">L'archeologia del mondo sulla mappa, con le fonti degli studiosi a confronto.</p>
+      <div class="benvenuto-porte">
+        <button type="button" data-porta="mappa"><span aria-hidden="true">🗺️</span> Esplora la mappa</button>
+        <button type="button" data-porta="giochi"><span aria-hidden="true">🎲</span> Gioca</button>
+        <button type="button" data-porta="percorsi"><span aria-hidden="true">🧭</span> Percorsi guidati</button>
+        <button type="button" data-porta="insegnanti"><span aria-hidden="true">🍎</span> Per insegnanti e famiglie</button>
+      </div>
+    </section>
 
     <label class="cerca">
       <span class="nascosto">Cerca un sito o una città</span>
@@ -143,6 +155,7 @@
       </details>
       <p id="mondo-stato" class="nota" role="status"></p>
       <p class="nota"><a href="luoghi/" title="Una pagina semplice per ogni sito con un testo, divisa per paese">Tutti i siti, paese per paese</a></p>
+      <p class="nota"><a href="#insegnanti" id="apri-insegnanti" title="Come usare l'Atlante in classe e in famiglia, e che cosa salva sul dispositivo">Per insegnanti e famiglie</a></p>
       <p class="nota"><a href="#" id="apri-fonti" title="Da dove vengono i dati, le immagini e i programmi dell'Atlante, con la licenza di ciascuno.">Fonti e licenze</a></p>
     </section>
 
@@ -156,7 +169,7 @@
   <main>
     <!-- Sul telefono qui stanno sempre in vista il bottone dei filtri e la casella di ricerca (app.js la sposta dal pannello). -->
     <div id="barra-telefono">
-      <button id="apri-pannello" type="button" aria-label="Apri o chiudi ricerca e filtri">☰ Filtri</button>
+      <button id="apri-pannello" type="button" aria-label="Menu: apri o chiudi ricerca e filtri">☰ Menu</button>
     </div>
     <div id="comandi">
       <button id="apri-comandi" type="button" aria-expanded="false" aria-controls="comandi" title="Mostra o nasconde i comandi della mappa">Mappa ▾</button>
@@ -210,29 +223,30 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="musica.js?v=116"></script>
-<script src="elisione.js?v=116"></script>
-<script src="lingue.js?v=116"></script>
-<script src="logica.js?v=116"></script>
-<script src="ricerca.js?v=116"></script>
-<script src="portami.js?v=116"></script>
-<script src="vicino.js?v=116"></script>
-<script src="suoni.js?v=116"></script>
-<script src="giochi.js?v=116"></script>
-<script src="novita.js?v=116"></script>
-<script src="collegamenti.js?v=116"></script>
-<script src="affidabilita.js?v=116"></script>
-<script src="viaggio.js?v=116"></script>
-<script src="ponte.js?v=116"></script>
-<script src="posto.js?v=116"></script>
-<script src="nomi_mappa.js?v=116"></script>
-<script src="ricordi.js?v=116"></script>
-<script src="avvertenze.js?v=116"></script>
-<script src="testo.js?v=116"></script>
-<script src="adesso.js?v=116"></script>
-<script src="percorsi.js?v=116"></script>
-<script src="globo.js?v=116"></script>
-<script src="versione.js?v=116"></script>
-<script src="app.js?v=116"></script>
+<script src="musica.js?v=117"></script>
+<script src="elisione.js?v=117"></script>
+<script src="lingue.js?v=117"></script>
+<script src="logica.js?v=117"></script>
+<script src="ricerca.js?v=117"></script>
+<script src="portami.js?v=117"></script>
+<script src="vicino.js?v=117"></script>
+<script src="suoni.js?v=117"></script>
+<script src="giochi.js?v=117"></script>
+<script src="novita.js?v=117"></script>
+<script src="collegamenti.js?v=117"></script>
+<script src="affidabilita.js?v=117"></script>
+<script src="viaggio.js?v=117"></script>
+<script src="ponte.js?v=117"></script>
+<script src="posto.js?v=117"></script>
+<script src="nomi_mappa.js?v=117"></script>
+<script src="ricordi.js?v=117"></script>
+<script src="avvertenze.js?v=117"></script>
+<script src="testo.js?v=117"></script>
+<script src="adesso.js?v=117"></script>
+<script src="percorsi.js?v=117"></script>
+<script src="globo.js?v=117"></script>
+<script src="versione.js?v=117"></script>
+<script src="voce.js?v=117"></script>
+<script src="app.js?v=117"></script>
 </body>
 </html>

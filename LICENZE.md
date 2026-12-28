@@ -42,7 +42,7 @@ La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlan
 | Mérimée, Ministère de la Culture (Francia) | Licence Ouverte 2.0 | citare la fonte (fatto) | sì |
 | Geoportale Nazionale per l'Archeologia, Ministero della Cultura (Italia) | CC BY 4.0 | citare la fonte e il codice della scheda (fatto) | sì |
 | Archivio aperto UNESCO (data.unesco.org) | condizioni del portale | citare la fonte (fatto) | da chiedere |
-| Sketchfab (modelli 3D) | la licenza di ogni modello; 7 su 249 sono «non commerciali» e 166 senza licenza letta (Sketchfab frena le richieste) | autore e licenza accanto al modello (fatto); il visore incorporato segue le regole di Sketchfab | da chiedere |
+| Sketchfab (modelli 3D) | la licenza di ogni modello; 7 su 261 sono «non commerciali» e 178 senza licenza letta (conto del 28/12/2026) (Sketchfab frena le richieste) | autore e licenza accanto al modello (fatto); il visore incorporato segue le regole di Sketchfab | da chiedere |
 | Pausania, trad. W.H.S. Jones (1918), edizione digitale Perseus | testo di pubblico dominio; edizione Perseus CC BY-SA | citare Perseus, link al passo (fatto) | sì |
 | Natural Earth (paesi e continenti per gli strumenti) | pubblico dominio | nessuno | sì |
 | Siti delle ricerche (schede «Dalle ricerche», senza Wikipedia): fatti e coordinate da articoli scientifici, registri nazionali e banche dati citati nella scheda (es. Prümers et al. 2022, *Nature* 606, e la sua tabella supplementare; XRONOS; IPHAN; INAH) | i fatti e le coordinate non sono testi protetti; ogni fonte ha le sue condizioni; i testi sono riscritti per l'Atlante, niente copiato | citare le fonti in ogni scheda (fatto) | da chiedere |

@@ -29,7 +29,8 @@ var Giochi = (function () {
 
   /* ---------- rarità dai dati veri ----------
      quanto: v => numero (più alto = più raro: per esempio 1 / osservazioni, oppure anni di età).
-     Dal più comune al più raro: 60% comuni, 25% non comuni, 12% rare, 3% leggendarie. Le voci senza numero sono comuni. */
+     Dal più comune al più raro: 60% comuni, 25% non comuni, 12% rare, 3% leggendarie. Le voci senza numero sono comuni.
+     Chi non ha il dato dà null, mai 0: se più della metà delle voci ha lo stesso numero diventano tutte rare (Terra Viva: 1.597 vulcani senza eruzioni note). */
   var QUOTE = [0.60, 0.85, 0.97];
   function rarita(voci, quanto, id) {
     id = id || function (v) { return v.id; };
@@ -245,6 +246,13 @@ var Giochi = (function () {
   }
   /* Sfida a un amico: il link contiene solo il gioco, il seme e la fascia */
   function sfida(o) { return 'sfida=' + [o.tipo || 'misto', o.seme >>> 0, o.fascia || 'ragazzi'].join('.'); }
+  /* solo voci che stanno nel dispositivo: Chrome ne elenca anche di Google, che mandano il testo a un server (28/12/2026, come voce.js).
+     null = non c'è una voce di casa in questa lingua: meglio zitti; undefined = il browser non dà un elenco, decide lui */
+  function voceDiCasa(voci, lingua) {
+    voci = [].slice.call(voci || []); if (!voci.length) return undefined;
+    var l = String(lingua || 'it').slice(0, 2).toLowerCase();
+    return voci.filter(function (v) { return v.localService !== false && String(v.lang || '').slice(0, 2).toLowerCase() === l; })[0] || null;
+  }
   /* che cosa dice la voce: domanda e risposte; il punto si mette solo se la domanda non ha già il suo segno («…Seneca?. Mongolia» no) */
   function daLeggere(testo, scelte) {
     if (!scelte || !scelte.length) return testo;
@@ -292,7 +300,9 @@ var Giochi = (function () {
       return /^(piccoli|ragazzi|grandi)$/.test(x || '') ? x : null;
     }
     function adatte() { rarDi(''); return perFascia(voci(), rar, fascia, come().id, { piccoli: o.perPiccoli, ragazzi: o.perRagazzi }[fascia]); }   // ai piccoli le carte comuni
-    function pronti() { return Object.keys(FARE).filter(function (x) { return (o.senza || []).indexOf(x) < 0 && !(o.extra || {})[x]; }); }   // un extra con lo stesso nome prende il suo posto
+    /* «Il più antico» si mostra solo se almeno 4 voci hanno l'anno (Terra Viva, 28/12/2026) */
+    function conAnni() { var a = come().anno, n = 0; return !!a && voci().some(function (v) { var x = a(v); return x !== null && x !== undefined && x !== '' && isFinite(Number(x)) && ++n >= 4; }); }
+    function pronti() { return Object.keys(FARE).filter(function (x) { return (o.senza || []).indexOf(x) < 0 && (x !== 'tempo' || conAnni()) && !(o.extra || {})[x]; }); }   // un extra con lo stesso nome prende il suo posto
     /* gli id diventano sempre testo: l'album li rilegge dal dispositivo come testo, e così anche gli id numerici (Vino) si ritrovano */
     function come() {
       var c = Object.assign({ id: function (v) { return v.id; } }, o.come || {}), id = c.id;
@@ -308,6 +318,7 @@ var Giochi = (function () {
         '<span class="carta-bandiera">' + emoji(campo(come(), 'sigla', v)) + '</span><strong>' + sicuro(campo(come(), 'nome', v)) + '</strong></button>';
     }
     function chiudi() { zitto(); fineCaccia(); fin.hidden = true; S = null; smetti(); }
+    try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) {}   // Chrome prepara l'elenco delle voci alla prima domanda
     function smetti() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
     /* il suono della domanda: si crea solo al tocco e si ferma quando si risponde, si va avanti, si torna al menu o si chiude */
     var lettore = null;
@@ -356,7 +367,8 @@ var Giochi = (function () {
     }
     function leggi(t) {
       if (!voce || !window.speechSynthesis) return;
-      try { smetti(); var u = new SpeechSynthesisUtterance(t); u.lang = o.lingua ? o.lingua() : 'it'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
+      try { smetti(); var l = o.lingua ? o.lingua() : 'it', casa = voceDiCasa(speechSynthesis.getVoices(), l); if (casa === null) return;
+        var u = new SpeechSynthesisUtterance(t); u.lang = l; if (casa) u.voice = casa; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
     }
     function menu() {
       S = null;
@@ -606,6 +618,6 @@ var Giochi = (function () {
 
   return { caso: caso, mescola: mescola, numeroDelGiorno: numeroDelGiorno, rarita: rarita, RARITA: RARITA, emoji: emoji, nomePaese: nomePaese, continente: continente, CONTINENTI: CONTINENTI,
     km: km, direzione: direzione, FARE: FARE, mistero: mistero, partita: partita, caccia: caccia, album: album, traguardi: traguardi,
-    sfida: sfida, daLeggere: daLeggere, leggiSfida: leggiSfida, collega: collega, filaValida: filaValida, filaGiusta: filaGiusta, suonoValido: suonoValido, dalVerso: dalVerso, suonoHTML: suonoHTML, perFascia: perFascia, TITOLI: TITOLI, TESTI: TESTI };
+    sfida: sfida, daLeggere: daLeggere, voceDiCasa: voceDiCasa, leggiSfida: leggiSfida, collega: collega, filaValida: filaValida, filaGiusta: filaGiusta, suonoValido: suonoValido, dalVerso: dalVerso, suonoHTML: suonoHTML, perFascia: perFascia, TITOLI: TITOLI, TESTI: TESTI };
 })();
 if (typeof module !== 'undefined') module.exports = Giochi;
