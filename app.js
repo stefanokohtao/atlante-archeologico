@@ -612,6 +612,7 @@
     var ricordato = '';
     try { ricordato = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (ricordato === 'insegnanti') { if ($('scheda').getAttribute('data-sito') !== 'insegnanti') apriInsegnanti(); }
+    else if (ricordato === 'scoperte') { if ($('scheda').getAttribute('data-sito') !== 'scoperte') apriScoperte(); }
     else if (ricordato) {
       var giri = 0, attesa = setInterval(function () {
         if (perId[ricordato]) { clearInterval(attesa); if ($('scheda').hidden) apriSito(perId[ricordato], true); }
@@ -1884,6 +1885,7 @@
     var id = '';
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (id === 'insegnanti') { if ($('scheda').getAttribute('data-sito') !== 'insegnanti') apriInsegnanti(); return; }
+    if (id === 'scoperte') { if ($('scheda').getAttribute('data-sito') !== 'scoperte') apriScoperte(); return; }
     if (id && perId[id] && ($('scheda').hidden || schedaAperta !== perId[id])) apriSito(perId[id], true);
   }
   window.addEventListener('hashchange', apriDaIndirizzo);
@@ -2243,6 +2245,8 @@
       '<h2>' + A.sicuro(nomeDi(s)) + '</h2>' +
       rigaAltroNome(s) +
       '<p class="dove">' + (A.bandieraDi(s.paese, BANDIERE) ? bandierina(A.bandieraDi(s.paese, BANDIERE)) + ' ' : '') + A.sicuro(L.nome(s.paese)) + '</p>' +
+      /* «Scoperta recente» (29/12/2026): l'ultima scoperta controllata in questo luogo, se c'è (riempiScoperta quando arriva il file) */
+      '<section id="scoperta-recente" class="scoperta-recente"' + (riquadroScoperta(s) ? '>' + riquadroScoperta(s) : ' hidden>') + '</section>' +
       affidabilitaScheda(s, d, datazione, s.curato ? d.storia : daRicerca ? (d.testi && d.testi[L.attuale()]) || d.intro : d.esteso || d.intro || d.storia) +
       (s.unesco || (!s.curato && sogliaNoti && s.fama >= sogliaNoti) ? '<p class="medaglie">' +
         (s.unesco ? '<span class="medaglia oro">' + A.sicuro(tr('Patrimonio UNESCO')) + '</span>' : '') +
@@ -3609,6 +3613,104 @@
   }
   $('apri-insegnanti').addEventListener('click', function (e) { e.preventDefault(); apriInsegnanti(); });
 
+  /* ---------- «Scoperte recenti» (29/12/2026, Stefano: «compariranno le ultime novità sull'atlante quando si apre, avere una sezione
+     dedicata sarebbe bello»). Le scoperte del giorno controllate dal revisore delle scoperte (due fonti, una primaria; un secondo
+     revisore con errori nascosti apposta: strumenti/scoperte_recenti.py → dati/scoperte.json). All'apertura la striscia in cima al
+     pannello mostra l'ultima; un pallino, anche su «☰ Menu» del telefono, resta finché questo dispositivo non ha visto quelle entrate
+     negli ultimi 30 giorni (chiave archeologico-scoperte, strumenti/ricordi.json). Pagina …/#scoperte; nella scheda del luogo il
+     riquadro «Scoperta recente». Un file arrivato prima dell'indice nuovo (GitHub Pages tiene i file 10 minuti) può nominare luoghi
+     che l'indice non ha ancora: quelli si saltano. ---------- */
+  var scoperte = [], scopertaDi = {}, scoperteLette = false, CHIAVE_SCOPERTE = 'archeologico-scoperte', GIORNI_NUOVE = 30;
+  function scopertaVista(x) {
+    try { if (x) localStorage.setItem(CHIAVE_SCOPERTE, x); else return localStorage.getItem(CHIAVE_SCOPERTE) || ''; } catch (e) { return ''; }
+  }
+  function scoperteDaVedere() {
+    var visto = scopertaVista(), limite = new Date(Date.now() - GIORNI_NUOVE * 864e5).toISOString().slice(0, 10);
+    return scoperte.filter(function (v) { return v.aggiunta > visto && v.aggiunta >= limite; }).length;
+  }
+  function inLinguaDi(t) { return (t && (t[L.attuale()] || t.it)) || ''; }
+  function fontiScoperta(v) {
+    return '<p class="scoperte-fonti">' + A.sicuro(tr('Fonti')) + duePunti() + v.fonti.map(function (f) {
+      return /^https:\/\/[^\s"<>]+$/.test(f.url || '') ? '<a href="' + A.sicuro(f.url) + '" target="_blank" rel="noopener noreferrer">' +
+        A.sicuro(f.nome) + '</a>' : A.sicuro(f.nome);
+    }).join(' · ') + '</p>';
+  }
+  function segnaScoperte() {
+    var b = $('apri-scoperte'), m = $('apri-pannello'), nuove = scoperteDaVedere(), v = scoperte[0];
+    if (b) {
+      b.hidden = !v;
+      b.classList.toggle('con-novita', nuove > 0);
+      b.innerHTML = '<strong>🆕 ' + A.sicuro(tr('Scoperte recenti')) + (nuove ? '<span class="nascosto"> (' + A.sicuro(tr('da vedere')) + ')</span>' : '') +
+        '</strong>' + (v ? '<small>' + A.sicuro(dataNota(v.annuncio)) + ' · ' + A.sicuro(inLinguaDi(v.titolo)) + '</small>' : '');
+    }
+    if (m) {   // l'etichetta per i lettori di schermo comincia sempre con la scritta che si vede (prova_logica.py)
+      var base = m.getAttribute('data-it-aria-label') || 'Menu: apri o chiudi ricerca e filtri';
+      m.setAttribute('data-it-aria-label', base);
+      m.classList.toggle('con-novita', nuove > 0);
+      m.setAttribute('aria-label', tr(base) + (nuove ? ' · ' + tr('scoperte nuove da vedere') : ''));
+    }
+  }
+  function riquadroScoperta(s) {
+    var v = s && scopertaDi[s.id];
+    if (!v) return '';
+    return '<h3>🆕 ' + A.sicuro(tr('Scoperta recente')) + '</h3>' +
+      '<p class="scoperte-quando">' + A.sicuro(tr('Annunciata il {data}', { data: dataNota(v.annuncio) })) + '</p>' +
+      '<p class="scoperte-titolo">' + A.sicuro(inLinguaDi(v.titolo)) + '</p><p>' + A.sicuro(inLinguaDi(v.testo)) + '</p>' + fontiScoperta(v) +
+      '<p class="nota"><a href="#scoperte">' + A.sicuro(tr('Tutte le scoperte recenti')) + '</a></p>';
+  }
+  function riempiScoperta(s) {
+    var box = $('scoperta-recente'), html = riquadroScoperta(s);
+    if (!box) return;
+    box.innerHTML = html;
+    box.hidden = !html;
+  }
+  function apriScoperte() {
+    if (voceScheda) voceScheda.ferma();
+    document.body.classList.remove('pannello-aperto');   // sul telefono il pannello coprirebbe la pagina
+    var html = '<h2>🆕 ' + A.sicuro(tr('Scoperte recenti')) + '</h2>' +
+      '<p class="nota">' + A.sicuro(tr('Le scoperte archeologiche annunciate dagli enti che hanno scavato e dalle riviste scientifiche. Ogni mattina l\'Atlante legge le loro pagine e aggiunge solo le scoperte confermate da due fonti, almeno una dell\'ente o della rivista.')) + '</p>';
+    if (!scoperteLette) html += '<p>' + A.sicuro(tr('Un attimo: sto caricando i dati…')) + '</p>';
+    else if (!scoperte.length) html += '<p>' + A.sicuro(tr('Per ora non ci sono scoperte controllate: l\'Atlante legge le fonti ogni mattina.')) + '</p>';
+    else html += '<ol class="scoperte-elenco">' + scoperte.map(function (v) {
+      var s = perId[v.id], band = A.bandieraDi(s.paese, BANDIERE);
+      return '<li><p class="scoperte-quando">' + A.sicuro(dataNota(v.annuncio)) + ' · ' + (band ? bandierina(band) + ' ' : '') + A.sicuro(L.nome(s.paese)) +
+        (v.nuovo ? ' · <span class="scoperte-nuovo">' + A.sicuro(tr('Luogo nuovo nell\'Atlante')) + '</span>' : '') + '</p>' +
+        '<h3>' + A.sicuro(inLinguaDi(v.titolo)) + '</h3><p>' + A.sicuro(inLinguaDi(v.testo)) + '</p>' + fontiScoperta(v) +
+        '<p class="azioni"><button type="button" class="bottone-piccolo pieno" data-scoperta="' + A.sicuro(v.id) + '">' +
+        A.sicuro(tr('Apri la scheda: {luogo}', { luogo: nomeLetto(s) })) + '</button></p></li>';
+    }).join('') + '</ol>';
+    html += '<p class="nota testo-ia">' + A.sicuro(tr('Testi scritti con l\'intelligenza artificiale a partire dalle fonti e controllati da un secondo revisore automatico; non ancora riletti da un archeologo.')) + '</p>';
+    $('scheda-corpo').innerHTML = html;
+    schedaAperta = null;
+    zonaAperta = null;
+    evidenzia(null);
+    ricorda('scoperte');
+    $('scheda').setAttribute('data-sito', 'scoperte');
+    mostraScheda();
+    [].forEach.call($('scheda-corpo').querySelectorAll('[data-scoperta]'), function (b) {
+      b.addEventListener('click', function () { var s = perId[b.getAttribute('data-scoperta')]; if (s) apriSito(s, true); });
+    });
+    var ultima = scoperte.reduce(function (m, v) { return (v.aggiunta || '') > m ? v.aggiunta : m; }, '');
+    if (ultima) scopertaVista(ultima);
+    segnaScoperte();
+  }
+  function caricaScoperte() {
+    fetch('dati/scoperte.json').then(function (r) { return r.ok ? r.json() : { scoperte: [] }; }).then(function (d) {
+      scoperte = ((d && d.scoperte) || []).filter(function (v) {
+        return v && perId[v.id] && /^\d{4}-\d{2}-\d{2}$/.test(v.annuncio || '') && v.titolo && v.titolo.it && v.testo && v.testo.it &&
+          Array.isArray(v.fonti) && v.fonti.length;
+      }).sort(function (a, b) { return a.annuncio < b.annuncio ? 1 : a.annuncio > b.annuncio ? -1 : 0; });
+      scopertaDi = {};
+      scoperte.forEach(function (v) { if (!scopertaDi[v.id]) scopertaDi[v.id] = v; });
+    }).catch(function () {}).then(function () {
+      scoperteLette = true;
+      segnaScoperte();
+      if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'scoperte') apriScoperte();
+      else if (!$('scheda').hidden && schedaAperta) riempiScoperta(schedaAperta);
+    });
+  }
+  $('apri-scoperte').addEventListener('click', apriScoperte);
+
   /* ---------- Benvenuto alla prima apertura (28/12/2026): quattro porte grandi in cima al pannello invece di tutti i bottoni insieme.
      Non copre la mappa né i suoi crediti; sparisce per sempre al primo tocco (chiave archeologico-benvenuto, strumenti/ricordi.json). ---------- */
   var CHIAVE_BENVENUTO = 'archeologico-benvenuto';
@@ -3670,7 +3772,7 @@
   var paesiConSiti = [];
   var NON_TRADURRE = { elenco: 1, 'scheda-corpo': 1, 'numeri-corpo': 1, 'galleria-nastro': 1, epoche: 1, categorie: 1, paese: 1, 'tipo-luogo': 1, 'cerca-tendina': 1, 'lingua-app': 1,
     mappa: 1, conta: 1, 'conta-testo': 1, 'tempo-valore': 1, 'confini-valore': 1, 'confini-stato': 1, 'mondo-stato': 1, 'luogo-stato': 1, 'mappa-errore': 1, 'galleria-chiudi': 1,
-    'rete-stato': 1 };
+    'rete-stato': 1, 'apri-scoperte': 1 };
 
   /* Traduce le scritte fisse della pagina; l'italiano di partenza resta ricordato su ogni elemento. */
   /* ----- uso senza rete: un «service worker» tiene una copia dell'app e delle schede già lette o salvate ----- */
@@ -3861,6 +3963,8 @@
     else if (zonaAperta && !$('scheda').hidden && $('scheda').getAttribute('data-sito') === zonaAperta.id) apriSchedaZona(zonaAperta);
     else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'fonti') apriFonti();
     else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'insegnanti') apriInsegnanti();
+    else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'scoperte') apriScoperte();
+    segnaScoperte();
   }
 
   /* la ricerca trova i siti con il nome italiano e con quelli inglese, castigliano, francese e catalano, in qualunque lingua sia l'app
@@ -3960,6 +4064,7 @@
     paesiConSiti = A.elencoPaesi(siti).filter(function (p) { return p.n >= 2; });
     applicaLingua();
     caricaAdesso(); caricaPercorsi();   // «Qui e adesso» e «Percorsi guidati» conoscono i luoghi solo da qui in poi
+    caricaScoperte();                   // «Scoperte recenti»: la striscia in cima al pannello e il riquadro nelle schede
     mostraBenvenuto();                  // la prima volta: le quattro porte in cima al pannello
     /* senza mappa (dispositivo che non la disegna) il link condiviso apre lo stesso la sua scheda */
     if (!mappa) apriDaIndirizzo();

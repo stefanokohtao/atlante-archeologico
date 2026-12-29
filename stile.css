@@ -1139,3 +1139,31 @@ html { font-size: calc(100% * var(--aa, 1)); }
   body.stampa-scheda #scheda a::after { content: " (" attr(href) ")"; font-size: .8em; word-break: break-all; }
   body.stampa-scheda #scheda a[href^="mailto:"]::after { content: ""; }
 }
+
+/* «Scoperte recenti» (29/12/2026): la striscia in cima al pannello con l'ultima scoperta, la pagina nella scheda (…/#scoperte) e il
+   riquadro «Scoperta recente» nella scheda del luogo. Il pallino è quello di «Novità»: resta finché il dispositivo non ha visto le nuove */
+.scoperte-striscia { position: relative; display: block; width: 100%; min-height: 44px; margin: 4px 0 12px; padding: 8px 30px 8px 12px;
+  border: 1.5px solid var(--bronzo); border-radius: 12px; background: linear-gradient(180deg, #fbf6ec, var(--carta-2)); color: var(--inchiostro);
+  font: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgba(60, 40, 10, .10); }
+.scoperte-striscia[hidden] { display: none; }
+.scoperte-striscia strong { display: block; font-family: var(--font-menu); font-weight: 400; font-size: 1rem; color: var(--accento); letter-spacing: .3px; }
+.scoperte-striscia small { display: block; margin-top: 2px; font-size: 0.8125rem; line-height: 1.35; color: var(--inchiostro); }
+@media (hover: hover) { .scoperte-striscia:hover { background: var(--carta); } }
+.scoperte-striscia.con-novita::after, #apri-pannello.con-novita::after { content: ''; position: absolute; top: 6px; right: 8px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--accento); box-shadow: 0 0 6px var(--accento); }
+/* nella barra del telefono il bottone è «static»: per il pallino serve «relative», ma senza gli spostamenti top/left della regola del telefono */
+#barra-telefono #apri-pannello.con-novita { position: relative; top: auto; left: auto; }
+.scoperta-recente { margin: 12px 0; padding: 4px 12px 10px; border-left: 3px solid var(--bronzo); border-radius: 0 10px 10px 0; background: #fbf6ec; }
+.scoperta-recente[hidden] { display: none; }
+#scheda .scoperta-recente h3 { margin-top: 8px; }
+.scoperte-quando { margin: 0 0 2px; font-size: 0.8125rem; color: var(--tenue); }
+.scoperte-titolo { margin: 4px 0; font-weight: 600; }
+.scoperte-fonti { font-size: 0.8125rem; color: var(--tenue); }
+.scoperte-fonti a, .scoperta-recente .nota a { display: inline-block; padding: 12px 4px; min-width: 44px; }   /* larghi 44 per il dito, come «.percorsi-nota a» */
+.scoperte-nuovo { color: var(--accento); font-weight: 600; }
+.scoperte-elenco { list-style: none; margin: 8px 0; padding: 0; }
+.scoperte-elenco > li { padding: 10px 0 4px; border-top: 1px solid var(--riga); }
+.scoperte-elenco > li:first-child { border-top: 0; }
+#scheda .scoperte-elenco h3 { margin: 2px 0 4px; }
+/* niente lettera grande a inizio paragrafo nelle scoperte (la regola «#scheda h3 + p» è per i testi lunghi della scheda) */
+#scheda .scoperte-elenco p::first-letter, #scheda .scoperta-recente p::first-letter { float: none; font: inherit; color: inherit; padding: 0; }
