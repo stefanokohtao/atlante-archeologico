@@ -169,10 +169,12 @@ var Giochi = (function () {
       scelte: mescola([v].concat(altri), rng).map(function (w) { return { testo: campo(come, 'nome', w), giusta: w === v }; }) };   // niente bandierine: svelerebbero il mistero
   }
   /* Una partita: n domande, tipi misti fra quelli scelti, stesse domande con lo stesso seme. */
+  /* mai oggetto[nome] con un nome arrivato da un link: «#sfida=constructor.1.grandi» trovava Object.prototype.constructor (Giochi del Mondo, 29/12/2026) */
+  function proprio(o, k) { return o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null; }
   function partita(voci, come, o) {
     var rng = caso(o.seme), tipi = o.tipi || Object.keys(FARE), extra = o.extra || {}, fuori = [], prove = 0;
     while (fuori.length < (o.quante || 6) && prove++ < 200) {
-      var t = tipi[fuori.length % tipi.length], fn = extra[t] || FARE[t];   // un gioco dell'atlante con lo stesso nome sostituisce quello pronto
+      var t = tipi[fuori.length % tipi.length], fn = proprio(extra, t) || proprio(FARE, t);   // un gioco dell'atlante con lo stesso nome sostituisce quello pronto
       var d = fn ? fn(voci, o.fascia || 'ragazzi', rng, come) : null;
       if (d && fuori.every(function (x) { return chiave(x) !== chiave(d); })) fuori.push(d);
     }
@@ -535,6 +537,7 @@ var Giochi = (function () {
     if (o.bottone) o.bottone.addEventListener('click', apri);
     /* arrivo da un link di sfida */
     var sf = leggiSfida(location.hash);
+    if (sf && !/^(misto|mistero)$/.test(sf.tipo) && !proprio(FARE, sf.tipo) && !proprio(o.extra, sf.tipo)) sf = null;   // un gioco che non c'è: la pagina si apre come sempre
     function sfidaPronta() { if (!sf || !voci().length) return false; fascia = o.soloAdulti ? 'grandi' : sf.fascia; fin.hidden = false; comincia(sf.tipo, sf.seme); sf = null; return true; }
     /* durante la caccia l'atlante non deve aprire schede toccando la mappa (svelerebbe la risposta) */
     function inCaccia() { return !!(S && !fin.hidden && S.d[S.n] && S.d[S.n].tipo === 'caccia'); }

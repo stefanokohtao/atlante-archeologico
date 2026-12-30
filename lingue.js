@@ -333,7 +333,7 @@ var Lingue = (function () {
     ['Solo i siti Patrimonio UNESCO', 'Only UNESCO World Heritage sites', 'Solo los sitios Patrimonio de la UNESCO', 'Seulement les sites du patrimoine de l\'UNESCO', 'Només els llocs Patrimoni de la UNESCO'],
     ['Bordo dorato: Patrimonio UNESCO. Punti più grandi: i siti più conosciuti.', 'Golden edge: UNESCO World Heritage. Larger dots: the best-known sites.', 'Borde dorado: Patrimonio de la UNESCO. Puntos más grandes: los sitios más conocidos.', 'Bord doré : patrimoine de l\'UNESCO. Points plus grands : les sites les plus connus.', 'Vora daurada: Patrimoni de la UNESCO. Punts més grans: els llocs més coneguts.'],
     ['Fra i più conosciuti al mondo', 'Among the best known in the world', 'Entre los más conocidos del mundo', 'Parmi les plus connus au monde', 'Entre els més coneguts del món'],
-    ['Ha una pagina di Wikipedia in {n} lingue', 'It has a Wikipedia page in {n} languages', 'Tiene página de Wikipedia en {n} idiomas', 'Possède une page Wikipédia en {n} langues', 'Té una pàgina a la Viquipèdia en {n} llengües'],
+    ['Presente in {n} pagine di Wikipedia e degli altri progetti Wikimedia', 'Found on {n} pages of Wikipedia and other Wikimedia projects', 'Presente en {n} páginas de Wikipedia y de otros proyectos de Wikimedia', 'Présent sur {n} pages de Wikipédia et d\'autres projets Wikimedia', 'Present en {n} pàgines de la Viquipèdia i d\'altres projectes de Wikimedia'],  /* «k» conta tutti i collegamenti di Wikimedia (wikibase:sitelinks), non solo le Wikipedie: controllo totale del 29/12/2026 */
     ['Pagina UNESCO', 'UNESCO page', 'Página UNESCO', 'Page UNESCO', 'Pàgina de la UNESCO'],
     ['Come arrivare', 'Get directions', 'Cómo llegar', 'Itinéraire', 'Com arribar-hi'],
     ['Categorie', 'Categories', 'Categorías', 'Catégories', 'Categories'],
@@ -551,7 +551,7 @@ var Lingue = (function () {
     ['i testi tradotti restano CC BY-SA', 'translated texts remain CC BY-SA', 'los textos traducidos siguen siendo CC BY-SA', 'les textes traduits restent sous CC BY-SA', 'els textos traduïts continuen sent CC BY-SA'],
     ['elenco dei siti, date, reperti e nomi tradotti', 'list of sites, dates, finds and translated names', 'lista de sitios, fechas, hallazgos y nombres traducidos', 'liste des sites, dates, objets trouvés et noms traduits', 'llista de llocs, dates, troballes i noms traduïts'],
     ['testi delle schede', 'texts of the site pages', 'textos de las fichas', 'textes des fiches', 'textos de les fitxes'],
-    ['fotografie', 'photographs', 'fotografías', 'photographies', 'fotografies'],
+    ['fotografie e alcuni modelli 3D', 'photographs and some 3D models', 'fotografías y algunos modelos 3D', 'photographies et quelques modèles 3D', 'fotografies i alguns models 3D'],
     ['luoghi antichi, nomi antichi e descrizioni', 'ancient places, ancient names and descriptions', 'lugares antiguos, nombres antiguos y descripciones', 'lieux antiques, noms antiques et descriptions', 'llocs antics, noms antics i descripcions'],
     ['posizioni e periodi dei luoghi romani', 'locations and periods of Roman sites', 'posiciones y períodos de los lugares romanos', 'positions et périodes des lieux romains', 'posicions i períodes dels llocs romans'],
     ['siti archeologici in Italia', 'archaeological sites in Italy', 'sitios arqueológicos en Italia', 'sites archéologiques en Italie', 'jaciments arqueològics a Itàlia'],
@@ -559,7 +559,9 @@ var Lingue = (function () {
     ['siti Patrimonio dell\'umanità', 'World Heritage sites', 'sitios Patrimonio de la Humanidad', 'sites du patrimoine mondial', 'llocs Patrimoni de la Humanitat'],
     ['passi di Pausania (traduzione di W.H.S. Jones, 1918)', 'passages from Pausanias (translation by W.H.S. Jones, 1918)', 'pasajes de Pausanias (traducción de W.H.S. Jones, 1918)', 'passages de Pausanias (traduction de W.H.S. Jones, 1918)', 'passatges de Pausànias (traducció de W.H.S. Jones, 1918)'],
     ['modelli 3D', '3D models', 'modelos 3D', 'modèles 3D', 'models 3D'],
-    ['siti «Dalle ricerche»', 'sites “From recent research”', 'sitios «De las investigaciones»', 'sites « Selon les recherches »', 'llocs «De les recerques»'],
+    ['siti «Dalle ricerche» e «Scoperte recenti»', 'sites “From recent research” and “Recent discoveries”', 'sitios «De las investigaciones» y «Descubrimientos recientes»', 'sites « Selon les recherches » et « Découvertes récentes »', 'llocs «De les recerques» i «Descobriments recents»'],
+    ['studi ritirati o corretti nelle «Scoperte recenti»', 'retracted or corrected studies in “Recent discoveries”', 'estudios retirados o corregidos en «Descubrimientos recientes»', 'études retirées ou corrigées dans « Découvertes récentes »', 'estudis retirats o corregits a «Descobriments recents»'],
+    ['metadati aperti; i dati di Retraction Watch si citano', 'open metadata; Retraction Watch data are credited', 'metadatos abiertos; los datos de Retraction Watch se citan', 'métadonnées ouvertes ; les données de Retraction Watch sont citées', 'metadades obertes; les dades de Retraction Watch es citen'],
     ['nomi, confini, fiumi e ricerca dei luoghi', 'names, borders, rivers and place search', 'nombres, fronteras, ríos y búsqueda de lugares', 'noms, frontières, rivières et recherche de lieux', 'noms, fronteres, rius i cerca de llocs'],
     ['immagini dal satellite', 'satellite imagery', 'imágenes de satélite', 'images satellite', 'imatges de satèl·lit'],
     ['immagini ravvicinate', 'close-up imagery', 'imágenes cercanas', 'images rapprochées', 'imatges de prop'],
@@ -739,6 +741,11 @@ var Lingue = (function () {
     ["Apri la scheda: {luogo}", "Open the entry: {luogo}", "Abrir la ficha: {luogo}", "Ouvrir la fiche : {luogo}", "Obre la fitxa: {luogo}"],
     ["Luogo nuovo nell'Atlante", "New place in the Atlas", "Lugar nuevo en el Atlas", "Nouveau lieu dans l'Atlas", "Lloc nou a l'Atles"],
     ["scoperte nuove da vedere", "new discoveries to see", "descubrimientos nuevos por ver", "nouvelles découvertes à voir", "descobriments nous per veure"],
+    /* tipo di fonte e stato della prova di una scoperta (controllo totale, 29/12/2026; scoperte_recenti.py ritiri) */
+    ["fonte primaria", "primary source", "fuente primaria", "source primaire", "font primària"],
+    ["Studio ritirato dalla rivista il {data}", "Study retracted by the journal on {data}", "Estudio retirado por la revista el {data}", "Étude retirée par la revue le {data}", "Estudi retirat per la revista el {data}"],
+    ["Correzione pubblicata il {data}", "Correction published on {data}", "Corrección publicada el {data}", "Correction publiée le {data}", "Correcció publicada el {data}"],
+    ["Messa in dubbio da altri studiosi dal {data}", "Questioned by other scholars since {data}", "Puesto en duda por otros especialistas desde el {data}", "Mise en doute par d'autres chercheurs depuis le {data}", "Posat en dubte per altres especialistes, amb un avís publicat el {data}"],
     ["Le scoperte archeologiche annunciate dagli enti che hanno scavato e dalle riviste scientifiche. Ogni mattina l'Atlante legge le loro pagine e aggiunge solo le scoperte confermate da due fonti, almeno una dell'ente o della rivista.",
      "Archaeological discoveries announced by the bodies that carried out the excavations and by scientific journals. Every morning the Atlas reads their pages and adds only discoveries confirmed by two sources, at least one of them the body or the journal.",
      "Los descubrimientos arqueológicos anunciados por las instituciones que han excavado y por las revistas científicas. Cada mañana el Atlas lee sus páginas y añade solo los descubrimientos confirmados por dos fuentes, al menos una de la institución o de la revista.",
@@ -1015,7 +1022,28 @@ var Lingue = (function () {
   function t(testo, valori) {
     var r = (attuale !== 'it' && T[attuale][testo]) || testo;
     if (valori && (attuale === 'ca' || attuale === 'fr')) r = Elisione.prima(r, valori, attuale);
-    if (valori) r = r.replace(/\{(\w+)\}/g, function (m, k) { return valori[k] !== undefined ? valori[k] : m; });
+    if (valori) r = davantiAiNumeri(r.replace(/\{(\w+)\}/g, function (m, k) { return valori[k] !== undefined ? valori[k] : m; }));
+    return r;
+  }
+
+  /* L'articolo davanti a un numero scritto in cifre (29/12/2026: «Annunciata il 11 novembre» nelle Scoperte recenti).
+     Italiano: «l'8», «l'11», «l'80», «l'800», «l'8.000» si leggono con una vocale (otto, undici, ottanta…): «il 8» → «l'8»,
+     «dal 11» → «dall'11», anche «nel», «del», «al», «sul». Catalano: «l'1 de gener», «l'11 de novembre» (u, onze), anche
+     «de l'», «a l'», «per l'». Francese: «le 1er janvier». Elisione.js (pezzo comune) guarda solo le lettere, non le cifre. */
+  var MESI_FR = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre';
+  function davantiAiNumeri(r) {
+    if (attuale === 'it') {
+      var N = "(8\\d{0,2}(?:\\.\\d{3})?|11(?:\\.\\d{3})?)(?!\\d)";
+      return r.replace(new RegExp('(^|[^\\wÀ-ÿ])(al|dal|nel|del|sul|Al|Dal|Nel|Del|Sul) ' + N, 'g'), "$1$2l'$3")
+        .replace(new RegExp('(^|[^\\wÀ-ÿ])il ' + N, 'g'), "$1l'$2").replace(new RegExp('(^|[^\\wÀ-ÿ])Il ' + N, 'g'), "$1L'$2");
+    }
+    if (attuale === 'ca') {
+      return r.replace(/(^|[^\wÀ-ÿ])([Ee])l (1|11) de /g, function (m, prima, e, n) { return prima + (e === 'E' ? 'L' : 'l') + "'" + n + ' de '; })
+        .replace(/(^|[^\wÀ-ÿ])([Dd])el (1|11) de /g, "$1$2e l'$3 de ")
+        .replace(/(^|[^\wÀ-ÿ])([Aa])l (1|11) de /g, "$1$2 l'$3 de ")
+        .replace(/(^|[^\wÀ-ÿ])([Pp])el (1|11) de /g, "$1$2er l'$3 de ");
+    }
+    if (attuale === 'fr') return r.replace(new RegExp('(^|[^\\wÀ-ÿ])(le|Le|du|au|Du|Au) 1 (' + MESI_FR + ')', 'g'), '$1$2 1er $3');
     return r;
   }
 

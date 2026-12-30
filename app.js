@@ -112,7 +112,7 @@
   var sogliaFama = 0, sogliaNoti = 0;   // sogliaNoti: da quante lingue di Wikipedia in su un sito è «fra i più noti»
   var ORO = '#ffc93c', QUANTI_NOTI = 200;
   var siti = [];               // tutti i siti con scheda (scritti a mano + dal mondo)
-  var perId = {};
+  var perId = Object.create(null);   // mai {}: un link «#constructor» troverebbe Object.prototype (Metodo, 29/12/2026)
   var visibili = [];
   var ANTICHI = {};            // passi di autori antichi, verificati alla lettera (dati/antichi.json)
   var RICERCHE = {};           // notizie raccolte dai ricercatori con le loro fonti (strumenti/ricerche.py)
@@ -1476,6 +1476,7 @@
   var FILE_EXTRA = 64, fileExtra = {}, extraMancanti = {}, baseExtra = null, TESTI_STUDIOSI = { testi: {}, nomi: {} }, QUALI = null, qualiInArrivo = null;
   var PREPARATI = {};   // testi catalani preparati per l'Atlante: { id: { testo italiano: testo catalano } } (dati/extra, chiave «c»)
   var VIQUIPEDIA = {};  // inizio della voce della Viquipèdia per i siti dei Països Catalans: { id: { t: titolo, x: testo } } (chiave «v»)
+  var LINGUE_WIKI = Object.create(null);   // in quali lingue c'è la voce di Wikipedia («it en»; per le schede a mano i titoli): strumenti/lingue_voci.py
   function fileExtraDi(id) {
     var h = 0;
     for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
@@ -1503,6 +1504,7 @@
           if (x.r) RICERCHE[q] = x.r;
           if (x.c) PREPARATI[q] = x.c;
           if (x.v) VIQUIPEDIA[q] = x.v;
+          if (x.w) LINGUE_WIKI[q] = x.w;
         });
       }).then(function () { delete extraMancanti[nome]; })
         .catch(function () { delete fileExtra[nome]; extraMancanti[nome] = 1; });   /* rete caduta un momento: alla prossima scheda si riprova */
@@ -2220,7 +2222,14 @@
   function collegamentiDi(s, d, linguaPagina, senzaPagina) {
     if (typeof Collegamenti === 'undefined') return '';
     var w = {}; if (d.wiki) w[linguaPagina] = d.wiki;
-    return Collegamenti.app({ qid: senzaPagina ? '' : qidDi(s), wikipedia: w, lat: s.zonaKm ? null : s.lat, lon: s.zonaKm ? null : s.lon, temi: [] }, function (t) { return tr(t); }, L.attuale()) +
+    /* lingueWiki (Metodo, 29/12/2026): se la voce manca nella lingua scelta il link va a quella che c'è e lo scrive, «Wikipedia (English)»;
+       per le schede scritte a mano ci sono i titoli nelle altre lingue. Se non si sa (dato non ancora scaricato) si va alla pagina
+       da cui viene il testo, che c'è di sicuro */
+    var lw = senzaPagina ? null : LINGUE_WIKI[s.id];
+    if (lw && typeof lw === 'object') { Object.keys(lw).forEach(function (l) { if (typeof lw[l] === 'string' && lw[l]) w[l] = lw[l]; }); lw = Object.keys(w).join(' '); }
+    var p = { qid: senzaPagina ? '' : qidDi(s), wikipedia: w, lat: s.zonaKm ? null : s.lat, lon: s.zonaKm ? null : s.lon, temi: [] };
+    if (typeof lw === 'string' && lw) p.lingueWiki = lw;
+    return Collegamenti.app(p, function (t) { return tr(t); }, L.attuale()) +
       Collegamenti.correggi({ qid: qidDi(s) }, function (t) { return tr(t); });
   }
 
@@ -2247,10 +2256,13 @@
       '<p class="dove">' + (A.bandieraDi(s.paese, BANDIERE) ? bandierina(A.bandieraDi(s.paese, BANDIERE)) + ' ' : '') + A.sicuro(L.nome(s.paese)) + '</p>' +
       /* «Scoperta recente» (29/12/2026): l'ultima scoperta controllata in questo luogo, se c'è (riempiScoperta quando arriva il file) */
       '<section id="scoperta-recente" class="scoperta-recente"' + (riquadroScoperta(s) ? '>' + riquadroScoperta(s) : ' hidden>') + '</section>' +
-      affidabilitaScheda(s, d, datazione, s.curato ? d.storia : daRicerca ? (d.testi && d.testi[L.attuale()]) || d.intro : d.esteso || d.intro || d.storia) +
+      /* per i luoghi presi da Pleiades il testo è la descrizione degli studiosi di Pleiades (684 luoghi; prima risultavano «senza testo»,
+         controllo totale del 29/12/2026) */
+      affidabilitaScheda(s, d, datazione, s.curato ? d.storia : daRicerca ? (d.testi && d.testi[L.attuale()]) || d.intro :
+        daPleiades ? ((TESTI_STUDIOSI.testi[s.id] || [])[0] || '') : d.esteso || d.intro || d.storia) +
       (s.unesco || (!s.curato && sogliaNoti && s.fama >= sogliaNoti) ? '<p class="medaglie">' +
         (s.unesco ? '<span class="medaglia oro">' + A.sicuro(tr('Patrimonio UNESCO')) + '</span>' : '') +
-        (!s.curato && sogliaNoti && s.fama >= sogliaNoti ? '<span class="medaglia" title="' + A.sicuro(tr('Ha una pagina di Wikipedia in {n} lingue', { n: s.fama })) + '">★ ' +
+        (!s.curato && sogliaNoti && s.fama >= sogliaNoti ? '<span class="medaglia" title="' + A.sicuro(tr('Presente in {n} pagine di Wikipedia e degli altri progetti Wikimedia', { n: s.fama })) + '">★ ' +
           A.sicuro(tr('Fra i più conosciuti al mondo')) + '</span>' : '') + '</p>' : '') +
       '<dl>' + riga(tr('Tipo di luogo'), tr((A.FAMIGLIE.filter(function (f) { return f.id === s.famiglia; })[0] || {}).nome || '')) +
       riga(tr('Datazione'), datazione) + riga(tr('Civiltà'), L.nome(d.civilta)) +
@@ -2925,7 +2937,7 @@
     { tipo: 'wikidata', indirizzo: 'https://query.wikidata.org/sparql' }
   ];
   var LIMITE = 400, ATTESA_MASSIMA = 9000;
-  var richiesta = 0, attesa = null, buona = 0, memoriaZone = {}, zonaPerId = {};
+  var richiesta = 0, attesa = null, buona = 0, memoriaZone = {}, zonaPerId = Object.create(null);
   function stato(testo) { $('mondo-stato').textContent = testo; }
 
   function conScadenza(indirizzo, opzioni, quanto) {
@@ -2967,13 +2979,13 @@
   }
 
   function svuotaZona() {
-    zonaPerId = {};
+    zonaPerId = Object.create(null);
     if (pronta) mappa.getSource('zona').setData(vuoto());
   }
 
   function disegnaZona(lista) {
     lista = lista.filter(function (m) { return !nomiConScheda[A.semplifica(m.nome)]; });
-    zonaPerId = {};
+    zonaPerId = Object.create(null);
     lista.forEach(function (m) { zonaPerId[m.id] = m; });
     mappa.getSource('zona').setData({
       type: 'FeatureCollection',
@@ -3516,15 +3528,16 @@
         ['Wikidata', 'https://www.wikidata.org', 'elenco dei siti, date, reperti e nomi tradotti', 'CC0'],
         ['Wikipedia', 'https://www.wikipedia.org', 'testi delle schede', 'CC BY-SA 4.0'],
         ['Wikipedia', 'https://www.wikipedia.org', '«Qui e adesso» e «Percorsi guidati»: fatti presi dalle voci, con il link in ogni voce', 'CC BY-SA 4.0'],
-        ['Wikimedia Commons', 'https://commons.wikimedia.org', 'fotografie', tr('la licenza di ogni foto, scritta sotto la foto')],
+        ['Wikimedia Commons', 'https://commons.wikimedia.org', 'fotografie e alcuni modelli 3D', tr('la licenza di ogni foto, scritta sotto la foto')],
         ['Pleiades', 'https://pleiades.stoa.org', 'luoghi antichi, nomi antichi e descrizioni', 'CC BY 3.0'],
         ['Digital Atlas of the Roman Empire', 'https://imperium.ahlfeldt.se', 'posizioni e periodi dei luoghi romani', 'CC BY-SA'],
         ['Geoportale Nazionale per l\'Archeologia (Ministero della Cultura)', 'https://gna.cultura.gov.it', 'siti archeologici in Italia', 'CC BY 4.0'],
         ['Mérimée (Ministère de la Culture)', 'https://www.pop.culture.gouv.fr', 'monumenti storici in Francia', 'Licence Ouverte 2.0'],
-        ['UNESCO', 'https://whc.unesco.org', 'siti Patrimonio dell\'umanità', tr('condizioni d\'uso dell\'UNESCO')],
+        ['UNESCO (data.unesco.org)', 'https://data.unesco.org', 'siti Patrimonio dell\'umanità', tr('condizioni d\'uso dell\'UNESCO')],
         ['Perseus', 'https://scaife.perseus.org', 'passi di Pausania (traduzione di W.H.S. Jones, 1918)', tr('testo di pubblico dominio; edizione digitale CC BY-SA')],
         ['Sketchfab', 'https://sketchfab.com', 'modelli 3D', tr('la licenza di ogni modello, scritta accanto al modello')],
-        [tr('Articoli scientifici e registri nazionali'), '', 'siti «Dalle ricerche»', tr('citati in ogni scheda')]
+        ['Crossref, Retraction Watch', 'https://www.crossref.org', 'studi ritirati o corretti nelle «Scoperte recenti»', tr('metadati aperti; i dati di Retraction Watch si citano')],
+        [tr('Articoli scientifici e registri nazionali'), '', 'siti «Dalle ricerche» e «Scoperte recenti»', tr('citati in ogni scheda')]
       ]],
       ['Mappa e livelli', [
         ['OpenStreetMap (OpenFreeMap, Nominatim)', 'https://www.openstreetmap.org/copyright', 'nomi, confini, fiumi e ricerca dei luoghi', 'ODbL'],
@@ -3630,10 +3643,22 @@
   }
   function inLinguaDi(t) { return (t && (t[L.attuale()] || t.it)) || ''; }
   function fontiScoperta(v) {
-    return '<p class="scoperte-fonti">' + A.sicuro(tr('Fonti')) + duePunti() + v.fonti.map(function (f) {
-      return /^https:\/\/[^\s"<>]+$/.test(f.url || '') ? '<a href="' + A.sicuro(f.url) + '" target="_blank" rel="noopener noreferrer">' +
-        A.sicuro(f.nome) + '</a>' : A.sicuro(f.nome);
+    return statoScoperta(v) + '<p class="scoperte-fonti">' + A.sicuro(tr('Fonti')) + duePunti() + v.fonti.map(function (f) {
+      var nome = A.sicuro(f.nome) + (f.primaria ? ' <small>(' + A.sicuro(tr('fonte primaria')) + ')</small>' : '');
+      return /^https:\/\/[^\s"<>]+$/.test(f.url || '') ? '<a href="' + A.sicuro(f.url) + '" target="_blank" rel="noopener noreferrer">' + nome + '</a>' : nome;
     }).join(' · ') + '</p>';
+  }
+  /* Stato della prova (controllo totale, 29/12/2026): se lo studio è stato ritirato o corretto, o altri studiosi lo mettono in
+     dubbio, lo si dice sopra le fonti, con la data e la fonte dell'avviso (scoperte_recenti.py ritiri ogni mattina; deciso a mano). */
+  var STATI_SCOPERTA = { ritirata: 'Studio ritirato dalla rivista il {data}', corretta: 'Correzione pubblicata il {data}',
+    discussa: 'Messa in dubbio da altri studiosi dal {data}' };
+  function statoScoperta(v) {
+    var st = v && v.stato;
+    if (!st || !STATI_SCOPERTA[st.tipo] || !/^\d{4}-\d{2}-\d{2}$/.test(st.dal || '')) return '';
+    var f = st.fonte || {}, perche = inLinguaDi(st.perche);
+    return '<p class="scoperta-stato scoperta-' + st.tipo + '"><strong>⚠ ' + A.sicuro(tr(STATI_SCOPERTA[st.tipo], { data: dataNota(st.dal) })) +
+      '</strong>' + (perche ? duePunti() + A.sicuro(perche) : '') + (f.nome ? ' ' + (/^https:\/\/[^\s"<>]+$/.test(f.url || '') ?
+      '<a href="' + A.sicuro(f.url) + '" target="_blank" rel="noopener noreferrer">' + A.sicuro(f.nome) + '</a>' : A.sicuro(f.nome)) : '') + '</p>';
   }
   function segnaScoperte() {
     var b = $('apri-scoperte'), m = $('apri-pannello'), nuove = scoperteDaVedere(), v = scoperte[0];

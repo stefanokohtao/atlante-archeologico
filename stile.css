@@ -1161,6 +1161,12 @@ html { font-size: calc(100% * var(--aa, 1)); }
 .scoperte-fonti { font-size: 0.8125rem; color: var(--tenue); }
 .scoperte-fonti a, .scoperta-recente .nota a { display: inline-block; padding: 12px 4px; min-width: 44px; }   /* larghi 44 per il dito, come «.percorsi-nota a» */
 .scoperte-nuovo { color: var(--accento); font-weight: 600; }
+/* stato della prova di una scoperta: ritirata, corretta, discussa (contrasto del testo scuro su fondo chiaro, come la carta) */
+.scoperta-stato { margin: 8px 0 4px; padding: 6px 10px; border: 1.5px solid #8a1c1c; border-radius: 8px; background: #fbeaea; color: var(--inchiostro); font-size: 0.875rem; }
+.scoperta-stato strong { color: #8a1c1c; }
+.scoperta-stato.scoperta-corretta, .scoperta-stato.scoperta-discussa { border-color: var(--accento); background: #fbf1e4; }
+.scoperta-stato.scoperta-corretta strong, .scoperta-stato.scoperta-discussa strong { color: var(--accento); }
+.scoperta-stato a { display: inline-block; padding: 12px 4px; min-width: 44px; }
 .scoperte-elenco { list-style: none; margin: 8px 0; padding: 0; }
 .scoperte-elenco > li { padding: 10px 0 4px; border-top: 1px solid var(--riga); }
 .scoperte-elenco > li:first-child { border-top: 0; }

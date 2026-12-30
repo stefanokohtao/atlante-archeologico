@@ -1,12 +1,14 @@
 /* «Collegamenti» e «Correggi alla fonte»: pezzo comune a tutti gli atlanti (Metodo Atlanti, quarta fase, 24/12/2026; dotazione punti 38 e 43).
    - Collegamenti.app(...): i link alle app migliori, uguali in ogni scheda: Wikipedia nella lingua scelta (anche solo dal codice Wikidata,
-     con Special:GoToLinkedPage, se manca il titolo), Wikidata, iNaturalist (animali e piante osservati lì intorno), secondo il tema;
+     con Special:GoToLinkedPage, se manca il titolo); se in quella lingua la voce non c'è, un'altra lingua SCRITTA nel link: «Wikipedia (English)». Wikidata, iNaturalist (animali e piante osservati lì intorno), secondo il tema;
      eBird per gli uccelli, se l'atlante dà il codice della specie (ebird: 'eurrob1', da Wikidata P3444).
      Le mappe (Google, Apple, Waze, OpenStreetMap, trasporti pubblici) sono già in «Portami lì» (portami.js): qui non si ripetono.
    - Collegamenti.correggi(...): accanto a «Segnala un errore», il link per correggere il dato DOVE NASCE (Wikidata, OpenStreetMap,
      iNaturalist), con la nota che al giro mensile la correzione torna da sola nell'atlante. Niente link se l'identificativo non è valido.
    Semplici link: nessuna affiliazione, nessuna richiesta in rete, nessun dato mandato fuori.
-   Come si usa: Collegamenti.app({ qid, wikipedia: { it: 'Titolo', … }, lat, lon, temi: ['inaturalist'] }, tr, lingua)
+   Come si usa: Collegamenti.app({ qid, wikipedia: { it: 'Titolo', … }, lingueWiki: 'it en', lat, lon, temi: ['inaturalist'] }, tr, lingua)
+                lingueWiki = in quali lingue la voce c'è davvero ('' = in nessuna): lo dà strumenti/wiki.py, lingue_voci(). Con il solo qid non si può
+                sapere, e chi tocca il link può finire su una pagina d'errore (Terra Viva, 29/12/2026: 65 volte su 100 in italiano): va sempre dato.
                 Collegamenti.correggi({ qid, osm: 'node/123' | { tipo: 'way', id: 45 }, inaturalist: 12345 }, tr)
    Le funzioni pure si provano con prove/prova_collegamenti.mjs. */
 var Collegamenti = (function () {
@@ -41,11 +43,30 @@ var Collegamenti = (function () {
     if (p && qidValido(p.qid)) return 'https://www.wikidata.org/wiki/Special:GoToLinkedPage/' + lingua + 'wiki/' + p.qid;
     return '';
   }
-  /* tutti gli indirizzi delle app, in ordine; [nome, url] */
+  /* le lingue che il link sa nominare, in ordine di preferenza: con le prime dodici, 156 luoghi della Terra Viva restavano senza link (voci solo in persiano,
+     slovacco, ceco, indonesiano; 30/12/2026). Fuori apposta le Wikipedie fatte quasi solo di voci automatiche (ceb, war, arz) */
+  var NOMI_LINGUE = { it: 'Italiano', en: 'English', es: 'Español', fr: 'Français', ca: 'Català', de: 'Deutsch', pt: 'Português', nl: 'Nederlands', ja: '日本語', zh: '中文', ru: 'Русский', ar: 'العربية',
+    fa: 'فارسی', pl: 'Polski', cs: 'Čeština', sk: 'Slovenčina', uk: 'Українська', sv: 'Svenska', no: 'Norsk', da: 'Dansk', fi: 'Suomi', hu: 'Magyar', ro: 'Română', bg: 'Български',
+    hr: 'Hrvatski', sr: 'Српски', sl: 'Slovenščina', el: 'Ελληνικά', tr: 'Türkçe', he: 'עברית', hi: 'हिन्दी', ko: '한국어', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', eu: 'Euskara', gl: 'Galego' };
+  function lingueDate(p) {
+    var x = p && p.lingueWiki;
+    return typeof x === 'string' ? x.split(/[ ,]+/).filter(Boolean) : Array.isArray(x) ? x : null;
+  }
+  /* la voce da aprire: { nome, url, lingua }, oppure null. Nella lingua scelta se c'è; altrimenti in un'altra, e il nome del link lo dice */
+  function voceWikipedia(p, lingua) {
+    lingua = String(lingua || 'it').toLowerCase();
+    var date = lingueDate(p), titoli = p && p.wikipedia && typeof p.wikipedia === 'object' ? Object.keys(p.wikipedia).filter(function (l) { return typeof p.wikipedia[l] === 'string' && p.wikipedia[l].trim(); }) : [];
+    var ci = date ? date.concat(titoli) : titoli, w;
+    if (ci.indexOf(lingua) >= 0 || (!date && !titoli.length)) { w = wikipedia(p, lingua); return w ? { nome: 'Wikipedia', url: w, lingua: lingua } : null; }
+    var ordine = (lingua === 'ca' ? ['es', 'en'] : ['en', 'es']).concat(['fr', 'it', 'ca'], Object.keys(NOMI_LINGUE));
+    for (var i = 0; i < ordine.length; i++) if (ci.indexOf(ordine[i]) >= 0 && (w = wikipedia(p, ordine[i]))) return { nome: 'Wikipedia (' + NOMI_LINGUE[ordine[i]] + ')', url: w, lingua: ordine[i] };
+    return null;
+  }
+  /* tutti gli indirizzi delle app, in ordine; [nome, url, lingua della pagina se è un'altra] */
   function indirizziApp(p, lingua, tr) {
     tr = tr || function (s) { return s; };
-    var r = [], w = wikipedia(p, lingua), c = coordinate(p), temi = (p && p.temi) || [];
-    if (w) r.push(['Wikipedia', w]);
+    var r = [], w = voceWikipedia(p, lingua), c = coordinate(p), temi = (p && p.temi) || [];
+    if (w) r.push([w.nome, w.url, w.nome === 'Wikipedia' ? '' : w.lingua]);
     if (p && qidValido(p.qid)) r.push(['Wikidata', 'https://www.wikidata.org/wiki/' + p.qid]);
     if (c && temi.indexOf('inaturalist') >= 0) r.push([tr('Natura intorno (iNaturalist)'), 'https://www.inaturalist.org/observations?lat=' + c.lat + '&lng=' + c.lon + '&radius=5&subview=grid']);
     if (p && taxonValido(p.inaturalist) && temi.indexOf('specie') >= 0) r.push(['iNaturalist', 'https://www.inaturalist.org/taxa/' + p.inaturalist]);
@@ -59,7 +80,7 @@ var Collegamenti = (function () {
     var r = indirizziApp(p, lingua, tr);
     if (!r.length) return '';
     return '<p class="nota collegamenti">' + sicuro(tr('Scopri di più su')) + duePunti() + r.map(function (x) {
-      return '<a href="' + sicuro(x[1]) + '" target="_blank" rel="noopener noreferrer">' + sicuro(x[0]) + '</a>';
+      return '<a href="' + sicuro(x[1]) + '"' + (x[2] ? ' hreflang="' + sicuro(x[2]) + '"' : '') + ' target="_blank" rel="noopener noreferrer">' + sicuro(x[0]) + '</a>';
     }).join(' · ') + '</p>';
   }
   /* dove correggere il dato alla fonte; [nome, url] */
@@ -80,7 +101,7 @@ var Collegamenti = (function () {
   }
   var TESTI = ['Scopri di più su', 'Natura intorno (iNaturalist)', 'Correggi alla fonte',
     'Chiunque può migliorare questi archivi liberi: al prossimo aggiornamento mensile la correzione arriva anche qui.'];
-  var Collegamenti = { qidValido: qidValido, osmValido: osmValido, ebirdValido: ebirdValido, wikipedia: wikipedia, indirizziApp: indirizziApp, app: app,
+  var Collegamenti = { qidValido: qidValido, osmValido: osmValido, ebirdValido: ebirdValido, wikipedia: wikipedia, voceWikipedia: voceWikipedia, indirizziApp: indirizziApp, app: app,
     indirizziCorreggi: indirizziCorreggi, correggi: correggi, TESTI: TESTI };
   if (typeof module !== 'undefined' && module.exports) module.exports = Collegamenti;
   return Collegamenti;
