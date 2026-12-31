@@ -8,6 +8,11 @@
 <link rel="icon" type="image/svg+xml" href="icona.svg">
 <!-- Per installarlo sul telefono come un'app, con icona e nome propri -->
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" hreflang="it" href="scoperte-it.xml">
+<link rel="alternate" type="application/rss+xml" hreflang="en" href="scoperte-en.xml">
+<link rel="alternate" type="application/rss+xml" hreflang="es" href="scoperte-es.xml">
+<link rel="alternate" type="application/rss+xml" hreflang="fr" href="scoperte-fr.xml">
+<link rel="alternate" type="application/rss+xml" hreflang="ca" href="scoperte-ca.xml">
 <link rel="apple-touch-icon" href="icona-180.png">
 <meta name="theme-color" content="#0a1020">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +20,7 @@
 <meta name="apple-mobile-web-app-title" content="Archeologia">
 <!-- Il riquadro che compare quando il link viene mandato su WhatsApp, Telegram, per mail o sui social -->
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="stile.css?v=120">
+<link rel="stylesheet" href="stile.css?v=121">
 <!-- anteprima del link: la scrive strumenti/anteprima_link.py, non a mano -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Atlante Archeologico">
@@ -36,6 +41,7 @@
 <!-- /anteprima del link -->
 </head>
 <body>
+<noscript><p class="senza-js"><a href="luoghi/index.html">Versione leggera, senza mappa</a></p></noscript>
 <div id="app">
   <aside id="pannello" aria-label="Ricerca e filtri">
     <header>
@@ -63,6 +69,7 @@
 
     <!-- «Scoperte recenti» (29/12/2026): l'ultima scoperta controllata; app.js la riempie da dati/scoperte.json e la mostra solo se ce n'è una -->
     <button id="apri-scoperte" type="button" class="scoperte-striscia" hidden><strong>Scoperte recenti</strong></button>
+    <button id="luogo-giorno" type="button" class="scoperte-striscia luogo-giorno" hidden><strong>Il luogo del giorno</strong></button>
 
     <label class="cerca">
       <span class="nascosto">Cerca un sito o una città</span>
@@ -105,6 +112,8 @@
     <section aria-label="I miei luoghi">
       <h2>I miei luoghi</h2>
       <div id="miei" class="chips"></div>
+      <div id="miei-scoperte" class="miei-scoperte" hidden></div>
+      <div id="miei-prossimi" class="miei-prossimi" hidden></div>
       <p id="miei-nota" class="nota">Apri la scheda di un sito e tocca «★ Preferito», «✓ Ci sono stato» o «✎ La mia nota»: restano salvati su questo apparecchio, senza iscrizione.</p>
       <section id="ricordi" class="ricordi"></section>
     </section>
@@ -156,10 +165,12 @@
       <p class="nota">Punti grandi con alone: schede scritte per l'Atlante. Punti piccoli: schede tratte da Wikipedia. Punti grigi: siti minori. Da lontano la mappa mostra i siti più noti: avvicinando la mappa compaiono tutti.</p>
       <p class="nota legenda-oro"><span class="pallino-oro" aria-hidden="true"></span>Bordo dorato: Patrimonio UNESCO. Punti più grandi: i siti più conosciuti.</p>
       </details>
+      <button id="spazi" type="button" class="bottone-largo chiaro" aria-pressed="false">Spaziatura ampia</button>
       <p id="mondo-stato" class="nota" role="status"></p>
       <p class="nota"><a href="luoghi/" title="Una pagina semplice per ogni sito con un testo, divisa per paese">Tutti i siti, paese per paese</a></p>
       <p class="nota"><a href="#insegnanti" id="apri-insegnanti" title="Come usare l'Atlante in classe e in famiglia, e che cosa salva sul dispositivo">Per insegnanti e famiglie</a></p>
       <p class="nota"><a href="#" id="apri-fonti" title="Da dove vengono i dati, le immagini e i programmi dell'Atlante, con la licenza di ciascuno.">Fonti e licenze</a></p>
+      <p class="nota"><a href="luoghi/index.html" id="versione-leggera" title="Le schede principali, paese per paese, senza mappa: per la rete lenta e i telefoni vecchi">Versione leggera, senza mappa</a></p>
     </section>
 
     <section aria-label="Elenco dei siti" class="elenco-box">
@@ -226,30 +237,30 @@
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
-<script src="musica.js?v=120"></script>
-<script src="elisione.js?v=120"></script>
-<script src="lingue.js?v=120"></script>
-<script src="logica.js?v=120"></script>
-<script src="ricerca.js?v=120"></script>
-<script src="portami.js?v=120"></script>
-<script src="vicino.js?v=120"></script>
-<script src="suoni.js?v=120"></script>
-<script src="giochi.js?v=120"></script>
-<script src="novita.js?v=120"></script>
-<script src="collegamenti.js?v=120"></script>
-<script src="affidabilita.js?v=120"></script>
-<script src="viaggio.js?v=120"></script>
-<script src="ponte.js?v=120"></script>
-<script src="posto.js?v=120"></script>
-<script src="nomi_mappa.js?v=120"></script>
-<script src="ricordi.js?v=120"></script>
-<script src="avvertenze.js?v=120"></script>
-<script src="testo.js?v=120"></script>
-<script src="adesso.js?v=120"></script>
-<script src="percorsi.js?v=120"></script>
-<script src="globo.js?v=120"></script>
-<script src="versione.js?v=120"></script>
-<script src="voce.js?v=120"></script>
-<script src="app.js?v=120"></script>
+<script src="musica.js?v=121"></script>
+<script src="elisione.js?v=121"></script>
+<script src="lingue.js?v=121"></script>
+<script src="logica.js?v=121"></script>
+<script src="ricerca.js?v=121"></script>
+<script src="portami.js?v=121"></script>
+<script src="vicino.js?v=121"></script>
+<script src="suoni.js?v=121"></script>
+<script src="giochi.js?v=121"></script>
+<script src="novita.js?v=121"></script>
+<script src="collegamenti.js?v=121"></script>
+<script src="affidabilita.js?v=121"></script>
+<script src="viaggio.js?v=121"></script>
+<script src="ponte.js?v=121"></script>
+<script src="posto.js?v=121"></script>
+<script src="nomi_mappa.js?v=121"></script>
+<script src="ricordi.js?v=121"></script>
+<script src="avvertenze.js?v=121"></script>
+<script src="testo.js?v=121"></script>
+<script src="adesso.js?v=121"></script>
+<script src="percorsi.js?v=121"></script>
+<script src="globo.js?v=121"></script>
+<script src="versione.js?v=121"></script>
+<script src="voce.js?v=121"></script>
+<script src="app.js?v=121"></script>
 </body>
 </html>

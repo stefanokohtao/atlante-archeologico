@@ -127,7 +127,9 @@ var Ricerca = (function () {
   }
 
   /* ---------- città e paesi del mondo (OpenStreetMap, Nominatim) ----------
-     Regole d'uso: al massimo una richiesta al secondo (qui 1,2), niente richieste uguali ripetute. */
+     Regole d'uso: https://operations.osmfoundation.org/policies/nominatim/ (rilette il 31/12/2026)
+       - VIETATO cercare da soli mentre la persona scrive («auto-complete search»: chi lo fa viene bloccato): si chiede solo con Invio o toccando la riga;
+       - al massimo una richiesta al secondo per sito (qui 1,2 a persona), niente richieste uguali ripetute; OpenStreetMap citato; niente dati personali. */
   var ricordate = {}, ultima = 0, PAUSA = 1200, ATTESA = 12000;
   function cercaNelMondo(testo, lingua, prendi) {
     var q = String(testo || '').trim(), chiave = lingua + '|' + semplifica(q);
@@ -185,7 +187,7 @@ var Ricerca = (function () {
     casella.setAttribute('role', 'combobox'); casella.setAttribute('aria-controls', id); casella.setAttribute('aria-expanded', 'false');
     casella.setAttribute('aria-autocomplete', 'list'); casella.setAttribute('autocomplete', 'off'); casella.setAttribute('enterkeyhint', 'search');
     casella.insertAdjacentElement('afterend', tendina); tendina.insertAdjacentElement('afterend', stato);
-    var opzioni = [], attiva = -1, attesa = null, attesaMondo = null, giro = 0, mondo = [], mondoDi = '';
+    var opzioni = [], attiva = -1, attesa = null, nota = null, giro = 0, mondo = [], mondoDi = '';
 
     function chiudi() { tendina.hidden = true; casella.setAttribute('aria-expanded', 'false'); casella.removeAttribute('aria-activedescendant'); attiva = -1; }
     function evidenziaOpzione(i) {
@@ -204,10 +206,17 @@ var Ricerca = (function () {
       tendina.appendChild(li); opzioni.push({ el: li, fai: quando });
     }
     function capo(testo) { var li = document.createElement('li'); li.className = 'capo'; li.setAttribute('role', 'presentation'); li.textContent = testo; tendina.appendChild(li); }
+    /* ciò che succede alla ricerca nel mondo si dice a tutti, non solo a chi usa un lettore di schermo: ora che parte a richiesta, chi preme Invio aspetta una risposta (Giochi, 31/12/2026) */
+    function avviso(testo) {
+      stato.textContent = testo;
+      if (document.activeElement !== casella) return;
+      if (!nota) { nota = document.createElement('li'); nota.className = 'capo avviso'; nota.setAttribute('role', 'presentation'); nota.setAttribute('aria-hidden', 'true'); tendina.appendChild(nota); }
+      nota.textContent = testo; tendina.hidden = false; casella.setAttribute('aria-expanded', 'true');
+    }
 
     function disegna() {
       var q = casella.value, lingua = o.lingua ? o.lingua() : 'it';
-      tendina.innerHTML = ''; opzioni = []; attiva = -1;
+      tendina.innerHTML = ''; opzioni = []; attiva = -1; nota = null;
       if (semplifica(q).length < 2) { chiudi(); stato.textContent = ''; return null; }
       var r = suggerisci(o.voci(), q, o, quanti);
       r.voci.forEach(function (v) {
@@ -225,40 +234,39 @@ var Ricerca = (function () {
         });
       } else if (o.nelMondo && semplifica(q).length >= 3) {
         riga('<span class="bandiera vuota" aria-hidden="true">⌕</span><span class="chi">' + sicuro(tr('Cerca «{nome}» fra città e paesi del mondo').replace('{nome}', q.trim())) + '</span>',
-          function () { cercaMondo(true); }, 'altrove');
+          cercaMondo, 'altrove');
       }
       tendina.hidden = !opzioni.length;
       casella.setAttribute('aria-expanded', opzioni.length ? 'true' : 'false');
       stato.textContent = r.tutte ? r.tutte + ' ' + tr('risultati') : tr('Nessun risultato');
       return r;
     }
-    function cercaMondo(subito) {
+    /* solo su richiesta della persona (Invio, o la riga «Cerca «…» fra città e paesi del mondo»): mai da un timer né mentre scrive */
+    function cercaMondo() {
       var q = casella.value, io = ++giro;
       if (semplifica(q).length < 3 || !o.nelMondo) return;
-      if (subito) stato.textContent = tr('Cerco il luogo…');
+      avviso(tr('Cerco il luogo…'));
       cercaNelMondo(q, o.lingua ? o.lingua() : 'it').then(function (lista) {
         if (io !== giro) return;               // nel frattempo hai scritto altro
         mondo = lista; mondoDi = semplifica(q);
-        if (subito && lista.length === 1 && !suggerisci(o.voci(), q, o, 1).tutte) { chiudi(); casella.value = lista[0].nome; o.vola(lista[0]); return; }
-        if (document.activeElement === casella || subito) disegna();
-        if (subito && !lista.length) stato.textContent = tr('Non trovo questo luogo. Prova a scriverlo in un altro modo.');
-        if (subito && lista.length) { var p = opzioni.findIndex(function (x) { return x.el.classList.contains('mondo'); }); evidenziaOpzione(p); }
-      }).catch(function () { if (io === giro && subito) stato.textContent = tr('Il servizio che cerca i luoghi non risponde. Riprova fra poco.'); });
+        if (lista.length === 1 && !suggerisci(o.voci(), q, o, 1).tutte) { chiudi(); casella.value = lista[0].nome; o.vola(lista[0]); return; }
+        disegna();
+        if (!lista.length) avviso(tr('Non trovo questo luogo. Prova a scriverlo in un altro modo.'));
+        if (lista.length) { var p = opzioni.findIndex(function (x) { return x.el.classList.contains('mondo'); }); evidenziaOpzione(p); }
+      }).catch(function () { if (io === giro) avviso(tr('Il servizio che cerca i luoghi non risponde. Riprova fra poco.')); });
     }
 
     casella.addEventListener('input', function () {
       giro++;
-      clearTimeout(attesa); clearTimeout(attesaMondo);
+      clearTimeout(attesa);
       attesa = setTimeout(disegna, 150);
-      /* il mondo si cerca da solo quando smetti di scrivere: meno richieste a OpenStreetMap */
-      if (o.nelMondo) attesaMondo = setTimeout(function () { cercaMondo(false); }, 700);
     });
     casella.addEventListener('focus', function () { if (semplifica(casella.value).length >= 2) disegna(); });
     casella.addEventListener('blur', function () { setTimeout(chiudi, 120); });
     casella.addEventListener('keydown', function (e) {
       var n = opzioni.length;
       /* Esc ferma anche le ricerche in attesa e quelle in volo: altrimenti la tendina si riaprirebbe da sola (Fauna) */
-      if (e.key === 'Escape') { clearTimeout(attesa); clearTimeout(attesaMondo); giro++; if (!tendina.hidden) { e.preventDefault(); e.stopPropagation(); chiudi(); } return; }
+      if (e.key === 'Escape') { clearTimeout(attesa); giro++; if (!tendina.hidden) { e.preventDefault(); e.stopPropagation(); chiudi(); } return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (tendina.hidden) disegna();
         if (!opzioni.length) return;
@@ -277,7 +285,7 @@ var Ricerca = (function () {
       if (semplifica(q).length < 2) return;
       var r = suggerisci(o.voci(), q, o, quanti);
       if (r.voci.length === 1 || r.esatti === 1) { chiudi(); casella.value = o.nome(r.voci[0]); o.scegli(r.voci[0], q); return; }
-      if (!r.voci.length) { cercaMondo(true); return; }
+      if (!r.voci.length) { cercaMondo(); return; }
       disegna(); evidenziaOpzione(0);                 // più voci: scegli quella giusta, il fuoco resta qui
     });
     return { chiudi: chiudi, disegna: disegna };

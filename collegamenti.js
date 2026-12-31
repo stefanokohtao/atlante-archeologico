@@ -4,12 +4,13 @@
      eBird per gli uccelli, se l'atlante dà il codice della specie (ebird: 'eurrob1', da Wikidata P3444).
      Le mappe (Google, Apple, Waze, OpenStreetMap, trasporti pubblici) sono già in «Portami lì» (portami.js): qui non si ripetono.
    - Collegamenti.correggi(...): accanto a «Segnala un errore», il link per correggere il dato DOVE NASCE (Wikidata, OpenStreetMap,
-     iNaturalist), con la nota che al giro mensile la correzione torna da sola nell'atlante. Niente link se l'identificativo non è valido.
+     iNaturalist). La nota promette che la correzione torna nell'atlante al giro mensile SOLO con ritorna: true, cioè dove il giro rilegge
+     davvero quei dati dalla fonte (Archeologico, 30/12/2026: lo prometteva e non era vero). Niente link se l'identificativo non è valido.
    Semplici link: nessuna affiliazione, nessuna richiesta in rete, nessun dato mandato fuori.
    Come si usa: Collegamenti.app({ qid, wikipedia: { it: 'Titolo', … }, lingueWiki: 'it en', lat, lon, temi: ['inaturalist'] }, tr, lingua)
                 lingueWiki = in quali lingue la voce c'è davvero ('' = in nessuna): lo dà strumenti/wiki.py, lingue_voci(). Con il solo qid non si può
                 sapere, e chi tocca il link può finire su una pagina d'errore (Terra Viva, 29/12/2026: 65 volte su 100 in italiano): va sempre dato.
-                Collegamenti.correggi({ qid, osm: 'node/123' | { tipo: 'way', id: 45 }, inaturalist: 12345 }, tr)
+                Collegamenti.correggi({ qid, osm: 'node/123' | { tipo: 'way', id: 45 }, inaturalist: 12345, ritorna: true se il giro mensile rilegge quei dati }, tr)
    Le funzioni pure si provano con prove/prova_collegamenti.mjs. */
 var Collegamenti = (function () {
   'use strict';
@@ -97,10 +98,12 @@ var Collegamenti = (function () {
     if (!r.length) return '';
     return '<div class="correggi"><p class="nota">' + sicuro(tr('Correggi alla fonte')) + duePunti() + r.map(function (x) {
       return '<a href="' + sicuro(x[1]) + '" target="_blank" rel="noopener noreferrer">' + sicuro(x[0]) + '</a>';
-    }).join(' · ') + '</p><p class="nota correggi-come">' + sicuro(tr('Chiunque può migliorare questi archivi liberi: al prossimo aggiornamento mensile la correzione arriva anche qui.')) + '</p></div>';
+    }).join(' · ') + '</p><p class="nota correggi-come">' + sicuro(tr(p.ritorna === true ? 'Chiunque può migliorare questi archivi liberi: al prossimo aggiornamento mensile la correzione arriva anche qui.'
+      : 'Chiunque può migliorare questi archivi liberi: la correzione serve a tutti quelli che li usano.')) + '</p></div>';
   }
   var TESTI = ['Scopri di più su', 'Natura intorno (iNaturalist)', 'Correggi alla fonte',
-    'Chiunque può migliorare questi archivi liberi: al prossimo aggiornamento mensile la correzione arriva anche qui.'];
+    'Chiunque può migliorare questi archivi liberi: al prossimo aggiornamento mensile la correzione arriva anche qui.',
+    'Chiunque può migliorare questi archivi liberi: la correzione serve a tutti quelli che li usano.'];
   var Collegamenti = { qidValido: qidValido, osmValido: osmValido, ebirdValido: ebirdValido, wikipedia: wikipedia, voceWikipedia: voceWikipedia, indirizziApp: indirizziApp, app: app,
     indirizziCorreggi: indirizziCorreggi, correggi: correggi, TESTI: TESTI };
   if (typeof module !== 'undefined' && module.exports) module.exports = Collegamenti;

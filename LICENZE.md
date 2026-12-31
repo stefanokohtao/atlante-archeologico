@@ -23,8 +23,9 @@ La colonna «Uso commerciale» (sì, no, da chiedere) serve se un giorno l'Atlan
 | Che cosa | Licenza | Obbligo | Uso commerciale |
 |---|---|---|---|
 | OpenStreetMap via OpenFreeMap (nomi, confini di oggi, fiumi) | ODbL | citare OpenStreetMap sulla mappa (fatto) | sì |
-| Nominatim (ricerca dei luoghi, servizio di OpenStreetMap) | ODbL; regole d'uso del servizio: poche richieste, niente uso intenso | citare OpenStreetMap (fatto); per un'app venduta serve un servizio proprio o a pagamento | da chiedere |
-| Sentinel-2 cloudless 2016–2017 (EOX) | dati CC BY 4.0; il servizio di tessere di EOX ha condizioni proprie | citare sulla mappa (fatto) | da chiedere |
+| OpenStreetMap via Overpass (siti minori della zona, chiesti solo con la mappa molto vicina; quattro server pubblici provati uno dopo l'altro) | ODbL | citare OpenStreetMap (fatto, anche in «Fonti e licenze» dal 31/12/2026: prima la riga non lo diceva) | sì |
+| Nominatim (ricerca dei luoghi, servizio di OpenStreetMap) | ODbL; [regole d'uso](https://operations.osmfoundation.org/policies/nominatim/) (rilette il 31/12/2026) | citare OpenStreetMap (fatto); solo su richiesta della persona (Invio o la riga «Cerca … nel mondo»), mai mentre scrive (fatto il 31/12/2026: prima `ricerca.js` cercava da solo 0,7 s dopo l'ultima lettera, vietato come «auto-complete search»); al massimo 1 richiesta al secondo; per un'app venduta serve un servizio proprio o a pagamento | da chiedere |
+| EOxCloudless (Sentinel-2 cloudless di EOX), livello `s2cloudless_3857` | CC BY 4.0 per l'annata 2016, quella che usiamo; dal 2018 in poi solo non commerciali ([regole](https://cloudless.eox.at/license-non-commercial), lette il 31/12/2026); il servizio di tessere di EOX ha condizioni proprie | sulla mappa, parola per parola: «EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)» (fatto il 31/12/2026; prima era accorciata e diceva 2016–2017); anche dentro le immagini che mostrano il satellite; per vendere va chiesto per le tessere | da chiedere |
 | Immagini ravvicinate Esri, Maxar, Earthstar Geographics | condizioni d'uso Esri | citare sulla mappa (fatto); per un uso commerciale Esri chiede un account ArcGIS | da chiedere |
 | Rilievi: Mapzen / AWS Terrain Tiles | fonti aperte varie, elencate da Mapzen | citare sulla mappa (fatto) | sì |
 

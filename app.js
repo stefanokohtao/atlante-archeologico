@@ -253,7 +253,8 @@
   /* I crediti delle fonti della mappa, nella lingua dell'app (riscritti da applicaLingua quando la lingua cambia). */
   function crediti() {
     return {
-      sat: tr('Satellite: {fonte} di EOX (dati Copernicus Sentinel 2016–2017, CC BY 4.0)', { fonte: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a>' }),
+      /* parole chieste dalla fonte, da non accorciare né tradurre (livello s2cloudless_3857 = annata 2016, CC BY 4.0): https://cloudless.eox.at/license-non-commercial */
+      sat: tr('Satellite: {fonte}', { fonte: '<a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016), CC BY 4.0' }),
       vicino: tr('Immagini ravvicinate: Esri, Maxar, Earthstar Geographics'),
       nomi: tr('Nomi, confini, fiumi e ricerca dei luoghi: © {fonte} (OpenFreeMap, Nominatim)', { fonte: OSM_LINK }),
       rilievo: tr('Rilievi: Mapzen / AWS Terrain Tiles · siti: Wikidata e OpenStreetMap · testi e foto: Wikipedia (CC BY-SA)'),
@@ -612,6 +613,7 @@
     var ricordato = '';
     try { ricordato = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (ricordato === 'insegnanti') { if ($('scheda').getAttribute('data-sito') !== 'insegnanti') apriInsegnanti(); }
+    else if (ricordato === 'famiglie') { if ($('scheda').getAttribute('data-sito') !== 'famiglie') apriFoglio(); }
     else if (ricordato === 'scoperte') { if ($('scheda').getAttribute('data-sito') !== 'scoperte') apriScoperte(); }
     else if (ricordato) {
       var giri = 0, attesa = setInterval(function () {
@@ -822,6 +824,43 @@
       box.appendChild(b);
     });
     $('miei-nota').hidden = Object.keys(miei).length > 0 || Object.keys(note).length > 0;
+    scoperteSuiMiei();
+  }
+  /* una scoperta su un luogo salvato (preferito, visitato o con la nota) compare in «I miei luoghi», con il pallino finché non la si
+     vede (idee del controllo totale, 30/12/2026: nessun servizio permette di «seguire» un sito). Tutto sul dispositivo. */
+  function scoperteSuiMiei() {
+    var box = $('miei-scoperte');
+    var su = (scoperte || []).filter(function (v) { return perId[v.id] && (miei[v.id] || note[v.id]); });
+    var visto = su.length ? scopertaVista() : '';
+    box.hidden = !su.length;
+    box.innerHTML = su.map(function (v) {
+      var nuova = (v.aggiunta || '') > visto;
+      return '<button type="button" class="bottone-largo chiaro scoperte-striscia' + (nuova ? ' con-novita' : '') + '" data-scoperta-mia="' + A.sicuro(v.id) + '">' +
+        '<strong>🆕 ' + A.sicuro(tr('Scoperta recente su un tuo luogo')) + (nuova ? '<span class="nascosto"> (' + A.sicuro(tr('da vedere')) + ')</span>' : '') + '</strong>' +
+        '<small>' + A.sicuro(nomeLetto(perId[v.id])) + ' · ' + A.sicuro(inLinguaDi(v.titolo)) + '</small></button>';
+    }).join('');
+    [].forEach.call(box.querySelectorAll('[data-scoperta-mia]'), function (b) {
+      b.addEventListener('click', function () { var s = perId[b.getAttribute('data-scoperta-mia')]; if (s) apriSito(s, true); });
+    });
+    prossimiDaScoprire();
+  }
+  /* «Prossimi da scoprire» (idee del controllo totale, 30/12/2026, come la lista di Merlin): i 3 luoghi noti più vicini a quelli
+     salvati, entro 300 km, che non sono già fra i miei. Solo luoghi con la scheda a mano, UNESCO o fra i più noti; mai i luoghi fragili. */
+  function prossimiDaScoprire() {
+    var box = $('miei-prossimi');
+    var base = Object.keys(miei).concat(Object.keys(note)).map(function (id) { return perId[id]; })
+      .filter(function (s) { return s && !s.zonaKm && isFinite(s.lat) && isFinite(s.lon); }).slice(-40);
+    var scelti = base.length ? A.prossimiDa(base, siti.filter(function (s) {
+      return !miei[s.id] && !note[s.id] && !(s.zonaKm > 0) && isFinite(s.lat) && (s.curato || s.unesco || (sogliaNoti && s.fama >= sogliaNoti));
+    }), 3, 300) : [];
+    box.hidden = !scelti.length;
+    box.innerHTML = scelti.length ? '<h3>' + A.sicuro(tr('Prossimi da scoprire')) + '</h3><ul class="miei-prossimi-elenco">' + scelti.map(function (x) {
+      return '<li><button type="button" class="bottone-testo" data-prossimo="' + A.sicuro(x.s.id) + '">' + (A.bandieraDi(x.s.paese, BANDIERE) ? bandierina(A.bandieraDi(x.s.paese, BANDIERE)) + ' ' : '') + A.sicuro(nomeDi(x.s)) + '</button> <small>' +
+        A.sicuro(tr('a {km} km da {luogo}', { km: L.numero(Math.max(1, x.km)), luogo: nomeDi(x.da) })) + '</small></li>';
+    }).join('') + '</ul>' : '';
+    [].forEach.call(box.querySelectorAll('[data-prossimo]'), function (b) {
+      b.addEventListener('click', function () { var s = perId[b.getAttribute('data-prossimo')]; if (s) apriSito(s, true); });
+    });
   }
   /* la nota del sito nella scheda: si salva a ogni lettera, solo su questo apparecchio; vuota si cancella */
   /* la scheda aperta da un link si ridisegna una volta quando arrivano i nomi nelle altre lingue (circa un secondo dopo):
@@ -1459,6 +1498,19 @@
       return v !== w ? v : L.nome(w);
     }).join(', ');
   }
+  /* Datazione letta nel testo della scheda (rinforzo 4 del controllo totale, 30/12/2026; strumenti/datazioni_testo.py): una frase del testo
+     che dice quando il luogo è nato, accolta da due lettori indipendenti con le trappole; si dice da dove viene */
+  var DATAZIONI_TESTO = Object.create(null);
+  function datazioneTesto(s) {
+    var d = DATAZIONI_TESTO[s.id];
+    return d ? tr('{data} (dal testo della scheda)', { data: L.data(d) }) : '';
+  }
+  /* Riga «Periodo» dove manca la civiltà (rinforzo 5 del controllo totale, 30/12/2026): le epoche in cui Pleiades documenta il luogo,
+     dette come periodo e mai come civiltà; non si ripete se la datazione le dice già */
+  function periodoPleiades(s, datazione) {
+    var e = epochePl((ESPERTI.siti || {})[s.id]);
+    return e && (datazione || '').indexOf(e) === -1 ? tr('{epoche}, secondo Pleiades', { epoche: e }) : '';
+  }
   /* Se la scheda non ha una datazione, la prendo dagli archivi degli studiosi, dicendolo. */
   function datazioneArchivi(s) {
     var x = (ESPERTI.siti || {})[s.id];
@@ -1505,6 +1557,7 @@
           if (x.c) PREPARATI[q] = x.c;
           if (x.v) VIQUIPEDIA[q] = x.v;
           if (x.w) LINGUE_WIKI[q] = x.w;
+          if (x.d) DATAZIONI_TESTO[q] = x.d;
         });
       }).then(function () { delete extraMancanti[nome]; })
         .catch(function () { delete fileExtra[nome]; extraMancanti[nome] = 1; });   /* rete caduta un momento: alla prossima scheda si riprova */
@@ -1887,6 +1940,7 @@
     var id = '';
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (id === 'insegnanti') { if ($('scheda').getAttribute('data-sito') !== 'insegnanti') apriInsegnanti(); return; }
+    if (id === 'famiglie') { if ($('scheda').getAttribute('data-sito') !== 'famiglie') apriFoglio(); return; }
     if (id === 'scoperte') { if ($('scheda').getAttribute('data-sito') !== 'scoperte') apriScoperte(); return; }
     if (id && perId[id] && ($('scheda').hidden || schedaAperta !== perId[id])) apriSito(perId[id], true);
   }
@@ -2247,7 +2301,7 @@
     var linguaPagina = lingua;
     if (s.curato || senzaPagina) { lingua = 'it'; inLingua = nomeLingua('it'); }
     if (s.zonaKm) { lingua = d.descrEn ? 'en' : 'it'; inLingua = nomeLingua(lingua); }   // luogo fragile: c'è solo la descrizione di Wikidata
-    var datazione = d.datazione ? L.data(d.datazione) : daPleiades ? (datazioneArchivi(s) || quandoDi(s)) : (quandoDi(s) || datazioneArchivi(s));
+    var datazione = d.datazione ? L.data(d.datazione) : daPleiades ? (datazioneArchivi(s) || quandoDi(s)) : (quandoDi(s) || datazioneArchivi(s) || datazioneTesto(s));
     var nelConfronto = confronto.indexOf(s) !== -1;
     var html = '<div id="foto" class="foto"></div>' +
       '<p class="etichetta" style="color:' + e.colore + '">' + A.sicuro(tr(e.nome)) + ' · ' + A.sicuro(L.nome(s.tipo)) + '</p>' +
@@ -2266,6 +2320,7 @@
           A.sicuro(tr('Fra i più conosciuti al mondo')) + '</span>' : '') + '</p>' : '') +
       '<dl>' + riga(tr('Tipo di luogo'), tr((A.FAMIGLIE.filter(function (f) { return f.id === s.famiglia; })[0] || {}).nome || '')) +
       riga(tr('Datazione'), datazione) + riga(tr('Civiltà'), L.nome(d.civilta)) +
+      riga(tr('Periodo'), d.civilta ? '' : periodoPleiades(s, datazione)) +
       riga(tr('Scoperto da'), d.scopritori) +
       riga(tr('Anno della scoperta'), s.annoScoperta ? String(s.annoScoperta) : '') +
       riga(tr('Coordinate'), s.zonaKm ? '' : coordinateQui(s)) + '</dl>' + avvisoPosizione(s) +
@@ -2294,10 +2349,12 @@
       ' <button type="button" id="nota-mia" class="bottone-piccolo mio" aria-pressed="' + eMio(s, 'n') + '" aria-controls="nota-box" aria-expanded="' + eMio(s, 'n') + '">✎ ' +
         A.sicuro(tr('La mia nota')) + '</button>' +
       ' <button type="button" id="condividi" class="bottone-piccolo">' + A.sicuro(tr('Condividi')) + '</button>' +
+      ' <button type="button" id="cita" class="bottone-piccolo" aria-controls="cita-testo">❝ ' + A.sicuro(tr('Cita questa scheda')) + '</button>' +
       ' <a id="segnala" class="bottone-piccolo segnala" href="' + A.sicuro(mailSegnalazione(s)) + '" title="' +
         A.sicuro(tr('Si apre la tua app di posta con una mail già pronta per chi cura l\'Atlante. Grazie!')) + '">⚑ ' + A.sicuro(tr('Segnala un errore')) + '</a>' +
       ' <a class="bottone-piccolo segnala" target="_blank" rel="noopener noreferrer" href="' + A.sicuro(indirizzoSegnalazione(s)) + '" title="' +
         A.sicuro(tr('Si apre GitHub: serve un account gratuito e la segnalazione sarà pubblica. Grazie!')) + '">' + A.sicuro(tr('Segnala su GitHub')) + '</a></p>' +
+      '<p id="cita-testo" class="nota cita-testo" hidden></p>' +
       '<p class="nota stato-confronto" role="status"></p>' +
       '<div id="nota-box" class="nota-mia"' + (note[s.id] ? '' : ' hidden') + '><label for="nota-testo">' + A.sicuro(tr('La mia nota')) + ' <small>' +
         A.sicuro(tr('(resta solo su questo dispositivo)')) + '</small></label><textarea id="nota-testo" rows="3" maxlength="' + A.MAX_NOTA + '" translate="no"></textarea>' +
@@ -2418,6 +2475,17 @@
         navigator.clipboard.writeText(indirizzo).then(function () { detto('Link copiato'); }, function () { detto('Non riesco a copiare il link'); });
       } else detto('Non riesco a copiare il link');
     });
+    /* «Cita questa scheda» (idee del controllo totale, 30/12/2026, come il World Historical Gazetteer e l'ADS): la citazione col
+       link fisso della scheda e il giorno di consultazione; si vede anche scritta, per chi non può copiare */
+    $('cita').addEventListener('click', function () {
+      var b = this, testo = citazioneDi(s), riga = $('cita-testo');
+      riga.textContent = testo;
+      riga.hidden = false;
+      function detto(x) { b.textContent = '❝ ' + tr(x); setTimeout(function () { if (b.isConnected) b.textContent = '❝ ' + tr('Cita questa scheda'); }, 2200); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(testo).then(function () { detto('Citazione copiata'); }, function () { detto('Copiala da qui sotto'); });
+      } else detto('Copiala da qui sotto');
+    });
     if (senzaPagina) return;
     /* solo fotografie vere (non cartine, stemmi, bandiere, loghi), come nel fumetto e nella striscia di foto;
        la cornice si prende ora: se la foto arriva quando è già aperta un'altra scheda, non ci finisce dentro */
@@ -2429,6 +2497,12 @@
     altreFoto(linguaPagina, d.wiki || s.nome, s.id, nomeDi(s));
   }
 
+  var INDIRIZZO_PUBBLICO = 'https://stefanokohtao.github.io/atlante-archeologico/';
+  function citazioneDi(s) {
+    var giorno = oggi();
+    return tr('«{nome}», scheda dell\'Atlante Archeologico, {indirizzo} (consultata il {data}).',
+      { nome: nomeDi(s), indirizzo: INDIRIZZO_PUBBLICO + '#' + encodeURIComponent(s.id), data: dataNota(giorno) });
+  }
   /* «Stampa»: su carta solo la scheda aperta (stile.css, @media print con la classe stampa-scheda) */
   function stampaScheda() {
     if (voceScheda) voceScheda.ferma();
@@ -3429,7 +3503,7 @@
     var passo = $('aa') && $('aa').getAttribute('data-passo');
     document.documentElement.classList.toggle('testo-grande', passo === '1' || passo === '2');
   }
-  if (typeof Testo !== 'undefined') testo = Testo.collega({ bottone: $('aa'), tr: tr, cambiato: function () { testoGrande(); if (mappa && mappa.resize) mappa.resize(); } });
+  if (typeof Testo !== 'undefined') testo = Testo.collega({ bottone: $('aa'), spazi: $('spazi'), tr: tr, cambiato: function () { testoGrande(); if (mappa && mappa.resize) mappa.resize(); } });
   testoGrande();
   /* «I miei ricordi»: pezzo comune (ricordi.js, 26/12/2026), sotto «I miei luoghi». In chiavi TUTTO ciò che la persona ha fatto qui:
      preferiti e visitati, note, carte dei giochi, mistero del giorno, viaggio (l'elenco deciso sta in strumenti/ricordi.json).
@@ -3525,48 +3599,52 @@
   function fontiELicenze() {
     return [
       ['Dati dei siti', [
-        ['Wikidata', 'https://www.wikidata.org', 'elenco dei siti, date, reperti e nomi tradotti', 'CC0'],
-        ['Wikipedia', 'https://www.wikipedia.org', 'testi delle schede', 'CC BY-SA 4.0'],
-        ['Wikipedia', 'https://www.wikipedia.org', '«Qui e adesso» e «Percorsi guidati»: fatti presi dalle voci, con il link in ogni voce', 'CC BY-SA 4.0'],
-        ['Wikimedia Commons', 'https://commons.wikimedia.org', 'fotografie e alcuni modelli 3D', tr('la licenza di ogni foto, scritta sotto la foto')],
-        ['Pleiades', 'https://pleiades.stoa.org', 'luoghi antichi, nomi antichi e descrizioni', 'CC BY 3.0'],
-        ['Digital Atlas of the Roman Empire', 'https://imperium.ahlfeldt.se', 'posizioni e periodi dei luoghi romani', 'CC BY-SA'],
-        ['Geoportale Nazionale per l\'Archeologia (Ministero della Cultura)', 'https://gna.cultura.gov.it', 'siti archeologici in Italia', 'CC BY 4.0'],
-        ['Mérimée (Ministère de la Culture)', 'https://www.pop.culture.gouv.fr', 'monumenti storici in Francia', 'Licence Ouverte 2.0'],
-        ['UNESCO (data.unesco.org)', 'https://data.unesco.org', 'siti Patrimonio dell\'umanità', tr('condizioni d\'uso dell\'UNESCO')],
-        ['Perseus', 'https://scaife.perseus.org', 'passi di Pausania (traduzione di W.H.S. Jones, 1918)', tr('testo di pubblico dominio; edizione digitale CC BY-SA')],
-        ['Sketchfab', 'https://sketchfab.com', 'modelli 3D', tr('la licenza di ogni modello, scritta accanto al modello')],
-        ['Crossref, Retraction Watch', 'https://www.crossref.org', 'studi ritirati o corretti nelle «Scoperte recenti»', tr('metadati aperti; i dati di Retraction Watch si citano')],
-        [tr('Articoli scientifici e registri nazionali'), '', 'siti «Dalle ricerche» e «Scoperte recenti»', tr('citati in ogni scheda')]
+        ['Wikidata', 'https://www.wikidata.org', 'elenco dei siti, date, reperti e nomi tradotti', 'CC0', 'libero'],
+        ['Wikipedia', 'https://www.wikipedia.org', 'testi delle schede', 'CC BY-SA 4.0', 'libero'],
+        ['Wikipedia', 'https://www.wikipedia.org', '«Qui e adesso» e «Percorsi guidati»: fatti presi dalle voci, con il link in ogni voce', 'CC BY-SA 4.0', 'libero'],
+        ['Wikimedia Commons', 'https://commons.wikimedia.org', 'fotografie e alcuni modelli 3D', tr('la licenza di ogni foto, scritta sotto la foto'), 'file'],
+        ['Pleiades', 'https://pleiades.stoa.org', 'luoghi antichi, nomi antichi e descrizioni', 'CC BY 3.0', 'libero'],
+        ['Digital Atlas of the Roman Empire', 'https://imperium.ahlfeldt.se', 'posizioni e periodi dei luoghi romani', 'CC BY-SA', 'libero'],
+        ['Geoportale Nazionale per l\'Archeologia (Ministero della Cultura)', 'https://gna.cultura.gov.it', 'siti archeologici in Italia', 'CC BY 4.0', 'libero'],
+        ['Mérimée (Ministère de la Culture)', 'https://www.pop.culture.gouv.fr', 'monumenti storici in Francia', 'Licence Ouverte 2.0', 'libero'],
+        ['UNESCO (data.unesco.org)', 'https://data.unesco.org', 'siti Patrimonio dell\'umanità', tr('condizioni d\'uso dell\'UNESCO'), 'condizioni'],
+        ['Perseus', 'https://scaife.perseus.org', 'passi di Pausania (traduzione di W.H.S. Jones, 1918)', tr('testo di pubblico dominio; edizione digitale CC BY-SA'), 'libero'],
+        ['Sketchfab', 'https://sketchfab.com', 'modelli 3D', tr('la licenza di ogni modello, scritta accanto al modello'), 'file'],
+        ['Crossref, Retraction Watch', 'https://www.crossref.org', 'studi ritirati o corretti nelle «Scoperte recenti»', tr('metadati aperti; i dati di Retraction Watch si citano'), 'libero'],
+        [tr('Articoli scientifici e registri nazionali'), '', 'siti «Dalle ricerche» e «Scoperte recenti»', tr('citati in ogni scheda'), 'condizioni']
       ]],
       ['Mappa e livelli', [
-        ['OpenStreetMap (OpenFreeMap, Nominatim)', 'https://www.openstreetmap.org/copyright', 'nomi, confini, fiumi e ricerca dei luoghi', 'ODbL'],
-        ['Sentinel-2 cloudless (EOX)', 'https://s2maps.eu', 'immagini dal satellite', 'CC BY 4.0 (Copernicus Sentinel 2016–2017)'],
-        ['Esri, Maxar, Earthstar Geographics', 'https://www.esri.com', 'immagini ravvicinate', tr('condizioni d\'uso di Esri')],
-        ['Mapzen / AWS Terrain Tiles', 'https://registry.opendata.aws/terrain-tiles/', 'rilievi', tr('fonti aperte varie')],
-        ['Itiner-e (de Soto, Pažout, Brughmans et al. 2025)', 'https://itiner-e.org', 'strade romane', 'CC BY 4.0'],
-        ['Cliopatria (Seshat; Bennett et al. 2025)', 'https://github.com/Seshat-Global-History-Databank/cliopatria', 'imperi e regni', 'CC BY 4.0']
+        ['OpenStreetMap (OpenFreeMap, Nominatim, Overpass)', 'https://www.openstreetmap.org/copyright', 'nomi, confini, fiumi, ricerca dei luoghi e siti minori della zona', 'ODbL', 'libero'],
+        ['EOxCloudless 2016 (EOX IT Services GmbH)', 'https://cloudless.eox.at', 'immagini dal satellite', 'CC BY 4.0 (Contains modified Copernicus Sentinel data 2016)', 'libero'],
+        ['Esri, Maxar, Earthstar Geographics', 'https://www.esri.com', 'immagini ravvicinate', tr('condizioni d\'uso di Esri'), 'condizioni'],
+        ['Mapzen / AWS Terrain Tiles', 'https://registry.opendata.aws/terrain-tiles/', 'rilievi', tr('fonti aperte varie'), 'condizioni'],
+        ['Itiner-e (de Soto, Pažout, Brughmans et al. 2025)', 'https://itiner-e.org', 'strade romane', 'CC BY 4.0', 'libero'],
+        ['Cliopatria (Seshat; Bennett et al. 2025)', 'https://github.com/Seshat-Global-History-Databank/cliopatria', 'imperi e regni', 'CC BY 4.0', 'libero']
       ]],
       ['Servizi e programmi', [
-        ['MinT (Wikimedia)', 'https://www.mediawiki.org/wiki/MinT', 'traduzione automatica delle schede', tr('i testi tradotti restano CC BY-SA')],
-        ['MapLibre GL JS', 'https://maplibre.org', 'mappa e globo', 'BSD-3-Clause'],
-        ['mapbox-gl-rtl-text, maplibre-gl-complex-text', 'https://github.com/mapbox/mapbox-gl-rtl-text', 'nomi in arabo, ebraico e scritture dell\'India', 'BSD-2-Clause, MIT'],
-        ['Cinzel, Marcellus, Noto Sans', 'https://openfontlicense.org', 'caratteri', 'SIL OFL 1.1'],
-        ['flag-icons', 'https://github.com/lipis/flag-icons', 'bandierine dei paesi', 'MIT'],
-        ['Wikivoyage', 'https://www.wikivoyage.org', 'guide di viaggio in «Tutto su questo posto»', 'CC BY-SA 4.0'],
-        ['Open-Meteo', 'https://open-meteo.com', 'previsioni del tempo in «Tutto su questo posto»', tr('CC BY 4.0; gratuito solo per uso non commerciale')],
-        ['Mapillary, Panoramax, Europeana, Windy', '', 'solo collegamenti in «Tutto su questo posto»', tr('nessun contenuto ripreso')],
-        [tr('Gli altri atlanti della serie'), '', 'luoghi «Nei dintorni, dagli altri atlanti»', tr('dati propri della serie')]
+        ['MinT (Wikimedia)', 'https://www.mediawiki.org/wiki/MinT', 'traduzione automatica delle schede', tr('i testi tradotti restano CC BY-SA'), 'libero'],
+        ['MapLibre GL JS', 'https://maplibre.org', 'mappa e globo', 'BSD-3-Clause', 'libero'],
+        ['mapbox-gl-rtl-text, maplibre-gl-complex-text', 'https://github.com/mapbox/mapbox-gl-rtl-text', 'nomi in arabo, ebraico e scritture dell\'India', 'BSD-2-Clause, MIT', 'libero'],
+        ['Cinzel, Marcellus, Noto Sans', 'https://openfontlicense.org', 'caratteri', 'SIL OFL 1.1', 'libero'],
+        ['flag-icons', 'https://github.com/lipis/flag-icons', 'bandierine dei paesi', 'MIT', 'libero'],
+        ['Wikivoyage', 'https://www.wikivoyage.org', 'guide di viaggio in «Tutto su questo posto»', 'CC BY-SA 4.0', 'libero'],
+        ['Open-Meteo', 'https://open-meteo.com', 'previsioni del tempo in «Tutto su questo posto»', tr('CC BY 4.0; gratuito solo per uso non commerciale'), 'condizioni'],
+        ['Mapillary, Panoramax, Europeana, Windy', '', 'solo collegamenti in «Tutto su questo posto»', tr('nessun contenuto ripreso'), 'collegamento'],
+        [tr('Gli altri atlanti della serie'), '', 'luoghi «Nei dintorni, dagli altri atlanti»', tr('dati propri della serie'), 'condizioni']
       ]]
     ];
   }
+  /* «Si può riusare» (idee del controllo totale, 30/12/2026, come il World Historical Gazetteer): per ogni fonte, se chi vuole può riprenderla */
+  var RIUSO = { libero: '✓ si può riusare, rispettando la licenza', file: '✓ si può riusare secondo la licenza di ogni file',
+    condizioni: 'riuso secondo le condizioni di chi la offre', collegamento: 'solo collegamenti: qui non c\'è niente da riusare' };
   function apriFonti() {
     var html = '<h2>' + A.sicuro(tr('Fonti e licenze')) + '</h2>' +
       '<p class="nota">' + A.sicuro(tr('Da dove vengono i dati, le immagini e i programmi dell\'Atlante, con la licenza di ciascuno.')) + '</p>';
     fontiELicenze().forEach(function (gruppo) {
       html += '<h3>' + A.sicuro(tr(gruppo[0])) + '</h3><ul class="crediti">' + gruppo[1].map(function (f) {
         var nome = f[1] ? '<a href="' + A.sicuro(f[1]) + '" target="_blank" rel="noopener noreferrer">' + A.sicuro(f[0]) + '</a>' : A.sicuro(f[0]);
-        return '<li>' + nome + ' — ' + A.sicuro(tr(f[2])) + ' · <span class="licenza">' + A.sicuro(f[3]) + '</span></li>';
+        return '<li>' + nome + ' — ' + A.sicuro(tr(f[2])) + ' · <span class="licenza">' + A.sicuro(f[3]) + '</span>' +
+          ' <span class="riuso riuso-' + A.sicuro(f[4]) + '">' + A.sicuro(tr(RIUSO[f[4]])) + '</span></li>';
       }).join('') + '</ul>';
     });
     $('scheda-corpo').innerHTML = html;
@@ -3592,6 +3670,7 @@
       '«Strade romane»: accendetele sulla mappa e cercate la strada che passa più vicino alla vostra città.'],
     dati: ['Preferiti, note, carte vinte e viaggi restano solo su questo dispositivo: non ci sono account né un server dell\'Atlante che li raccoglie.',
       'La posizione si chiede solo quando la chiedi tu (con «Siti vicino a me» o «Qui e adesso»): l\'Atlante non la salva e non la manda a nessuno.',
+      'Quando cerchi una città o un paese del mondo, le parole scritte vanno a OpenStreetMap, e solo se premi Invio o scegli la riga che cerca nel mondo: non scriverci dati personali.',
       'Nell\'Atlante non c\'è pubblicità né alcun programma che conta o segue le visite.',
       'Mappa, foto e testi il dispositivo li chiede direttamente a chi li offre (immagini dal satellite, OpenStreetMap, Wikipedia e gli altri servizi elencati in «Fonti e licenze»), come fa qualsiasi sito.']
   };
@@ -3607,7 +3686,12 @@
       '<h3>' + A.sicuro(tr('Da sapere')) + '</h3><p class="nota">' + A.sicuro(tr('Molte schede vengono da Wikipedia e da Wikidata; le {n} schede scritte per l\'Atlante, i percorsi guidati e questa pagina sono stati scritti con l\'intelligenza artificiale e non ancora riletti da un insegnante. Se trovi un errore, nella scheda c\'è «⚑ Segnala un errore».', { n: L.numero(curate) })) + '</p>' +
       '<p class="azioni"><button type="button" id="insegnanti-percorsi" class="bottone-piccolo pieno">' + A.sicuro(tr('Percorsi guidati')) + '</button> ' +
       '<button type="button" id="insegnanti-giochi" class="bottone-piccolo">' + A.sicuro(tr('Giochi')) + '</button> ' +
-      '<button type="button" id="stampa" class="bottone-piccolo">🖨 ' + A.sicuro(tr('Stampa')) + '</button></p>';
+      '<button type="button" id="stampa" class="bottone-piccolo">🖨 ' + A.sicuro(tr('Stampa')) + '</button></p>' +
+      '<p class="azioni"><button type="button" id="insegnanti-foglio" class="bottone-piccolo">' + A.sicuro(tr('Foglio per la scuola e le famiglie')) + '</button> ' +
+      /* «Condividi su Classroom» col solo link di Google (idee del controllo totale, 30/12/2026): niente programma di Google nella pagina */
+      '<a class="bottone-piccolo" target="_blank" rel="noopener noreferrer" href="https://classroom.google.com/share?url=' + encodeURIComponent(INDIRIZZO_PUBBLICO) + '" title="' +
+        A.sicuro(tr('Si apre Google Classroom: serve l\'account della scuola. L\'Atlante non manda niente a Google finché non tocchi il link.')) + '">' +
+        A.sicuro(tr('Condividi su Google Classroom')) + ' <span aria-hidden="true">↗</span></a></p>';
     schedaAperta = null;
     zonaAperta = null;
     evidenzia(null);
@@ -3617,6 +3701,31 @@
     $('stampa').addEventListener('click', stampaScheda);
     $('insegnanti-percorsi').addEventListener('click', function () { chiudiScheda(); apriQuandoPronto('apri-percorsi'); });
     $('insegnanti-giochi').addEventListener('click', function () { chiudiScheda(); $('apri-giochi').click(); });
+    $('insegnanti-foglio').addEventListener('click', apriFoglio);
+  }
+  /* «Foglio per la scuola e le famiglie» (idee del controllo totale, 30/12/2026; il Garante ha aggiornato nel 2025 «La scuola a prova di
+     privacy»): una facciata da stampare o allegare a una circolare, che dice com'è davvero. Link …/#famiglie. */
+  var FOGLIO = ['Gratuito, senza pubblicità e senza iscrizione: nessun account, né per chi studia né per chi insegna.',
+    INSEGNANTI.dati[0], INSEGNANTI.dati[1], INSEGNANTI.dati[2], INSEGNANTI.dati[3], INSEGNANTI.dati[4],
+    'Quando una scheda si traduce al volo, il suo testo va al traduttore MinT di Wikimedia: è il testo della scheda, non dati di chi legge.',
+    'Il sito è ospitato da GitHub Pages: come scrive GitHub, l\'indirizzo internet di chi visita viene registrato per motivi di sicurezza.',
+    'Per cancellare tutto ciò che è salvato: nelle impostazioni del browser, cancella i dati del sito stefanokohtao.github.io (si cancellano anche quelli degli altri atlanti della serie, che stanno allo stesso indirizzo).',
+    'Molti testi vengono da Wikipedia; le schede scritte per l\'Atlante e i percorsi guidati sono scritti con l\'intelligenza artificiale e non ancora riletti da un insegnante. In ogni scheda c\'è «⚑ Segnala un errore».'];
+  function apriFoglio() {
+    if (voceScheda) voceScheda.ferma();
+    $('scheda-corpo').innerHTML = '<h2>' + A.sicuro(tr('Foglio per la scuola e le famiglie')) + '</h2>' +
+      '<p class="nota">' + A.sicuro(tr('L\'Atlante Archeologico in breve, da stampare o da allegare a una circolare.')) + ' ' + A.sicuro(INDIRIZZO_PUBBLICO) + '</p>' +
+      '<ul class="insegnanti-lista foglio-lista">' + FOGLIO.map(function (x) { return '<li>' + A.sicuro(tr(x)) + '</li>'; }).join('') + '</ul>' +
+      '<p class="azioni"><button type="button" id="stampa" class="bottone-piccolo pieno">🖨 ' + A.sicuro(tr('Stampa')) + '</button> ' +
+      '<button type="button" id="foglio-insegnanti" class="bottone-piccolo">' + A.sicuro(tr('Per insegnanti e famiglie')) + '</button></p>';
+    schedaAperta = null;
+    zonaAperta = null;
+    evidenzia(null);
+    ricorda('famiglie');
+    $('scheda').setAttribute('data-sito', 'famiglie');
+    mostraScheda();
+    $('stampa').addEventListener('click', stampaScheda);
+    $('foglio-insegnanti').addEventListener('click', apriInsegnanti);
   }
   /* i percorsi arrivano dopo i siti: il loro bottone compare solo allora */
   function apriQuandoPronto(id, giri) {
@@ -3642,9 +3751,21 @@
     return scoperte.filter(function (v) { return v.aggiunta > visto && v.aggiunta >= limite; }).length;
   }
   function inLinguaDi(t) { return (t && (t[L.attuale()] || t.it)) || ''; }
+  /* che cosa è ogni fonte (idee del controllo totale, 30/12/2026): l'etichetta accanto al nome, come fa Ancient Herald */
+  var TIPI_FONTE = { articolo: 'articolo scientifico con revisione', ente: 'annuncio dell\'ente', libro: 'libro o rapporto di scavo',
+    comunicato: 'comunicato stampa', giornale: 'giornale o agenzia' };
+  /* il nome di una fonte: un testo uguale in ogni lingua (il nome proprio della rivista o dell'ente) o le 5 lingue; la data
+     (AAAA-MM-GG) scritta nella lingua di chi legge (30/12/2026: prima «…, 26 dicembre 2026» restava in italiano dappertutto) */
+  function nomeFonte(f) {
+    var n = typeof f.nome === 'string' ? f.nome : inLinguaDi(f.nome);
+    return n + (/^\d{4}-\d{2}-\d{2}$/.test(f.data || '') ? ', ' + dataNota(f.data) : '');
+  }
   function fontiScoperta(v) {
     return statoScoperta(v) + '<p class="scoperte-fonti">' + A.sicuro(tr('Fonti')) + duePunti() + v.fonti.map(function (f) {
-      var nome = A.sicuro(f.nome) + (f.primaria ? ' <small>(' + A.sicuro(tr('fonte primaria')) + ')</small>' : '');
+      var dette = [];
+      if (TIPI_FONTE[f.tipo]) dette.push(tr(TIPI_FONTE[f.tipo]));
+      if (f.primaria) dette.push(tr('fonte primaria'));
+      var nome = A.sicuro(nomeFonte(f)) + (dette.length ? ' <small>(' + A.sicuro(dette.join(' · ')) + ')</small>' : '');
       return /^https:\/\/[^\s"<>]+$/.test(f.url || '') ? '<a href="' + A.sicuro(f.url) + '" target="_blank" rel="noopener noreferrer">' + nome + '</a>' : nome;
     }).join(' · ') + '</p>';
   }
@@ -3655,10 +3776,10 @@
   function statoScoperta(v) {
     var st = v && v.stato;
     if (!st || !STATI_SCOPERTA[st.tipo] || !/^\d{4}-\d{2}-\d{2}$/.test(st.dal || '')) return '';
-    var f = st.fonte || {}, perche = inLinguaDi(st.perche);
+    var f = st.fonte || {}, perche = inLinguaDi(st.perche), nomeF = f.nome ? nomeFonte(f) : '';
     return '<p class="scoperta-stato scoperta-' + st.tipo + '"><strong>⚠ ' + A.sicuro(tr(STATI_SCOPERTA[st.tipo], { data: dataNota(st.dal) })) +
-      '</strong>' + (perche ? duePunti() + A.sicuro(perche) : '') + (f.nome ? ' ' + (/^https:\/\/[^\s"<>]+$/.test(f.url || '') ?
-      '<a href="' + A.sicuro(f.url) + '" target="_blank" rel="noopener noreferrer">' + A.sicuro(f.nome) + '</a>' : A.sicuro(f.nome)) : '') + '</p>';
+      '</strong>' + (perche ? duePunti() + A.sicuro(perche) : '') + (nomeF ? ' ' + (/^https:\/\/[^\s"<>]+$/.test(f.url || '') ?
+      '<a href="' + A.sicuro(f.url) + '" target="_blank" rel="noopener noreferrer">' + A.sicuro(nomeF) + '</a>' : A.sicuro(nomeF)) : '') + '</p>';
   }
   function segnaScoperte() {
     var b = $('apri-scoperte'), m = $('apri-pannello'), nuove = scoperteDaVedere(), v = scoperte[0];
@@ -3675,12 +3796,68 @@
       m.setAttribute('aria-label', tr(base) + (nuove ? ' · ' + tr('scoperte nuove da vedere') : ''));
     }
   }
+  /* il registro pubblico delle correzioni (idee del controllo totale, 30/12/2026, come la pagina «Corrections» di Ancient Herald):
+     sotto ogni scoperta ciò che si è cambiato dopo l'uscita, e in fondo alla pagina tutte le correzioni, anche i ritiri delle riviste */
+  function correzioniDi(v) {
+    return (v.correzioni || []).filter(function (c) { return /^\d{4}-\d{2}-\d{2}$/.test(c.data || '') && inLinguaDi(c.cosa); });
+  }
+  function righeCorrezioni(v) {
+    var c = correzioniDi(v);
+    return c.length ? '<ul class="scoperte-correzioni">' + c.map(function (x) {
+      return '<li>' + A.sicuro(tr('Corretta il {data}', { data: dataNota(x.data) })) + duePunti() + A.sicuro(inLinguaDi(x.cosa)) + '</li>';
+    }).join('') + '</ul>' : '';
+  }
+  function registroCorrezioni() {
+    var righe = [];
+    scoperte.forEach(function (v) {
+      correzioniDi(v).forEach(function (x) { righe.push({ data: x.data, v: v, cosa: inLinguaDi(x.cosa) }); });
+      if (v.stato && STATI_SCOPERTA[v.stato.tipo] && /^\d{4}-\d{2}-\d{2}$/.test(v.stato.dal || '')) {
+        righe.push({ data: v.stato.dal, v: v, cosa: tr(STATI_SCOPERTA[v.stato.tipo], { data: dataNota(v.stato.dal) }) });
+      }
+    });
+    righe.sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : 0; });
+    return '<h3>' + A.sicuro(tr('Registro delle correzioni')) + '</h3>' + (righe.length ? '<ul class="scoperte-registro">' + righe.map(function (r) {
+      return '<li><span class="scoperte-quando">' + A.sicuro(dataNota(r.data)) + '</span> · ' + A.sicuro(inLinguaDi(r.v.titolo)) + duePunti() + A.sicuro(r.cosa) + '</li>';
+    }).join('') + '</ul>' : '<p class="nota">' + A.sicuro(tr('Nessuna correzione finora. Se una fonte corregge o ritira una scoperta, la correzione compare qui con la data.')) + '</p>');
+  }
+  /* quante scoperte per continente (idee del controllo totale: le notizie trascurano Africa, Asia del Sud, America Latina; ma quasi
+     metà degli annunci leggibili viene da Cina e Corea): il conto lo rende visibile a chi legge e a chi sceglie le fonti */
+  var NOMI_CONTINENTI = { africa: 'Africa', asia: 'Asia', europa: 'Europa', nordamerica: 'America del Nord e Centrale', sudamerica: 'America del Sud', oceania: 'Oceania' };
+  function scoperteContinenti() {
+    var n = {};
+    scoperte.forEach(function (v) {
+      var s = perId[v.id], k = s && typeof Giochi !== 'undefined' ? Giochi.continente(A.bandieraDi(s.paese, BANDIERE)) : '';
+      if (k) n[k] = (n[k] || 0) + 1;
+    });
+    var k = Object.keys(NOMI_CONTINENTI).filter(function (c) { return n[c]; });
+    return k.length ? '<p class="nota scoperte-continenti">' + A.sicuro(tr('Per continente')) + duePunti() + k.map(function (c) {
+      return A.sicuro(tr(NOMI_CONTINENTI[c])) + ' ' + L.numero(n[c]);
+    }).join(' · ') + '</p>' : '';
+  }
+  function linkRss() {
+    var l = L.attuale();
+    return '<p class="nota"><a href="scoperte-' + A.sicuro(/^(it|en|es|fr|ca)$/.test(l) ? l : 'it') + '.xml" type="application/rss+xml">' +
+      A.sicuro(tr('Segui le scoperte con un lettore RSS')) + '</a> · ' + A.sicuro(tr('un elenco che i programmi di notizie controllano da soli: niente mail, niente iscrizione')) + '</p>';
+  }
+  /* «Il luogo del giorno» (idee del controllo totale, 30/12/2026, come «Bird of the Day» di Merlin): ogni giorno un luogo diverso,
+     uguale per tutti nello stesso giorno, fra le schede scritte a mano e i siti UNESCO; mai un luogo fragile */
+  $('luogo-giorno').addEventListener('click', function () { var s = perId[this.getAttribute('data-id')]; if (s) apriSito(s, true); });
+  function luogoDelGiorno() {
+    var b = $('luogo-giorno');
+    var s = A.luogoDelGiorno(siti.filter(function (x) { return (x.curato || x.unesco) && !(x.zonaKm > 0) && isFinite(x.lat); }), oggi());
+    b.hidden = !s;
+    if (!s) return;
+    b.setAttribute('data-id', s.id);
+    var band = A.bandieraDi(s.paese, BANDIERE);
+    b.innerHTML = '<strong>🏛 ' + A.sicuro(tr('Il luogo del giorno')) + '</strong><small>' + (band ? bandierina(band) + ' ' : '') +
+      A.sicuro(nomeDi(s)) + ' · ' + A.sicuro(L.nome(s.paese)) + '</small>';
+  }
   function riquadroScoperta(s) {
     var v = s && scopertaDi[s.id];
     if (!v) return '';
     return '<h3>🆕 ' + A.sicuro(tr('Scoperta recente')) + '</h3>' +
       '<p class="scoperte-quando">' + A.sicuro(tr('Annunciata il {data}', { data: dataNota(v.annuncio) })) + '</p>' +
-      '<p class="scoperte-titolo">' + A.sicuro(inLinguaDi(v.titolo)) + '</p><p>' + A.sicuro(inLinguaDi(v.testo)) + '</p>' + fontiScoperta(v) +
+      '<p class="scoperte-titolo">' + A.sicuro(inLinguaDi(v.titolo)) + '</p><p>' + A.sicuro(inLinguaDi(v.testo)) + '</p>' + fontiScoperta(v) + righeCorrezioni(v) +
       '<p class="nota"><a href="#scoperte">' + A.sicuro(tr('Tutte le scoperte recenti')) + '</a></p>';
   }
   function riempiScoperta(s) {
@@ -3696,15 +3873,17 @@
       '<p class="nota">' + A.sicuro(tr('Le scoperte archeologiche annunciate dagli enti che hanno scavato e dalle riviste scientifiche. Ogni mattina l\'Atlante legge le loro pagine e aggiunge solo le scoperte confermate da due fonti, almeno una dell\'ente o della rivista.')) + '</p>';
     if (!scoperteLette) html += '<p>' + A.sicuro(tr('Un attimo: sto caricando i dati…')) + '</p>';
     else if (!scoperte.length) html += '<p>' + A.sicuro(tr('Per ora non ci sono scoperte controllate: l\'Atlante legge le fonti ogni mattina.')) + '</p>';
-    else html += '<ol class="scoperte-elenco">' + scoperte.map(function (v) {
+    else html += scoperteContinenti() + '<ol class="scoperte-elenco">' + scoperte.map(function (v) {
       var s = perId[v.id], band = A.bandieraDi(s.paese, BANDIERE);
       return '<li><p class="scoperte-quando">' + A.sicuro(dataNota(v.annuncio)) + ' · ' + (band ? bandierina(band) + ' ' : '') + A.sicuro(L.nome(s.paese)) +
         (v.nuovo ? ' · <span class="scoperte-nuovo">' + A.sicuro(tr('Luogo nuovo nell\'Atlante')) + '</span>' : '') + '</p>' +
-        '<h3>' + A.sicuro(inLinguaDi(v.titolo)) + '</h3><p>' + A.sicuro(inLinguaDi(v.testo)) + '</p>' + fontiScoperta(v) +
+        '<h3>' + A.sicuro(inLinguaDi(v.titolo)) + '</h3><p>' + A.sicuro(inLinguaDi(v.testo)) + '</p>' + fontiScoperta(v) + righeCorrezioni(v) +
         '<p class="azioni"><button type="button" class="bottone-piccolo pieno" data-scoperta="' + A.sicuro(v.id) + '">' +
         A.sicuro(tr('Apri la scheda: {luogo}', { luogo: nomeLetto(s) })) + '</button></p></li>';
     }).join('') + '</ol>';
-    html += '<p class="nota testo-ia">' + A.sicuro(tr('Testi scritti con l\'intelligenza artificiale a partire dalle fonti e controllati da un secondo revisore automatico; non ancora riletti da un archeologo.')) + '</p>';
+    if (scoperteLette) html += registroCorrezioni() + linkRss();
+    html += '<p class="nota testo-ia">' + A.sicuro(tr('Testi scritti con l\'intelligenza artificiale a partire dalle fonti e controllati da un secondo revisore automatico; non ancora riletti da un archeologo.')) +
+      ' ' + A.sicuro(tr('Nessuna immagine è fatta con l\'intelligenza artificiale.')) + '</p>';
     $('scheda-corpo').innerHTML = html;
     schedaAperta = null;
     zonaAperta = null;
@@ -3718,6 +3897,7 @@
     var ultima = scoperte.reduce(function (m, v) { return (v.aggiunta || '') > m ? v.aggiunta : m; }, '');
     if (ultima) scopertaVista(ultima);
     segnaScoperte();
+    scoperteSuiMiei();
   }
   function caricaScoperte() {
     fetch('dati/scoperte.json').then(function (r) { return r.ok ? r.json() : { scoperte: [] }; }).then(function (d) {
@@ -3730,6 +3910,7 @@
     }).catch(function () {}).then(function () {
       scoperteLette = true;
       segnaScoperte();
+      scoperteSuiMiei();
       if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'scoperte') apriScoperte();
       else if (!$('scheda').hidden && schedaAperta) riempiScoperta(schedaAperta);
     });
@@ -3989,7 +4170,9 @@
     else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'fonti') apriFonti();
     else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'insegnanti') apriInsegnanti();
     else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'scoperte') apriScoperte();
+    else if (!$('scheda').hidden && $('scheda').getAttribute('data-sito') === 'famiglie') apriFoglio();
     segnaScoperte();
+    if (siti.length && perId[siti[0].id]) luogoDelGiorno();
   }
 
   /* la ricerca trova i siti con il nome italiano e con quelli inglese, castigliano, francese e catalano, in qualunque lingua sia l'app
@@ -4090,6 +4273,7 @@
     applicaLingua();
     caricaAdesso(); caricaPercorsi();   // «Qui e adesso» e «Percorsi guidati» conoscono i luoghi solo da qui in poi
     caricaScoperte();                   // «Scoperte recenti»: la striscia in cima al pannello e il riquadro nelle schede
+    luogoDelGiorno();                   // «Il luogo del giorno», sotto la striscia delle scoperte
     mostraBenvenuto();                  // la prima volta: le quattro porte in cima al pannello
     /* senza mappa (dispositivo che non la disegna) il link condiviso apre lo stesso la sua scheda */
     if (!mappa) apriDaIndirizzo();

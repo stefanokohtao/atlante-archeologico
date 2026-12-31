@@ -178,7 +178,8 @@ main { position: relative; min-width: 0; }
 #vista button[aria-pressed="true"] { background: var(--accento); color: #fff; }
 #legenda i.grande { width: 13px; height: 13px; background: var(--tenue); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--riga); }
 #legenda i.grigio { background: #3b4048; }
-.avviso {
+/* solo l'avviso della mappa (#mappa-errore): la classe «avviso» la usa anche ricerca.js dentro la tendina (31/12/2026) */
+#mappa-errore.avviso {
   position: absolute; top: 60px; left: 50%; transform: translateX(-50%); z-index: 850; margin: 0;
   background: var(--carta); border: 1px solid var(--riga); border-radius: 10px; padding: 10px 14px; max-width: 80%;
 }
@@ -1173,3 +1174,45 @@ html { font-size: calc(100% * var(--aa, 1)); }
 #scheda .scoperte-elenco h3 { margin: 2px 0 4px; }
 /* niente lettera grande a inizio paragrafo nelle scoperte (la regola «#scheda h3 + p» è per i testi lunghi della scheda) */
 #scheda .scoperte-elenco p::first-letter, #scheda .scoperta-recente p::first-letter { float: none; font: inherit; color: inherit; padding: 0; }
+
+/* idee del controllo totale (30/12/2026): registro delle correzioni delle scoperte, conto per continente, scoperte sui luoghi salvati */
+.scoperte-correzioni, .scoperte-registro { margin: 6px 0; padding-left: 18px; font-size: 0.875rem; }
+.scoperte-correzioni li, .scoperte-registro li { margin: 3px 0; }
+.scoperte-continenti { margin-top: 4px; }
+.miei-scoperte { margin: 8px 0 0; }
+.miei-scoperte[hidden] { display: none; }
+#scheda .nota a[type="application/rss+xml"] { display: inline-block; padding: 12px 4px; min-width: 44px; }
+/* idee del controllo totale (30/12/2026): «Cita questa scheda», «Il luogo del giorno», «Prossimi da scoprire», «Si può riusare» */
+.cita-testo { padding: 8px 10px; border-left: 3px solid var(--bronzo); background: #fbf6ec; user-select: all; -webkit-user-select: all; }
+.cita-testo[hidden] { display: none; }
+.luogo-giorno strong { color: var(--bronzo); }
+.miei-prossimi { margin: 10px 0 0; }
+.miei-prossimi[hidden] { display: none; }
+.miei-prossimi h3 { margin: 0 0 4px; font-family: var(--font-menu); font-weight: 400; font-size: 0.9375rem; }
+.miei-prossimi-elenco { list-style: none; margin: 0; padding: 0; }
+.miei-prossimi-elenco li { margin: 0 0 2px; }
+.miei-prossimi-elenco .bottone-testo { min-height: 44px; text-align: left; }
+.riuso { display: inline-block; margin-left: 2px; font-size: 0.8125rem; color: var(--tenue); }
+.riuso-libero, .riuso-file { color: #2f6b2f; }
+.senza-js { margin: 0; padding: 10px 14px; background: #fbf6ec; font: 1rem/1.4 sans-serif; }
+/* «Spaziatura ampia» (testo.js, pezzo comune del 30/12/2026): le misure della WCAG 1.4.12 nei testi da leggere della scheda, del pannello
+   e dei pannelli di destra; bottoni e scritte della mappa restano come sono, non hanno posto da dare */
+#spazi { min-height: 44px; margin: 6px 0; }
+#spazi[aria-pressed="true"] { background: var(--accento); color: #fff; }
+html[data-spazio="ampio"] :is(#scheda, .giochi, .novita, .percorsi, .adesso, .viaggio, #pannello) :is(p, li, dd, dt, td, h3) { letter-spacing: .12em; word-spacing: .16em; line-height: 1.8; }
+html[data-spazio="ampio"] :is(#scheda, .giochi, .novita, .percorsi, .adesso, .viaggio) p { margin-bottom: 1.4em; }
+/* a computer zoom e crediti della mappa (dovuti per licenza) si spostano accanto ai pannelli di destra aperti, come accanto alla scheda
+   (modello del Metodo, 30/12/2026): «Giochi» e «Il mio viaggio» larghi 400 px, «Novità» 380 px, «Qui e adesso» e «Percorsi» 25rem come la scheda;
+   con la scheda aperta sotto un pannello conta il più largo dei due */
+@media (min-width: 901px) and (min-height: 501px) {
+  body:has(:is(.giochi, .viaggio):not([hidden])) .maplibregl-ctrl-top-right { right: calc(400px + 12px); }
+  body:has(:is(.giochi, .viaggio):not([hidden])) .maplibregl-ctrl-bottom-right { right: calc(400px + 24px); max-width: calc(100% - 400px - 36px); }
+  body:has(.novita:not([hidden])) .maplibregl-ctrl-top-right { right: calc(380px + 12px); }
+  body:has(.novita:not([hidden])) .maplibregl-ctrl-bottom-right { right: calc(380px + 24px); max-width: calc(100% - 380px - 36px); }
+  body:has(:is(.adesso, .percorsi):not([hidden])) .maplibregl-ctrl-top-right { right: calc(25rem + 12px); }
+  body:has(:is(.adesso, .percorsi):not([hidden])) .maplibregl-ctrl-bottom-right { right: calc(25rem + 24px); max-width: calc(100% - 25rem - 36px); }
+  body:has(:is(.giochi, .viaggio):not([hidden])) #app:has(#scheda:not([hidden])) .maplibregl-ctrl-top-right { right: calc(max(25rem, 400px) + 12px); }
+  body:has(:is(.giochi, .viaggio):not([hidden])) #app:has(#scheda:not([hidden])) .maplibregl-ctrl-bottom-right { right: calc(max(25rem, 400px) + 24px); max-width: calc(100% - max(25rem, 400px) - 36px); }
+  body:has(.novita:not([hidden])) #app:has(#scheda:not([hidden])) .maplibregl-ctrl-top-right { right: calc(max(25rem, 380px) + 12px); }
+  body:has(.novita:not([hidden])) #app:has(#scheda:not([hidden])) .maplibregl-ctrl-bottom-right { right: calc(max(25rem, 380px) + 24px); max-width: calc(100% - max(25rem, 380px) - 36px); }
+}

@@ -35,7 +35,8 @@ var Atlante = (function () {
       return m === 1 ? '1 milione di anni fa' : String(m).replace('.', ',') + ' milioni di anni fa';
     }
     if (anno <= -10000) return migliaia(2000 - anno) + ' anni fa';
-    if (anno < 0) return migliaia(-anno) + ' a.C.';
+    /* gli anni non hanno il punto delle migliaia («3200 a.C.», come le schede scritte a mano, Treccani e l'IEC), le misure sì («12.000 anni fa») */
+    if (anno < 0) return Math.round(-anno) + ' a.C.';
     return anno + ' d.C.';
   }
 
@@ -254,6 +255,32 @@ var Atlante = (function () {
     return fuori;
   }
 
+  /* «Il luogo del giorno» (30/12/2026): lo stesso luogo per tutti nello stesso giorno, un altro il giorno dopo. L'elenco si mette in
+     ordine fisso (per codice) e si avanza di un numero primo: si passa per tutti i luoghi prima di ripeterne uno. */
+  function luogoDelGiorno(luoghi, giorno) {
+    if (!luoghi || !luoghi.length || !/^\d{4}-\d{2}-\d{2}$/.test(giorno || '')) return null;
+    var elenco = luoghi.slice().sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+    var n = Math.round(Date.UTC(+giorno.slice(0, 4), +giorno.slice(5, 7) - 1, +giorno.slice(8, 10)) / 864e5);
+    return elenco[(n * 7919) % elenco.length];
+  }
+  /* «Prossimi da scoprire» (30/12/2026): i candidati più vicini a uno dei luoghi di partenza, entro maxKm, al più «quanti»;
+     rende [{ s, km, da }] dal più vicino */
+  function prossimiDa(base, candidati, quanti, maxKm) {
+    var gia = {}, scelti = [];
+    base.forEach(function (m) { gia[m.id] = true; });
+    candidati.forEach(function (s) {
+      if (gia[s.id]) return;
+      var da = null, km = maxKm + 1;
+      base.forEach(function (m) {
+        if (Math.abs(s.lat - m.lat) * 111 > maxKm) return;
+        var d = distanzaKm(m, s);
+        if (d < km) { km = d; da = m; }
+      });
+      if (da) scelti.push({ s: s, km: km, da: da });
+    });
+    scelti.sort(function (a, b) { return a.km - b.km || (a.s.id < b.s.id ? -1 : 1); });
+    return scelti.slice(0, quanti);
+  }
   function distanzaKm(a, b) {
     var R = 6371, rad = Math.PI / 180;
     var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
@@ -662,7 +689,7 @@ var Atlante = (function () {
     domandaOsm: domandaOsm, leggiOsm: leggiOsm,
     spezza: spezza, sigleCatalane: sigleCatalane, proteggiNomi: proteggiNomi, rimettiNomi: rimettiNomi, chiaveRicerca: chiaveRicerca, vicini: vicini, elencoPaesi: elencoPaesi, riquadro: riquadro,
     leggiNote: leggiNote, scriviNota: scriviNota, MAX_NOTA: MAX_NOTA, unisciMiei: unisciMiei, mieiValidi: mieiValidi, noteValide: noteValide, spostaChiavi: spostaChiavi, SPOSTATE: SPOSTATE, primaLingua: primaLingua, domandaFila: domandaFila, domandaNomeAntico: domandaNomeAntico, somiglia: somiglia,
-    daIndice: daIndice, daColonne: daColonne, raritaSito: raritaSito, domandaCivilta: domandaCivilta, paroleImportanti: paroleImportanti, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche
+    daIndice: daIndice, daColonne: daColonne, raritaSito: raritaSito, domandaCivilta: domandaCivilta, paroleImportanti: paroleImportanti, FAMIGLIE: FAMIGLIE.concat([ALTRA_FAMIGLIA]), famigliaDi: famigliaDi, bandieraDi: bandieraDi, coordinate: coordinate, CATEGORIE: CATEGORIE, categoriaDaTipo: categoriaDaTipo, quando: quando, distanzaKm: distanzaKm, statistiche: statistiche, luogoDelGiorno: luogoDelGiorno, prossimiDa: prossimiDa
   };
 })();
 if (typeof module !== 'undefined') module.exports = Atlante;
