@@ -56,14 +56,25 @@
     altro = altro.charAt(0).toUpperCase() + altro.slice(1);   // negli archivi francesi i nomi iniziano spesso in minuscolo
     return A.semplifica(altro) !== A.semplifica(nomeDi(s)) ? altro : '';
   }
+  /* Nome di regola dell'Atlante («Castello di Leicester» per «Leicester Castle», strumenti/nomi_regola.py), solo in italiano e in catalano
+     e solo dove gli archivi non hanno il nome in quella lingua: mai nel titolo né sulla mappa, sempre con la sua etichetta,
+     e non va al traduttore automatico (al suo posto: è una traduzione più sicura, misurata dai lettori con le trappole) */
+  function nomeRegola(s) {
+    if (s.curato) return '';
+    var r = L.nomeRegola(s.id);
+    return r && A.semplifica(r) !== A.semplifica(nomeDi(s)) ? r : '';
+  }
   function rigaAltroNome(s) {
-    var altro = altroNome(s);
-    if (!altro) return '';
+    var regola = nomeRegola(s), altro = altroNome(s);
+    var rigaRegola = regola ? '<p class="originale regola">' + A.sicuro(tr('Traduzione dell\'Atlante:')) + ' <span>' + A.sicuro(regola) +
+      '</span></p>' : '';
+    if (!altro || A.semplifica(altro) === A.semplifica(regola)) return rigaRegola;
     var latino = /[A-Za-z]/.test(nomeDi(s));
+    if (latino && rigaRegola) return rigaRegola;   // il nome di regola prende il posto del traduttore automatico
     /* Se gli archivi non hanno il nome nella lingua dell'app, la scheda lo fa tradurre al traduttore automatico. */
     var da = s.curato ? L.attuale() : L.linguaNomeSito(s.id);
     return '<p class="originale">' + A.sicuro(tr(latino ? 'Traduzione:' : 'In lettere latine:')) + ' <span' +
-      (latino && da !== L.attuale() ? ' data-nome-da="' + da + '"' : '') + '>' + A.sicuro(altro) + '</span></p>';
+      (latino && da !== L.attuale() ? ' data-nome-da="' + da + '"' : '') + '>' + A.sicuro(altro) + '</span></p>' + rigaRegola;   // «In lettere latine:» resta
   }
   function quandoDi(s) {
     if (s.datazione) return L.data(s.datazione);
@@ -4202,6 +4213,7 @@
       if (codice !== linguaChiesta) return;
       L.imposta(codice);
       applicaLingua();
+      regolaPronta(codice);
     });
   }
 
@@ -4231,6 +4243,18 @@
         .catch(function () { delete lingueCaricate[l]; });
     }
     return lingueCaricate[l];
+  }
+  /* nomi di regola (dati/nomi/regola-it.json, regola-ca.json): solo quello della lingua scelta, dopo, senza far aspettare;
+     quando arriva, la ricerca li trova e la scheda aperta mostra la riga «Traduzione dell'Atlante:» */
+  var regoleCaricate = {};
+  function regolaPronta(l) {
+    if ((l !== 'it' && l !== 'ca') || regoleCaricate[l]) return;
+    regoleCaricate[l] = leggi('dati/nomi/regola-' + l + '.json').then(function (d) {
+      L.caricaRegola(l, d);
+      if (l !== L.attuale() || !siti.length) return;
+      nomiRicerca();
+      if (schedaAperta && !$('scheda').hidden && L.nomeRegola(schedaAperta.id)) apriSito(schedaAperta, false);
+    }).catch(function () { delete regoleCaricate[l]; });
   }
 
   /* All'apertura si scaricano insieme (non uno dopo l'altro) solo le schede scritte a mano, l'elenco compatto dei luoghi,
@@ -4286,6 +4310,7 @@
           nomiRicerca();
           /* una scheda aperta da un link (…/#Q123) prima dell'arrivo dei nomi: ora sa quali nomi sono solo inglesi */
           if (schedaAperta && !$('scheda').hidden) apriSito(schedaAperta, false);
+          regolaPronta(L.attuale());   // dopo «inglese.json»: il nome di regola italiano vale solo per i luoghi col nome solo inglese
         });
     }, 1200);
   }).catch(function () {

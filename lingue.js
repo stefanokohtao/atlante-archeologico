@@ -307,6 +307,7 @@ var Lingue = (function () {
     ['Scoperto da', 'Discovered by', 'Descubierto por', 'Découvert par', 'Descobert per'],
     ['Anno della scoperta', 'Year of discovery', 'Año del descubrimiento', 'Année de la découverte', 'Any del descobriment'],
     ['Traduzione:', 'Translation:', 'Traducción:', 'Traduction :', 'Traducció:'],
+    ['Traduzione dell\'Atlante:', 'Atlas translation:', 'Traducción del Atlas:', 'Traduction de l\'Atlas :', 'Traducció de l\'Atles:'],
     ['Traduzione automatica del nome «{nome}»', 'Machine translation of the name “{nome}”', 'Traducción automática del nombre «{nome}»', 'Traduction automatique du nom « {nome} »', 'Traducció automàtica del nom «{nome}»'],
     ['In lettere latine:', 'In Latin script:', 'En alfabeto latino:', 'En alphabet latin :', 'En alfabet llatí:'],
     ['In breve', 'In brief', 'En resumen', 'En bref', 'En resum'],
@@ -1161,6 +1162,20 @@ var Lingue = (function () {
     (lista || []).forEach(function (id) { soloInglese[id] = 1; });
   }
 
+  /* Nomi di regola dell'Atlante, solo in italiano e in catalano («Castello di Leicester» per «Leicester Castle»: strumenti/nomi_regola.py
+     → dati/nomi/regola-it.json, regola-ca.json), per i luoghi che negli archivi non hanno il nome in quella lingua.
+     Non sono il nome del luogo: l'app li mostra a parte, con la loro etichetta, e la ricerca li trova. Il nome vero vince sempre. */
+  var regola = { it: {}, ca: {} };
+  function caricaRegola(l, dati) {
+    if (regola[l] && dati && typeof dati === 'object' && !Array.isArray(dati)) regola[l] = dati;
+  }
+  function nomeRegola(id) {
+    var r = regola[attuale];
+    if (!r || !Object.prototype.hasOwnProperty.call(r, id)) return '';
+    if (attuale === 'it' ? !soloInglese[id] : nomiSiti.ca[id]) return '';
+    return String(r[id] || '');
+  }
+
   function unNome(parola) {
     var k = parola.toLowerCase();
     var r = N[attuale][k] || scaricati[attuale][k];
@@ -1187,6 +1202,10 @@ var Lingue = (function () {
     var chiave = String(inItaliano).toLowerCase(), fatti = [];
     ALTRE.forEach(function (l) {
       var n = nomiSiti[l][id] || N[l][chiave];
+      if (n && fatti.indexOf(n) === -1) fatti.push(n);
+    });
+    ['it', 'ca'].forEach(function (l) {   // anche «Castello di Leicester», se il nome di regola è già arrivato
+      var n = Object.prototype.hasOwnProperty.call(regola[l], id) && regola[l][id];
       if (n && fatti.indexOf(n) === -1) fatti.push(n);
     });
     return fatti;
@@ -1335,7 +1354,7 @@ var Lingue = (function () {
   return {
     CODICI: CODICI, NOMI_LINGUE: NOMI_LINGUE, imposta: imposta, attuale: function () { return attuale; },
     locale: function () { return LOCALI[attuale]; },
-    t: t, nome: nome, nomeSito: nomeSito, nomeSitoIn: nomeSitoIn, preposizioni: preposizioni, nomiSitoOvunque: nomiSitoOvunque, linguaNomeSito: linguaNomeSito, data: data, numero: numero, carica: carica, caricaLingua: caricaLingua, caricaInglese: caricaInglese, ALTRE: ALTRE,
+    t: t, nome: nome, nomeSito: nomeSito, nomeSitoIn: nomeSitoIn, preposizioni: preposizioni, nomiSitoOvunque: nomiSitoOvunque, linguaNomeSito: linguaNomeSito, data: data, numero: numero, carica: carica, caricaLingua: caricaLingua, caricaInglese: caricaInglese, caricaRegola: caricaRegola, nomeRegola: nomeRegola, ALTRE: ALTRE,
     voci: function () { return VOCI; },
     tabelle: function () { return { VOCI: VOCI, NOMI: NOMI, FRASI_DATA: FRASI_DATA }; }   // per le prove
   };
